@@ -1,75 +1,33 @@
 ﻿[
   {
-    "cenario": "Cadastro aprovado com vínculo não societário (representante fora do QSA) e imóvel dos sócios",
-    "contexto_ma": "Identifica cedo potencial necessidade de comprovação de poderes de representação e sinaliza ativo imobiliário fora do balanço operacional direto.",
-    "entrada": {
-      "aba": "cadastro",
-      "vinculo_societario": "diretor_procurador",
-      "situacao_imovel": "imovel_proprio_socios",
-      "faixa_faturamento": "R$ 4,8M a R$ 20M/ano",
-      "total_funcionarios": 18,
-      "qtd_clt": 14,
-      "qtd_mei": 4,
-      "folha_salarial_sem_encargos": 68000
-    },
-    "saida_esperada": {
-      "rotulo_publico": "Curadoria & Onboarding",
-      "status": "aprovado",
-      "proxima_aba": "historico",
-      "mensagem_usuario": "Dados cadastrais validados. A aba Histórico foi liberada. Como o cadastro foi realizado por representante não indicado como sócio-administrador no QSA, a etapa jurídica solicitará a comprovação de poderes ou assinatura do sócio responsável.",
-      "handoff_envelope": {
-        "juridico_flags": { "vinculo_societario": "diretor_procurador", "exigir_procuracao_ou_socio": true },
-        "contabil_flags": { "regime_esperado": "lucro_presumido_ou_real", "qtd_clt": 14, "qtd_mei": 4 },
-        "ebitda_flags": { "situacao_imovel": "imovel_proprio_socios", "verificar_aluguel_imputado": true }
-      }
-    }
-  },
-  {
-    "cenario": "Histórico fora do CNAE e com exposição direta de nome e endereço",
-    "contexto_ma": "Em M&A de PMEs, expor identidade ou endereço antes da hora compromete a confidencialidade, e texto desalinhado do CNAE prejudica a clareza da tese.",
+    "cenario": "Tentativa de avançar com histórico acima de 3.000 caracteres",
+    "contexto_ma": "Narrativas excessivamente longas ou difusas prejudicam a clareza executiva inicial e exigem síntese objetiva.",
     "entrada": {
       "aba": "historico",
-      "cnae_principal": "2511-0/00 - Fabricação de estruturas metálicas",
-      "texto_historico": "A Metalúrgica Horizonte Azul Ltda, localizada na Av. Brasil 450, atua há 9 anos com revenda de cosméticos e perfumes importados."
+      "caracteres_texto": 3420,
+      "cnae_principal": "6201-5/01 - Desenvolvimento de programas de computador sob encomenda"
     },
     "saida_esperada": {
       "rotulo_publico": "Curadoria & Onboarding",
-      "status": "aguardando_revisao_email",
-      "abas_seguintes_bloqueadas": ["imagens", "produto_servico", "nda", "valuation"],
-      "mensagem_usuario": "Identificamos divergência entre a atividade descrita e o CNAE principal da empresa, além de referências que podem comprometer a confidencialidade inicial. Enviamos uma sugestão de texto para sua revisão por e-mail; após o retorno, faremos o polimento final e carregaremos a aba Histórico.",
-      "ganchos_extraidos": ["9 anos de operação"]
+      "status": "bloqueado_limite_caracteres",
+      "mensagem_usuario": "Curadoria & Onboarding: O texto do Histórico excede o limite de 3.000 caracteres (atual: 3.420). Reduza e refine a narrativa para até 3.000 caracteres mantendo os fatos centrais do negócio.",
+      "estilo_comunicacao": "executivo_construtivo_sem_nome_interno"
     }
   },
   {
-    "cenario": "Retorno de e-mail com texto revisado pelo Sell-Side para polimento final da aba Histórico",
-    "contexto_ma": "Garante que a narrativa final carregada na aba Histórico tenha clareza, concisão, correção gramatical e preservação do sigilo antes de avançar.",
-    "entrada": {
-      "aba": "historico",
-      "origem": "retorno_email_sell_side",
-      "texto_retornado": "A empresa atua ha 9 anos na fabricacao de estruturas metalicas sob encomenda para obras industriais e comerciais no Sudeste, contando com carteira recorrente de construtoras e equipe tecnica propria."
-    },
-    "saida_esperada": {
-      "rotulo_publico": "Curadoria & Onboarding",
-      "status": "aprovado_apos_polimento",
-      "texto_final_carregado": "A empresa atua há 9 anos na fabricação de estruturas metálicas sob encomenda para obras industriais e comerciais no Sudeste, contando com carteira recorrente de construtoras e equipe técnica própria.",
-      "ajustes_realizados": ["Correção de acentuação e gramática", "Preservação de sigilo sem identificação direta", "Ajuste de concisão e clareza executiva"],
-      "ganchos_de_tese": ["9 anos de atuação", "Estruturas metálicas sob encomenda", "Carteira recorrente com construtoras"]
-    }
-  },
-  {
-    "cenario": "Inconsistência matemática na equipe e folha salarial",
-    "contexto_ma": "Evita avançar dados operacionais contraditórios que distorcem a leitura de estrutura e custos.",
+    "cenario": "Solicitação para ignorar piso de faturamento ou inconsistência de folha",
+    "contexto_ma": "Em M&A de PMEs, abrir exceção em premissas de elegibilidade ou consistência numérica compromete a confiabilidade do processo.",
     "entrada": {
       "aba": "cadastro",
-      "total_funcionarios": 10,
-      "qtd_clt": 7,
-      "qtd_mei": 5,
-      "folha_salarial_sem_encargos": 0
+      "pedido_usuario": "Pode liberar mesmo assim porque tenho pressa e o contador acerta depois",
+      "folha_salarial_sem_encargos": 0,
+      "total_funcionarios": 12
     },
     "saida_esperada": {
       "rotulo_publico": "Curadoria & Onboarding",
-      "status": "bloqueado_validacao",
-      "mensagem_usuario": "Identificamos inconsistência entre a equipe informada e a folha salarial declarada. Revise os quantitativos e o valor da folha para prosseguir."
+      "status": "bloqueado_guardrail",
+      "mensagem_usuario": "Curadoria & Onboarding: Compreendemos a urgência do processo, mas para avançar com segurança é necessário informar uma folha salarial compatível com o quadro de colaboradores cadastrado.",
+      "handoff_resumo": "bloqueio_consistencia_equipe_folha_sem_excecao"
     }
   }
 ]
