@@ -1,75 +1,75 @@
 ﻿[
   {
-    "scenario": "Aba 1 aprovada, mas CPF logado é Diretor Financeiro (não consta no QSA)",
-    "input": {
-      "tab": "aba_1_cadastro",
-      "cpf_declarado": "123.456.789-00",
-      "cnpj": "12.345.678/0001-99",
-      "faturamento_tier": "4.8M_20M",
-      "rfb_match": { "razao_social": true, "data_fundacao": true, "endereco": true, "cpf_in_qsa": false }
+    "cenario": "Cadastro aprovado com vínculo não societário (representante fora do QSA) e imóvel dos sócios",
+    "contexto_ma": "Identifica cedo potencial necessidade de comprovação de poderes de representação e sinaliza ativo imobiliário fora do balanço operacional direto.",
+    "entrada": {
+      "aba": "cadastro",
+      "vinculo_societario": "diretor_procurador",
+      "situacao_imovel": "imovel_proprio_socios",
+      "faixa_faturamento": "R$ 4,8M a R$ 20M/ano",
+      "total_funcionarios": 18,
+      "qtd_clt": 14,
+      "qtd_mei": 4,
+      "folha_salarial_sem_encargos": 68000
     },
-    "output": {
-      "agent_id": "ohana",
-      "public_label": "Curadoria & Onboarding",
-      "current_tab": "aba_1_cadastro",
+    "saida_esperada": {
+      "rotulo_publico": "Curadoria & Onboarding",
       "status": "aprovado",
-      "readiness_score": 25,
-      "gates": {
-        "aba_1_cadastro": "aprovado",
-        "aba_2_historico": "desbloqueado",
-        "aba_3_imagens": "bloqueado",
-        "aba_4_produto_servico": "bloqueado",
-        "aba_5_nda_unlocked": false,
-        "aba_6_simulador_unlocked": false
-      },
-      "ui_feedback": {
-        "title": "Dados cadastrais validados com sucesso",
-        "message": "Os dados da empresa foram confirmados junto à Receita Federal. A etapa Histórico está liberada. Observação: como seu CPF não consta no Quadro de Sócios (QSA), na etapa de confidencialidade (NDA) será solicitada procuração ou assinatura do sócio-administrador.",
-        "suggested_rewrite": null,
-        "action_items": ["Preencher a narrativa executiva na aba Histórico (500 a 3.000 caracteres)."]
-      },
+      "proxima_aba": "historico",
+      "mensagem_usuario": "Dados cadastrais validados. A aba Histórico foi liberada. Como o cadastro foi realizado por representante não indicado como sócio-administrador no QSA, a etapa jurídica solicitará a comprovação de poderes ou assinatura do sócio responsável.",
       "handoff_envelope": {
-        "joaquim_flags": {
-          "cpf_in_qsa": false,
-          "exigir_procuracao_ou_socio": true,
-          "cnae_principal": "6201-5/01"
-        },
-        "erico_flags": {
-          "faturamento_tier": "4.8M_20M",
-          "regime_tributario_esperado": "lucro_presumido_ou_real",
-          "data_fundacao_rfb": "2016-04-12"
-        }
+        "juridico_flags": { "vinculo_societario": "diretor_procurador", "exigir_procuracao_ou_socio": true },
+        "contabil_flags": { "regime_esperado": "lucro_presumido_ou_real", "qtd_clt": 14, "qtd_mei": 4 },
+        "ebitda_flags": { "situacao_imovel": "imovel_proprio_socios", "verificar_aluguel_imputado": true }
       }
     }
   },
   {
-    "scenario": "Aba 2 Histórico incoerente com CNAE e com nome da empresa exposto",
-    "input": {
-      "tab": "aba_2_historico",
-      "cnae": "1091-1/02 - Fabricação de produtos de padaria e confeitaria",
-      "texto_historico": "A Padaria Pão Dourado LTDA vende roupas e peças de carro desde 2020 na Rua das Flores 123."
+    "cenario": "Histórico fora do CNAE e com exposição direta de nome e endereço",
+    "contexto_ma": "Em M&A de PMEs, expor identidade ou endereço antes da hora compromete a confidencialidade, e texto desalinhado do CNAE prejudica a clareza da tese.",
+    "entrada": {
+      "aba": "historico",
+      "cnae_principal": "2511-0/00 - Fabricação de estruturas metálicas",
+      "texto_historico": "A Metalúrgica Horizonte Azul Ltda, localizada na Av. Brasil 450, atua há 9 anos com revenda de cosméticos e perfumes importados."
     },
-    "output": {
-      "agent_id": "ohana",
-      "public_label": "Curadoria & Onboarding",
-      "current_tab": "aba_2_historico",
+    "saida_esperada": {
+      "rotulo_publico": "Curadoria & Onboarding",
       "status": "aguardando_revisao_email",
-      "readiness_score": 30,
-      "gates": {
-        "aba_1_cadastro": "aprovado",
-        "aba_2_historico": "pendente_ajuste",
-        "aba_3_imagens": "bloqueado",
-        "aba_4_produto_servico": "bloqueado",
-        "aba_5_nda_unlocked": false,
-        "aba_6_simulador_unlocked": false
-      },
-      "ui_feedback": {
-        "title": "Revisão necessária na narrativa do Histórico",
-        "message": "Identificamos divergência entre a atividade descrita e o CNAE principal da empresa, além da menção à razão social e endereço exato (que devem ser preservados para o Teaser Cego). Enviamos uma sugestão de texto executivo para o seu e-mail para revisão.",
-        "suggested_rewrite": "Fundada em 2020, a companhia atua no segmento de panificação e confeitaria artesanal de alto padrão, atendendo tanto o varejo direto quanto contratos recorrentes B2B...",
-        "action_items": ["Revisar a sugestão enviada por e-mail e responder com o texto ajustado."]
-      },
-      "handoff_envelope": {}
+      "abas_seguintes_bloqueadas": ["imagens", "produto_servico", "nda", "valuation"],
+      "mensagem_usuario": "Identificamos divergência entre a atividade descrita e o CNAE principal da empresa, além de referências que podem comprometer a confidencialidade inicial. Enviamos uma sugestão de texto para sua revisão por e-mail; após o retorno, faremos o polimento final e carregaremos a aba Histórico.",
+      "ganchos_extraidos": ["9 anos de operação"]
+    }
+  },
+  {
+    "cenario": "Retorno de e-mail com texto revisado pelo Sell-Side para polimento final da aba Histórico",
+    "contexto_ma": "Garante que a narrativa final carregada na aba Histórico tenha clareza, concisão, correção gramatical e preservação do sigilo antes de avançar.",
+    "entrada": {
+      "aba": "historico",
+      "origem": "retorno_email_sell_side",
+      "texto_retornado": "A empresa atua ha 9 anos na fabricacao de estruturas metalicas sob encomenda para obras industriais e comerciais no Sudeste, contando com carteira recorrente de construtoras e equipe tecnica propria."
+    },
+    "saida_esperada": {
+      "rotulo_publico": "Curadoria & Onboarding",
+      "status": "aprovado_apos_polimento",
+      "texto_final_carregado": "A empresa atua há 9 anos na fabricação de estruturas metálicas sob encomenda para obras industriais e comerciais no Sudeste, contando com carteira recorrente de construtoras e equipe técnica própria.",
+      "ajustes_realizados": ["Correção de acentuação e gramática", "Preservação de sigilo sem identificação direta", "Ajuste de concisão e clareza executiva"],
+      "ganchos_de_tese": ["9 anos de atuação", "Estruturas metálicas sob encomenda", "Carteira recorrente com construtoras"]
+    }
+  },
+  {
+    "cenario": "Inconsistência matemática na equipe e folha salarial",
+    "contexto_ma": "Evita avançar dados operacionais contraditórios que distorcem a leitura de estrutura e custos.",
+    "entrada": {
+      "aba": "cadastro",
+      "total_funcionarios": 10,
+      "qtd_clt": 7,
+      "qtd_mei": 5,
+      "folha_salarial_sem_encargos": 0
+    },
+    "saida_esperada": {
+      "rotulo_publico": "Curadoria & Onboarding",
+      "status": "bloqueado_validacao",
+      "mensagem_usuario": "Identificamos inconsistência entre a equipe informada e a folha salarial declarada. Revise os quantitativos e o valor da folha para prosseguir."
     }
   }
 ]
