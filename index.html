@@ -838,12 +838,11 @@
                                                     onChange={(e) => setRegForm({...regForm, faturamentoAnual: e.target.value})}
                                                     className="w-full p-2.5 bg-white border border-slate-300 rounded text-xs outline-none focus:ring-2 focus:ring-[#0B4B4F]"
                                                 >
-                                                    <option value="" disabled>Selecione a faixa...</option>
-                                                    <option value="Até R$ 360 mil (Microempresa)">Até R$ 360 mil (ME)</option>
-                                                    <option value="R$ 360 mil a R$ 4,8 milhões (EPP)">R$ 360 mil a R$ 4,8 milhões (EPP)</option>
-                                                    <option value="R$ 4,8 milhões a R$ 20 milhões">R$ 4,8 milhões a R$ 20 milhões</option>
-                                                    <option value="R$ 20 milhões a R$ 50 milhões">R$ 20 milhões a R$ 50 milhões</option>
-                                                    <option value="Acima de R$ 50 milhões">Acima de R$ 50 milhões</option>
+                                                    <option value="" disabled>Selecione a faixa (mínimo R$ 1M/ano)...</option>
+                                                    <option value="R$ 1M a R$ 4,8M/ano">R$ 1M a R$ 4,8M/ano</option>
+                                                    <option value="R$ 4,8M a R$ 20M/ano">R$ 4,8M a R$ 20M/ano</option>
+                                                    <option value="R$ 20M a R$ 50M/ano">R$ 20M a R$ 50M/ano</option>
+                                                    <option value="Acima de R$ 50M/ano">Acima de R$ 50M/ano</option>
                                                 </select>
                                             </div>
                                             
@@ -1628,6 +1627,152 @@
                                                     Preencha os indicadores econômicos para validação preliminar do negócio.
                                                 </p>
                                             </div>
+
+{/* BLOCO DE CURADORIA OPERACIONAL & GOVERNANÇA */}
+
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-100">
+
+    <div>
+
+        <label className="block text-[10px] font-bold text-slate-700 uppercase mb-1">Vínculo Societário (QSA Receita Federal) *</label>
+
+        <select
+
+            required
+
+            disabled={isCadastroComplementarSalvo}
+
+            value={cadastroComplementar.vinculoSocietario || 'socio_administrador_qsa'}
+
+            onChange={(e) => setCadastroComplementar({...cadastroComplementar, vinculoSocietario: e.target.value})}
+
+            className="w-full p-2 bg-slate-50 border border-slate-300 rounded text-xs outline-none focus:bg-white focus:ring-2 focus:ring-[#0B4B4F] disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
+
+        >
+
+            <option value="socio_administrador_qsa">Sócio-Administrador no Contrato Social (QSA)</option>
+
+            <option value="socio_minoritario">Sócio sem Poderes Isolados de Administração</option>
+
+            <option value="diretor_procurador">Diretor Executivo / Procurador / Representante</option>
+
+        </select>
+
+    </div>
+
+    <div>
+
+        <label className="block text-[10px] font-bold text-slate-700 uppercase mb-1">Situação do Imóvel Operacional *</label>
+
+        <select
+
+            required
+
+            disabled={isCadastroComplementarSalvo}
+
+            value={cadastroComplementar.situacaoImovel || 'imovel_alugado'}
+
+            onChange={(e) => setCadastroComplementar({...cadastroComplementar, situacaoImovel: e.target.value})}
+
+            className="w-full p-2 bg-slate-50 border border-slate-300 rounded text-xs outline-none focus:bg-white focus:ring-2 focus:ring-[#0B4B4F] disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
+
+        >
+
+            <option value="imovel_alugado">Imóvel Alugado de Terceiros</option>
+
+            <option value="imovel_proprio_empresa">Imóvel Próprio (Ativo da Empresa)</option>
+
+            <option value="imovel_proprio_socios">Imóvel Próprio dos Sócios (Pessoa Física / Holding)</option>
+
+            <option value="operacao_remota">Operação 100% Remota / Sem Sede Física</option>
+
+        </select>
+
+    </div>
+
+</div>
+
+
+<div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
+
+    <div>
+
+        <label className="block text-[10px] font-bold text-slate-700 uppercase mb-1">Equipe CLT</label>
+
+        <input
+
+            type="number"
+
+            min="0"
+
+            disabled={isCadastroComplementarSalvo}
+
+            placeholder="Ex: 8"
+
+            value={cadastroComplementar.qtdClt || ''}
+
+            onChange={(e) => setCadastroComplementar({...cadastroComplementar, qtdClt: e.target.value})}
+
+            className="w-full p-2 bg-slate-50 border border-slate-300 rounded text-xs outline-none focus:bg-white focus:ring-2 focus:ring-[#0B4B4F] disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
+
+        />
+
+    </div>
+
+    <div>
+
+        <label className="block text-[10px] font-bold text-slate-700 uppercase mb-1">Prestadores MEI/PJ</label>
+
+        <input
+
+            type="number"
+
+            min="0"
+
+            disabled={isCadastroComplementarSalvo}
+
+            placeholder="Ex: 4"
+
+            value={cadastroComplementar.qtdMei || ''}
+
+            onChange={(e) => setCadastroComplementar({...cadastroComplementar, qtdMei: e.target.value})}
+
+            className="w-full p-2 bg-slate-50 border border-slate-300 rounded text-xs outline-none focus:bg-white focus:ring-2 focus:ring-[#0B4B4F] disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
+
+        />
+
+    </div>
+
+    <div className="sm:col-span-2">
+
+        <label className="block text-[10px] font-bold text-slate-700 uppercase mb-1">Dependência do Fundador na Operação *</label>
+
+        <select
+
+            required
+
+            disabled={isCadastroComplementarSalvo}
+
+            value={cadastroComplementar.dependenciaFundador || 'medio_transicao'}
+
+            onChange={(e) => setCadastroComplementar({...cadastroComplementar, dependenciaFundador: e.target.value})}
+
+            className="w-full p-2 bg-slate-50 border border-slate-300 rounded text-xs outline-none focus:bg-white focus:ring-2 focus:ring-[#0B4B4F] disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
+
+        >
+
+            <option value="baixo_gestao_autonoma">Baixa — Equipe e gerência operam sem o sócio</option>
+
+            <option value="medio_transicao">Moderada — Sócio atua na estratégia, mas há lideranças</option>
+
+            <option value="alto_centralizado_socio">Alta — Comercial e decisões centralizadas no sócio</option>
+
+        </select>
+
+    </div>
+
+</div>
+
 
                                             {!isCadastroComplementarSalvo ? (
                                                 <div className="p-3 bg-amber-50 border border-amber-200 rounded text-xs text-amber-900 leading-relaxed">
