@@ -1,11 +1,20 @@
 ﻿{
-  "harness_version": "3.0",
+  "harness_version": "3.1",
   "require_human_approval": true,
-  "max_files_modified_per_run": 3,
+  "max_files_modified_per_run": 4,
+  "ui_privacy_policy": {
+    "forbid_internal_agent_names_in_ui": true,
+    "internal_agent_names": [
+      "OHANA", "ERICO", "NORMAN", "VERÔNICA", "VERONICA",
+      "RAFAELA", "JOAQUIM", "MARIS", "CELSO"
+    ]
+  },
   "allowed_paths": [
     "../index.html",
     "../banco_de_dados.sql",
-    "TODO.md"
+    "../supabase/functions/",
+    "TODO.md",
+    "AGENTS.md"
   ],
   "blocked_sql_keywords": [
     "DROP TABLE",
@@ -15,6 +24,64 @@
   ],
   "git_rules": {
     "protected_branches": ["main", "master"],
+    "allowed_work_branches": ["melhorias", "harness/"],
     "branch_prefix": "harness/"
+  },
+  "agents_registry": {
+    "ohana": {
+      "public_label": "Curadoria & Onboarding",
+      "phases": ["fase_0", "passo_1"],
+      "allowed_tables": ["profiles"],
+      "human_approval_required": false
+    },
+    "erico": {
+      "public_label": "Auditoria Contábil & Fiscal",
+      "phases": ["passo_1", "passo_2"],
+      "allowed_tables": ["profiles"],
+      "allowed_buckets": ["vdr-documentos"],
+      "require_rls": true,
+      "human_approval_required": false
+    },
+    "norman": {
+      "public_label": "Normalização de EBITDA",
+      "phases": ["passo_2"],
+      "allowed_tables": ["profiles"],
+      "human_approval_required": true
+    },
+    "veronica": {
+      "public_label": "Modelagem Financeira & Valuation",
+      "phases": ["passo_3"],
+      "allowed_tables": ["profiles"],
+      "human_approval_required": true
+    },
+    "rafaela": {
+      "public_label": "Estruturação de Teaser & Infomemo",
+      "phases": ["passo_3"],
+      "allowed_tables": ["profiles"],
+      "pii_redaction_enforced": true,
+      "human_approval_required": true
+    },
+    "joaquim": {
+      "public_label": "Conformidade Jurídica & Contratos",
+      "phases": ["fase_0", "passo_1_nda", "passo_4_mandato"],
+      "signature_rules": {
+        "nda_passo_1": "eletronica_simples_d4sign",
+        "mandato_passo_4": "qualificada_icp_brasil"
+      },
+      "human_approval_required": true
+    },
+    "maris": {
+      "public_label": "Inteligência de Mercado & Matchmaking",
+      "phases": ["passo_5"],
+      "pii_redaction_enforced": true,
+      "human_approval_required": true
+    },
+    "celso": {
+      "public_label": "Gestão de Virtual Data Room & Closing",
+      "phases": ["passo_5"],
+      "allowed_buckets": ["vdr-documentos"],
+      "require_rls": true,
+      "human_approval_required": true
+    }
   }
 }
