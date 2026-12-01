@@ -1293,12 +1293,17 @@
                 }
             }, [isNdaSigned, showNdaModal, activeEtapa1Tab, activeEtapa2Tab, profileData, imagesGrid, historicoText, isCadastroComplementarSalvo, documentosPasso2]);
 
-            const isCadastroValido = isCadastroComplementarSalvo; 
-            const isHistoricoValido = historicoText.trim().length >= 500;
-            const isImagensValido = imagesGrid.filter(Boolean).length >= 5;
-            const isOperacaoValida = operacaoSaved;
-            const isNdaUnlocked = isCadastroValido && isHistoricoValido && isImagensValido;
+            const isCadastroValido = isCadastroComplementarSalvo;
+            const isHistoricoUnlocked = isCadastroValido;
+            const isHistoricoValido = isHistoricoUnlocked && historicoTexto.trim().length >= 500 && historicoTexto.trim().length <= 3000;
+            const isImagensUnlocked = isHistoricoValido;
+            const imagensCount = imagesGrid.filter(Boolean).length;
+            const isImagensValido = isImagensUnlocked && imagensCount >= 5 && imagensCount <= 20;
+            const isOperacaoUnlocked = isImagensValido;
+            const isOperacaoValida = isOperacaoUnlocked && operacaoSaved;
+            const isNdaUnlocked = isCadastroValido && isHistoricoValido && isImagensValido && isOperacaoValida;
             const isNdaValido = isNdaSigned;
+            const isSimuladorUnlocked = isNdaValido;
 
             const etapa1Progress = 
                 (isCadastroValido ? 20 : 0) +
@@ -1326,253 +1331,210 @@
                 e.preventDefault();
                 if (isCadastroComplementarSalvo) return;
 
+                const parseMoney = (val) => {
+                    if (!val) return 0;
+                    const str = String(val).trim();
+                    if (str.includes(',')) {
+                        return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+                    }
+                    return parseFloat(str.replace(/[^\d.]/g, '')) || 0;
+                };
+
+                const totalFunc = parseInt(cadastroComplementar.totalFuncionarios) || 0;
+                const qtdClt = parseInt(cadastroComplementar.qtdClt) || 0;
+                const qtdMei = parseInt(cadastroComplementar.qtdMei) || 0;
+                const folhaMensal = parseMoney(cadastroComplementar.folhaSalarialTotal);
+                const fatMedio = parseMoney(cadastroComplementar.fatMedioMensal);
+
+                if ((totalFunc > 0 || qtdClt > 0 || qtdMei > 0) && folhaMensal <= 0) {
+                    alert("⚠️ Curadoria & Onboarding: Inconsistência detectada entre o quadro de colaboradores informado e a Folha Salarial (R$ 0,00). Ajuste os valores para prosseguir.");
+                    return;
+                }
+                if ((qtdClt + qtdMei) > 0 && totalFunc > 0 && (qtdClt + qtdMei) > totalFunc) {
+                    alert("⚠️ Curadoria & Onboarding: A soma de CLT + MEI/PJ não pode ser superior ao Total de Funcionários informado.");
+                    return;
+                }
+
+                const vinculo = cadastroComplementar.vinculoSocietario || 'socio_administrador_qsa';
+                const imovel = cadastroComplementar.situacaoImovel || 'imovel_alugado';
+                const depFundador = cadastroComplementar.dependenciaFundador || 'medio_transicao';
+                const ownerScore = depFundador === 'baixo_gestao_autonoma' ? 'baixo' : depFundador === 'alto_centralizado_socio' ? 'alto' : 'medio';
+
+                const handoffEnvelope = {
+                    agente_origem: 'curadoria_onboarding',
+                    atualizado_em: new Date().toISOString(),
+                    juridico_flags: {
+                        vinculo_societario: vinculo,
+                        exigir_procuracao_ou_socio: vinculo !== 'socio_administrador_qsa'
+                    },
+                    contabil_flags: {
+                        regime_esperado: (fatMedio * 12) <= 4800000 ? 'simples_ou_presumido' : 'lucro_presumido_ou_real',
+                        qtd_clt: qtdClt,
+                        qtd_mei: qtdMei
+                    },
+                    ebitda_flags: {
+                        situacao_imovel: imovel,
+                        verificar_aluguel_imputado: imovel === 'imovel_proprio_empresa' || imovel === 'imovel_proprio_socios'
+                    },
+                    valuation_flags: {
+                        owner_dependency_score: ownerScore
+                    }
+                };
+
                 setSavingComplementar(true);
                 try {
                     const { data: { user } } = await supabase.auth.getUser();
                     if (user) {
-                        const parseMoney = (val) => {
-                            if (!val) return 0;
-                            const str = String(val).trim();
-                            if (str.includes(',')) {
-                                return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
-                            }
-                            return parseFloat(str.replace(/[^\d.]/g, '')) || 0;
+                        const basePayload = {
+                            cadastro_complementar_concluido: true,
+                            cadastro_complementar_data: new Date().toISOString(),
+                            fat_ano_1: parseMoney(cadastroComplementar.fatYear1),
+                            fat_ano_2: parseMoney(cadastroComplementar.fatYear2),
+                            fat_ano_3: parseMoney(cadastroComplementar.fatYear3),
+                            anos_referencia: [year1, year2, year3],
+                            fat_medio_mensal_12m: fatMedio,
+                            aliquota_impostos_pct: parseFloat(String(cadastroComplementar.aliquotaImpostos).replace(',', '.')) || 0,
+                            ebitda_estimado_anual: parseMoney(cadastroComplementar.ebitdaEstimado),
+                            custo_fixo_mensal: parseMoney(cadastroComplementar.custoFixoMensal),
+                            passivos_totais: parseMoney(cadastroComplementar.passivosTotais),
+                            total_funcionarios: totalFunc,
+                            folha_salarial_sem_encargos: folhaMensal,
+                            motivo_venda: cadastroComplementar.motivoVenda,
+                            expectativa_valuation: parseMoney(cadastroComplementar.expectativaValor)
                         };
 
-                        await supabase
+                        const { error: extError } = await supabase
                             .from('profiles')
-                            .update({ 
-                                cadastro_complementar_concluido: true,
-                                cadastro_complementar_data: new Date().toISOString(),
-                                fat_ano_1: parseMoney(cadastroComplementar.fatYear1),
-                                fat_ano_2: parseMoney(cadastroComplementar.fatYear2),
-                                fat_ano_3: parseMoney(cadastroComplementar.fatYear3),
-                                anos_referencia: [year1, year2, year3],
-                                fat_medio_mensal_12m: parseMoney(cadastroComplementar.fatMedioMensal),
-                                aliquota_impostos_pct: parseFloat(String(cadastroComplementar.aliquotaImpostos).replace(',', '.')) || 0,
-                                ebitda_estimado_anual: parseMoney(cadastroComplementar.ebitdaEstimado),
-                                custo_fixo_mensal: parseMoney(cadastroComplementar.custoFixoMensal),
-                                passivos_totais: parseMoney(cadastroComplementar.passivosTotais),
-                                total_funcionarios: parseInt(cadastroComplementar.totalFuncionarios) || 0,
-                                folha_salarial_sem_encargos: parseMoney(cadastroComplementar.folhaSalarialTotal),
-                                motivo_venda: cadastroComplementar.motivoVenda,
-                                expectativa_valuation: parseMoney(cadastroComplementar.expectativaValor)
+                            .update({
+                                ...basePayload,
+                                vinculo_societario: vinculo,
+                                situacao_imovel: imovel,
+                                qtd_clt: qtdClt,
+                                qtd_mei: qtdMei,
+                                dependencia_fundador: depFundador,
+                                curadoria_handoff: handoffEnvelope
                             })
                             .eq('id', user.id);
+
+                        if (extError) {
+                            await supabase.from('profiles').update(basePayload).eq('id', user.id);
+                        }
                     }
-                    setIsCadastroComplementarSalvo(true);
-                    alert("✓ Cadastro Complementar salvo com sucesso! Dados sincronizados no Supabase.");
-                } catch (err) {
-                    console.error("Erro ao salvar cadastro complementar:", err);
-                    setIsCadastroComplementarSalvo(true);
-                } finally {
-                    setSavingComplementar(false);
-                }
-            };
+                    <button
+                        onClick={() => {
+                            if (!isHistoricoUnlocked) {
+                                alert("🔒 Curadoria & Onboarding: Salve primeiro os dados na aba Cadastro para liberar o Histórico.");
+                                return;
+                            }
+                            setActiveEtapa1Tab('historico');
+                        }}
+                        className={`px-3.5 sm:px-4 py-2 font-bold text-xs rounded-t-md transition-all flex items-center gap-2 flex-shrink-0 relative ${
+                            !isHistoricoUnlocked
+                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-t border-l border-r border-slate-200'
+                                : activeEtapa1Tab === 'historico'
+                                    ? 'bg-white border-t border-l border-r border-slate-300 border-b-white text-[#0B4B4F] z-10 -mb-[1px] shadow-sm'
+                                    : 'bg-slate-100 border-t border-l border-r border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                        }`}
+                    >
+                        <i data-lucide={isHistoricoUnlocked ? "history" : "lock"} className="w-3.5 h-3.5"></i>
+                        <span>Histórico</span>
+                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${!isHistoricoUnlocked ? 'bg-rose-500' : isHistoricoValido ? 'bg-emerald-500' : 'bg-amber-400'}`} title={!isHistoricoUnlocked ? "Bloqueado" : isHistoricoValido ? "Concluído" : "Pendente"}></span>
+                    </button>
 
-            const formatarData = (dataStr) => {
-                if (!dataStr) return 'Não informada';
-                try {
-                    const data = new Date(dataStr + 'T12:00:00');
-                    return new Intl.DateTimeFormat('pt-BR').format(data);
-                } catch (e) {
-                    return dataStr;
-                }
-            };
+                    <button
+                        onClick={() => {
+                            if (!isImagensUnlocked) {
+                                alert("🔒 Curadoria & Onboarding: Conclua a narrativa na aba Histórico (500 a 3.000 caracteres) para liberar o Mosaico de Imagens.");
+                                return;
+                            }
+                            setActiveEtapa1Tab('imagens');
+                        }}
+                        className={`px-3.5 sm:px-4 py-2 font-bold text-xs rounded-t-md transition-all flex items-center gap-2 flex-shrink-0 relative ${
+                            !isImagensUnlocked
+                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-t border-l border-r border-slate-200'
+                                : activeEtapa1Tab === 'imagens'
+                                    ? 'bg-white border-t border-l border-r border-slate-300 border-b-white text-[#0B4B4F] z-10 -mb-[1px] shadow-sm'
+                                    : 'bg-slate-100 border-t border-l border-r border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                        }`}
+                    >
+                        <i data-lucide={isImagensUnlocked ? "image" : "lock"} className="w-3.5 h-3.5"></i>
+                        <span>Imagens</span>
+                        <span className="text-[10px] bg-slate-200 px-1.5 py-0.2 rounded font-mono text-slate-700">
+                            {imagesGrid.filter(Boolean).length}/20
+                        </span>
+                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${!isImagensUnlocked ? 'bg-rose-500' : isImagensValido ? 'bg-emerald-500' : 'bg-amber-400'}`} title={!isImagensUnlocked ? "Bloqueado" : isImagensValido ? "Concluído" : "Pendente"}></span>
+                    </button>
 
-            const logradouro = profileData?.logradouro || profileData?.rua || profileData?.endereco || currentUser?.logradouro || currentUser?.rua || currentUser?.endereco || '';
-            const numero = profileData?.numero || currentUser?.numero || '';
-            const complemento = profileData?.complemento || currentUser?.complemento || '';
-            const bairro = profileData?.bairro || currentUser?.bairro || '';
-            const cidade = profileData?.cidade || currentUser?.cidade || '';
-            const uf = profileData?.uf || currentUser?.uf || '';
-            const cep = profileData?.cep || currentUser?.cep || '';
+                    <button
+                        onClick={() => {
+                            if (!isOperacaoUnlocked) {
+                                alert("🔒 Curadoria & Onboarding: Envie no mínimo 5 imagens validadas na aba Imagens para liberar Produto / Serviço.");
+                                return;
+                            }
+                            setActiveEtapa1Tab('produto_servico');
+                        }}
+                        className={`px-3.5 sm:px-4 py-2 font-bold text-xs rounded-t-md transition-all flex items-center gap-2 flex-shrink-0 relative ${
+                            !isOperacaoUnlocked
+                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-t border-l border-r border-slate-200'
+                                : activeEtapa1Tab === 'produto_servico'
+                                    ? 'bg-white border-t border-l border-r border-slate-300 border-b-white text-[#0B4B4F] z-10 -mb-[1px] shadow-sm'
+                                    : 'bg-slate-100 border-t border-l border-r border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                        }`}
+                    >
+                        <i data-lucide={isOperacaoUnlocked ? "package" : "lock"} className="w-3.5 h-3.5"></i>
+                        <span>Produto / Serviço</span>
+                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${!isOperacaoUnlocked ? 'bg-rose-500' : isOperacaoValida ? 'bg-emerald-500' : 'bg-amber-400'}`} title={!isOperacaoUnlocked ? "Bloqueado" : isOperacaoValida ? "Concluído" : "Pendente"}></span>
+                    </button>
 
-            let enderecoFormatado = logradouro;
-            if (numero) enderecoFormatado += `, nº ${numero}`;
-            if (complemento) enderecoFormatado += `, ${complemento}`;
-            if (bairro) enderecoFormatado += ` - ${bairro}`;
-            if (cidade || uf) enderecoFormatado += ` - ${cidade}${uf ? '/' + uf : ''}`;
-            if (cep) enderecoFormatado += ` (CEP: ${cep})`;
-            if (!enderecoFormatado.trim()) enderecoFormatado = 'Não informado';
+                    <button
+                        onClick={() => {
+                            if (!isNdaUnlocked) {
+                                alert("🔒 Curadoria & Onboarding: Conclua as 4 abas anteriores (Cadastro, Histórico, Imagens e Produto / Serviço) para liberar o NDA.");
+                                return;
+                            }
+                            setActiveEtapa1Tab('nda');
+                        }}
+                        className={`px-3.5 sm:px-4 py-2 font-bold text-xs rounded-t-md transition-all flex items-center gap-2 flex-shrink-0 relative ${
+                            !isNdaUnlocked
+                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-t border-l border-r border-slate-200'
+                                : activeEtapa1Tab === 'nda'
+                                    ? 'bg-white border-t border-l border-r border-slate-300 border-b-white text-[#0B4B4F] z-10 -mb-[1px] shadow-sm'
+                                    : 'bg-slate-100 border-t border-l border-r border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                        }`}
+                    >
+                        <i data-lucide={isNdaUnlocked ? "file-signature" : "lock"} className="w-3.5 h-3.5"></i>
+                        <span>NDA</span>
+                        <span
+                            className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                                !isNdaUnlocked
+                                    ? 'bg-rose-500'
+                                    : isNdaSigned
+                                        ? 'bg-emerald-500'
+                                        : 'bg-amber-400'
+                            }`}
+                            title={!isNdaUnlocked ? "Bloqueado" : isNdaSigned ? "Concluído" : "Pendente de Assinatura"}
+                        ></span>
+                    </button>
 
-            const userData = {
-                nome: profileData?.nome_representante || profileData?.nome || currentUser?.nome || 'Não informado',
-                cpf: profileData?.cpf_representante || profileData?.cpf || currentUser?.cpf || '000.000.000-00',
-                email: profileData?.email || currentUser?.email || 'Não informado',
-                whatsapp: profileData?.whatsapp || currentUser?.whatsapp || '(00) 00000-0000',
-                telefoneComercial: profileData?.telefone_comercial || profileData?.telefoneComercial || currentUser?.telefoneComercial || 'Não informado',
-
-                razaoSocial: profileData?.razao_social || profileData?.razaoSocial || currentUser?.razaoSocial || 'Empresa Cadastrada LTDA',
-                cnpj: profileData?.cnpj || currentUser?.cnpj || '00.000.000/0001-00',
-                inscricaoEstadual: profileData?.inscricao_estadual || profileData?.inscricaoEstadual || currentUser?.inscricaoEstadual || 'Isento',
-                inscricaoMunicipal: profileData?.inscricao_municipal || profileData?.inscricaoMunicipal || currentUser?.inscricaoMunicipal || 'Isento / Não Possui',
-                enderecoCompleto: enderecoFormatado,
-                
-                ramoAtuacao: profileData?.ramo_atuacao || profileData?.ramoAtuacao || currentUser?.ramoAtuacao || 'Não informado',
-                faturamentoAnual: profileData?.faixa_faturamento_anual || profileData?.faturamentoAnual || currentUser?.faturamentoAnual || 'Não informado',
-                dataFundacao: profileData?.data_fundacao || profileData?.dataFundacao || currentUser?.dataFundacao || ''
-            };
-
-            return (
-                <div className="pb-12">
-                    {/* CONTAINER FIXO/STICKY ACOPLADO AO HEADER (TOP-20 = 80px) */}
-                    <div className="sticky top-20 z-40 shadow-md">
-                        {/* TRILHA DE PÃO (BREADCRUMB) */}
-                        <nav className="bg-[#3F6A63] border-b border-[#335751] py-2.5">
-                            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-white">
-                                <button onClick={() => setActiveTab('home')} className="hover:text-[#E1B770] flex items-center gap-1 transition-colors">
-                                    <i data-lucide="home" className="w-3.5 h-3.5 text-white"></i>
-                                    <span>Home</span>
-                                </button>
-                                <span className="text-emerald-200/60 font-bold">&gt;</span>
-                                <span className="hover:text-[#E1B770] transition-colors">Login</span>
-                                <span className="text-emerald-200/60 font-bold">&gt;</span>
-                                <span className="uppercase text-white font-bold">SELL-SIDE</span>
-                                <span className="text-emerald-200/60 font-bold">&gt;</span>
-                                <span className="text-white font-bold">{userData.nome}</span>
-                                <span className="text-emerald-200/60 font-bold">&gt;</span>
-                                <button onClick={onLogout} className="text-[#E1B770] font-bold hover:underline transition-colors">Sair</button>
-                            </div>
-                        </nav>
-
-                        {/* BANNER STATUS / RAZÃO SOCIAL / CNPJ / PROGRESSO (COM GRAFISMO) */}
-                        <section className="container-grafismo relative text-slate-900 py-3 sm:py-4 lg:py-4 overflow-hidden border-b border-slate-300">
-                            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-                                <div className="space-y-0.5">
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-xs text-slate-800 font-medium">
-                                            Status do Perfil: <strong className="text-emerald-700 font-bold">Ativo</strong>
-                                        </span>
-                                    </div>
-                                    <h1 className="text-lg sm:text-xl md:text-2xl font-semibold leading-tight text-slate-900">
-                                        {userData.razaoSocial}
-                                    </h1>
-                                    <p className="text-xs text-slate-700 font-mono tracking-wide">
-                                        CNPJ: {userData.cnpj}
-                                    </p>
-                                </div>
-
-                                <div className="flex items-center gap-1.5 flex-shrink-0 text-right">
-                                    <span className="text-xs font-semibold text-slate-800 uppercase tracking-wider">PROGRESSO DA ETAPA 1:</span>
-                                    <span className="text-xs font-bold text-[#0B4B4F]">{etapa1Progress}%</span>
-                                </div>
-                            </div>
-                        </section>
-                    </div>
-
-                    {/* CONTEÚDO PRINCIPAL (COM ROLAGEM INDEPENDENTE A PARTIR DO PASSO 1) */}
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 mt-6">
-                        
-                        <div className="space-y-0 animate-fadeIn">
-                            <div className="mb-3">
-                                <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                                    <i data-lucide="check-square" className="w-5 h-5 text-[#0B4B4F]"></i>
-                                    Passo 1: Sobre o Negócio
-                                </h2>
-                                <p className="text-xs text-slate-500 mt-0.5">
-                                    Preencha todos os itens do Passo 1 para atingir 100% e liberar a Etapa 2 de documentação.
-                                </p>
-                            </div>
-
-                            <div className="flex items-end justify-between border-b border-slate-300 gap-2">
-                                <div className="flex items-end gap-1 px-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                                    <button
-                                        onClick={() => setActiveEtapa1Tab('cadastro')}
-                                        className={`px-3.5 sm:px-4 py-2 font-bold text-xs rounded-t-md transition-all flex items-center gap-2 flex-shrink-0 relative ${
-                                            activeEtapa1Tab === 'cadastro'
-                                                ? 'bg-white border-t border-l border-r border-slate-300 border-b-white text-[#0B4B4F] z-10 -mb-[1px] shadow-sm'
-                                                : 'bg-slate-100 border-t border-l border-r border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                                        }`}
-                                    >
-                                        <i data-lucide="user-check" className="w-3.5 h-3.5"></i>
-                                        <span>Cadastro</span>
-                                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${isCadastroValido ? 'bg-emerald-500' : 'bg-amber-400'}`} title={isCadastroValido ? "Concluído" : "Pendente"}></span>
-                                    </button>
-
-                                    <button
-                                        onClick={() => setActiveEtapa1Tab('historico')}
-                                        className={`px-3.5 sm:px-4 py-2 font-bold text-xs rounded-t-md transition-all flex items-center gap-2 flex-shrink-0 relative ${
-                                            activeEtapa1Tab === 'historico'
-                                                ? 'bg-white border-t border-l border-r border-slate-300 border-b-white text-[#0B4B4F] z-10 -mb-[1px] shadow-sm'
-                                                : 'bg-slate-100 border-t border-l border-r border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                                        }`}
-                                    >
-                                        <i data-lucide="history" className="w-3.5 h-3.5"></i>
-                                        <span>Histórico</span>
-                                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${isHistoricoValido ? 'bg-emerald-500' : 'bg-amber-400'}`} title={isHistoricoValido ? "Concluído" : "Pendente"}></span>
-                                    </button>
-
-                                    <button
-                                        onClick={() => setActiveEtapa1Tab('imagens')}
-                                        className={`px-3.5 sm:px-4 py-2 font-bold text-xs rounded-t-md transition-all flex items-center gap-2 flex-shrink-0 relative ${
-                                            activeEtapa1Tab === 'imagens'
-                                                ? 'bg-white border-t border-l border-r border-slate-300 border-b-white text-[#0B4B4F] z-10 -mb-[1px] shadow-sm'
-                                                : 'bg-slate-100 border-t border-l border-r border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                                        }`}
-                                    >
-                                        <i data-lucide="image" className="w-3.5 h-3.5"></i>
-                                        <span>Imagens</span>
-                                        <span className="text-[10px] bg-slate-200 px-1.5 py-0.2 rounded font-mono text-slate-700">
-                                            {imagesGrid.filter(Boolean).length}/20
-                                        </span>
-                                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${isImagensValido ? 'bg-emerald-500' : 'bg-amber-400'}`} title={isImagensValido ? "Concluído" : "Pendente"}></span>
-                                    </button>
-
-                                    <button
-                                        onClick={() => setActiveEtapa1Tab('produto_servico')}
-                                        className={`px-3.5 sm:px-4 py-2 font-bold text-xs rounded-t-md transition-all flex items-center gap-2 flex-shrink-0 relative ${
-                                            activeEtapa1Tab === 'produto_servico'
-                                                ? 'bg-white border-t border-l border-r border-slate-300 border-b-white text-[#0B4B4F] z-10 -mb-[1px] shadow-sm'
-                                                : 'bg-slate-100 border-t border-l border-r border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                                        }`}
-                                    >
-                                        <i data-lucide="package" className="w-3.5 h-3.5"></i>
-                                        <span>Produto / Serviço</span>
-                                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${isOperacaoValida ? 'bg-emerald-500' : 'bg-amber-400'}`} title={isOperacaoValida ? "Concluído" : "Pendente"}></span>
-                                    </button>
-
-                                    <button
-                                        onClick={() => {
-                                            if (!isNdaUnlocked) {
-                                                alert("🔒 A aba NDA está bloqueada! Conclua primeiro as abas Cadastro, Histórico (mínimo de 500 caracteres) e Imagens (mínimo de 5 fotos) para liberar.");
-                                                return;
-                                            }
-                                            setActiveEtapa1Tab('nda');
-                                        }}
-                                        className={`px-3.5 sm:px-4 py-2 font-bold text-xs rounded-t-md transition-all flex items-center gap-2 flex-shrink-0 relative ${
-                                            !isNdaUnlocked
-                                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-t border-l border-r border-slate-200'
-                                                : activeEtapa1Tab === 'nda'
-                                                    ? 'bg-white border-t border-l border-r border-slate-300 border-b-white text-[#0B4B4F] z-10 -mb-[1px] shadow-sm'
-                                                    : 'bg-slate-100 border-t border-l border-r border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                                        }`}
-                                    >
-                                        <i data-lucide={isNdaUnlocked ? "file-signature" : "lock"} className="w-3.5 h-3.5"></i>
-                                        <span>NDA</span>
-                                        <span 
-                                            className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                                                !isNdaUnlocked 
-                                                    ? 'bg-rose-500' 
-                                                    : isNdaSigned 
-                                                        ? 'bg-emerald-500' 
-                                                        : 'bg-amber-400'
-                                            }`} 
-                                            title={!isNdaUnlocked ? "Bloqueado" : isNdaSigned ? "Concluído" : "Pendente de Assinatura"}
-                                        ></span>
-                                    </button>
-
-                                    <button
-                                        onClick={() => setActiveEtapa1Tab('valuation')}
-                                        className={`px-3.5 sm:px-4 py-2 font-bold text-xs rounded-t-md transition-all flex items-center gap-2 flex-shrink-0 relative ${
-                                            activeEtapa1Tab === 'valuation'
-                                                ? 'bg-[#0B4B4F] border-t border-l border-r border-[#0B4B4F] border-b-[#0B4B4F] text-white z-10 -mb-[1px] shadow-sm'
-                                                : 'bg-slate-100 border-t border-l border-r border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                                        }`}
-                                    >
-                                        <i data-lucide="calculator" className="w-3.5 h-3.5"></i>
-                                        <span>Simulador de Valuation</span>
-                                    </button>
+                    <button
+                        onClick={() => {
+                            if (!isSimuladorUnlocked) {
+                                alert("🔒 Conformidade Jurídica: Assine o NDA na aba anterior para liberar o Simulador de Valuation.");
+                                return;
+                            }
+                            setActiveEtapa1Tab('valuation');
+                        }}
+                        className={`px-3.5 sm:px-4 py-2 font-bold text-xs rounded-t-md transition-all flex items-center gap-2 flex-shrink-0 relative ${
+                            !isSimuladorUnlocked
+                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-t border-l border-r border-slate-200'
+                                : activeEtapa1Tab === 'valuation'
+                                    ? 'bg-[#0B4B4F] border-t border-l border-r border-[#0B4B4F] border-b-[#0B4B4F] text-white z-10 -mb-[1px] shadow-sm'
+                                    : 'bg-slate-100 border-t border-l border-r border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                        }`}
+                    >
+                        <i data-lucide={isSimuladorUnlocked ? "calculator" : "lock"} className="w-3.5 h-3.5"></i>
+                        <span>Simulador de Valuation</span>
+                    </button>
                                 </div>
 
                                 <div className="flex items-center gap-1.5 pb-2 px-2 text-xs font-bold text-[#0B4B4F] flex-shrink-0">
