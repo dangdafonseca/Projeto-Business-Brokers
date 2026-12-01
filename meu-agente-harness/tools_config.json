@@ -1,0 +1,20 @@
+﻿{
+  "harness_version": "3.0",
+  "require_human_approval": true,
+  "max_files_modified_per_run": 3,
+  "allowed_paths": [
+    "../index.html",
+    "../banco_de_dados.sql",
+    "TODO.md"
+  ],
+  "blocked_sql_keywords": [
+    "DROP TABLE",
+    "DROP DATABASE",
+    "TRUNCATE",
+    "DISABLE ROW LEVEL SECURITY"
+  ],
+  "git_rules": {
+    "protected_branches": ["main", "master"],
+    "branch_prefix": "harness/"
+  }
+}

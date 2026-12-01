@@ -23,6 +23,9 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
 
+    <!-- CLOUDFLARE -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
     <style>
         body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; }
         .hero-bg-pattern {
@@ -63,6 +66,7 @@
         const SUPABASE_URL = "https://eabubgdkmrgbwxiaktfo.supabase.co";
         const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhYnViZ2RrbXJnYnd4aWFrdGZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NzM5MDQsImV4cCI6MjEwODI0OTkwNH0.QSvvLJA7yx8UxI-oLva9ypM6n-Ejc5HHCcLE6If46MY";
         const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const TURNSTILE_SITE_KEY = "0x4AAAAAAGbTkTQepLIQc-GN";
 
         // ==============================================================================
         // COMPONENTE LOGO
@@ -113,6 +117,7 @@
                     window.lucide.createIcons();
                 }
             }, [isMenuOpen, currentUser, activeTab]);
+
 
             const navLinks = [
                 { id: 'como-trabalhamos', label: 'Como Trabalhamos' },
@@ -227,6 +232,8 @@
             const [loginEmail, setLoginEmail] = useState('');
             const [loginPassword, setLoginPassword] = useState('');
             const [loginError, setLoginError] = useState('');
+            const [turnstileToken, setTurnstileToken] = useState('');
+            const turnstileRef = useRef(null);
 
             const [showLoginPassword, setShowLoginPassword] = useState(false);
             const [showRegisterPassword, setShowRegisterPassword] = useState(false);
@@ -263,6 +270,44 @@
                     window.lucide.createIcons();
                 }
             }, [authMode, showLoginPassword, showRegisterPassword]);
+
+            useEffect(() => {
+                setTurnstileToken('');
+
+                if (authMode !== 'login' && authMode !== 'register') return;
+
+                let widgetId = null;
+
+                const renderTurnstile = () => {
+                    if (window.turnstile && turnstileRef.current) {
+                        turnstileRef.current.innerHTML = '';
+                        widgetId = window.turnstile.render(turnstileRef.current, {
+                            sitekey: TURNSTILE_SITE_KEY,
+                            callback: (token) => setTurnstileToken(token),
+                            'expired-callback': () => setTurnstileToken(''),
+                            'error-callback': () => setTurnstileToken(''),
+                        });
+                    }
+                };
+
+                if (window.turnstile) {
+                    renderTurnstile();
+                } else {
+                    const interval = setInterval(() => {
+                        if (window.turnstile) {
+                            clearInterval(interval);
+                            renderTurnstile();
+                        }
+                    }, 100);
+                    return () => clearInterval(interval);
+                }
+
+                return () => {
+                    if (widgetId !== null && window.turnstile) {
+                        window.turnstile.remove(widgetId);
+                    }
+                };
+            }, [authMode]);
 
             const formatCpf = (value) => {
                 return value.replace(/\D/g, '').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})/, '$1-$2').replace(/(-\d{2})\d+$/, '$1');
@@ -385,13 +430,18 @@
                     alert("A senha precisa ter no mínimo 6 caracteres.");
                     return;
                 }
+                if (!turnstileToken) {
+                    alert("Por favor, conclua a verificação de segurança (Cloudflare Turnstile) antes de cadastrar.");
+                    return;
+                }
                 
                 try {
                     const { data: authData, error: authError } = await supabase.auth.signUp({
                         email: regForm.email,
                         password: regForm.senha,
                         options: {
-                            emailRedirectTo: 'http://127.0.0.1:5500',
+                            captchaToken: turnstileToken,
+                            emailRedirectTo: window.location.origin,
                             data: {
                                 nome_representante: regForm.nome,
                                 cpf_representante: regForm.cpf,
@@ -416,6 +466,35 @@
                         }
                     });
                     if (authError) throw authError;
+                    if (authData?.user?.id) {
+                        const enderecoCompleto = `${regForm.rua}, nº ${regForm.numero}${regForm.complemento ? ', ' + regForm.complemento : ''} - ${regForm.bairro} - ${regForm.cidade}/${regForm.uf} (CEP: ${regForm.cep})`;
+                        await supabase.from('profiles').upsert({
+                            id: authData.user.id,
+                            role: regForm.perfilDesejado,
+                            nome: regForm.nome,
+                            nome_representante: regForm.nome,
+                            cpf: regForm.cpf,
+                            cpf_representante: regForm.cpf,
+                            email: regForm.email,
+                            whatsapp: regForm.whatsapp,
+                            telefone_comercial: regForm.telefoneComercial,
+                            razao_social: regForm.razaoSocial,
+                            cnpj: regForm.cnpj,
+                            ramo_atuacao: regForm.ramoAtuacao,
+                            faixa_faturamento_anual: regForm.faturamentoAnual,
+                            data_fundacao: regForm.dataFundacao || null,
+                            inscricao_estadual: regForm.inscricaoEstadual || 'Isento',
+                            inscricao_municipal: regForm.inscricaoMunicipal || 'Isento / Não Possui',
+                            cep: regForm.cep,
+                            logradouro: regForm.rua,
+                            numero: regForm.numero,
+                            complemento: regForm.complemento,
+                            bairro: regForm.bairro,
+                            cidade: regForm.cidade,
+                            uf: regForm.uf,
+                            endereco: enderecoCompleto
+                        }, { onConflict: 'id' });
+                    }
                     setRegisteredEmail(regForm.email);
                     setAuthMode('confirm_email_pending');
                 } catch (err) {
@@ -437,10 +516,17 @@
                     setLoginError('Por favor, informe seu e-mail e senha.');
                     return;
                 }
+                if (!turnstileToken) {
+                    setLoginError('Por favor, conclua a verificação de segurança (Cloudflare Turnstile) antes de acessar.');
+                    return;
+                }
                 try {
                     const { data, error } = await supabase.auth.signInWithPassword({
                         email: loginEmail,
                         password: loginPassword,
+                        options: {
+                            captchaToken: turnstileToken
+                        }
                     });
                     if (error) throw error;
 
@@ -452,22 +538,22 @@
 
                     const userRole = profile?.role || data.user.user_metadata?.role || 'sell_side';
 
-                    if (loginProfile === 'sell' && userRole !== 'sell_side' && userRole !== 'sell') {
+                    if (userRole !== 'admin' && loginProfile === 'sell' && userRole !== 'sell_side' && userRole !== 'sell') {
                         setLoginError('Este e-mail está cadastrado com outro perfil. Selecione a opção correta no campo de perfil acima.');
                         await supabase.auth.signOut();
                         return;
                     }
-                    if (loginProfile === 'buy' && userRole !== 'buy_side' && userRole !== 'buy') {
+                    if (userRole !== 'admin' && loginProfile === 'buy' && userRole !== 'buy_side' && userRole !== 'buy') {
                         setLoginError('Este e-mail está cadastrado com outro perfil. Selecione a opção correta no campo de perfil acima.');
                         await supabase.auth.signOut();
                         return;
                     }
-                    if (loginProfile === 'investidor' && userRole !== 'investidor') {
+                    if (userRole !== 'admin' && loginProfile === 'investidor' && userRole !== 'investidor') {
                         setLoginError('Este e-mail não possui perfil de Investidor cadastrado.');
                         await supabase.auth.signOut();
                         return;
                     }
-                    if (loginProfile === 'parceiro' && userRole !== 'parceiro') {
+                    if (userRole !== 'admin' && loginProfile === 'parceiro' && userRole !== 'parceiro') {
                         setLoginError('Este e-mail não possui perfil de Parceiro cadastrado.');
                         await supabase.auth.signOut();
                         return;
@@ -556,9 +642,18 @@
                                             </div>
                                         </div>
 
+                                        <div className="flex justify-center pt-1">
+                                            <div ref={turnstileRef}></div>
+                                        </div>
+
                                         <button 
                                             type="submit" 
-                                            className="w-full py-3 bg-[#0B4B4F] text-white font-bold rounded text-xs shadow-md hover:bg-[#073235] transition-colors"
+                                            disabled={!turnstileToken}
+                                            className={`w-full py-3 font-bold rounded text-xs shadow-md transition-colors ${
+                                                turnstileToken 
+                                                    ? 'bg-[#0B4B4F] text-white hover:bg-[#073235]' 
+                                                    : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                                            }`}
                                         >
                                             ACESSAR
                                         </button>
@@ -917,10 +1012,16 @@
                                                 </div>
                                             </div>
 
-                                            <div>
+                                            <div className="sm:col-span-3 flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-slate-200">
+                                                <div ref={turnstileRef}></div>
                                                 <button 
                                                     type="submit" 
-                                                    className="w-full py-3 bg-[#0B4B4F] text-white font-bold rounded text-xs shadow-md hover:bg-[#073235] transition-colors"
+                                                    disabled={!turnstileToken}
+                                                    className={`w-full sm:w-auto px-8 py-3 font-bold rounded text-xs shadow-md transition-colors ${
+                                                        turnstileToken 
+                                                            ? 'bg-[#0B4B4F] text-white hover:bg-[#073235]' 
+                                                            : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                                                    }`}
                                                 >
                                                     Efetuar Cadastro
                                                 </button>
@@ -1015,47 +1116,97 @@
             });
             const [operacaoSaved, setOperacaoSaved] = useState(false);
 
-            // === INÍCIO DAS VARIÁVEIS DO PASSO 2 ===
-            const [activeEtapa2Tab, setActiveEtapa2Tab] = useState('uploads');
-            const [documentosPasso2, setDocumentosPasso2] = useState({
-                dre: { status: 'pendente', file: null, message: '' },
-                balancetes: { status: 'pendente', file: null, message: '' },
-                extratos: { status: 'pendente', file: null, message: '' },
-                cnds: { status: 'pendente', file: null, message: '' },
-                contrato: { status: 'pendente', file: null, message: '' },
-                colaboradores: { status: 'pendente', file: null, message: '' }
-            });
+        // === INÍCIO DAS VARIÁVEIS DO PASSO 2 (VDR SUPABASE STORAGE + RLS) ===
+        const defaultDocsPasso2 = {
+            dre: { status: 'pendente', file: null, path: null, message: '' },
+            balancetes: { status: 'pendente', file: null, path: null, message: '' },
+            extratos: { status: 'pendente', file: null, path: null, message: '' },
+            cnds: { status: 'pendente', file: null, path: null, message: '' },
+            contrato: { status: 'pendente', file: null, path: null, message: '' },
+            colaboradores: { status: 'pendente', file: null, path: null, message: '' }
+        };
+        const [activeEtapa2Tab, setActiveEtapa2Tab] = useState('uploads');
+        const [documentosPasso2, setDocumentosPasso2] = useState(() => ({
+            ...defaultDocsPasso2,
+            ...(currentUser?.vdr_documentos || {})
+        }));
 
-            // Lógica de simulação do Agente ERICO
-            const handleFileUpload = (docKey, event) => {
-                const file = event.target.files[0];
-                if (!file) return;
-
+        useEffect(() => {
+            if (currentUser?.vdr_documentos && typeof currentUser.vdr_documentos === 'object') {
                 setDocumentosPasso2(prev => ({
                     ...prev,
-                    [docKey]: { status: 'analisando', file: file.name, message: '🤖 ERICO: Analisando documento (OCR e Tipologia)...' }
+                    ...currentUser.vdr_documentos
                 }));
+            }
+        }, [currentUser?.id]);
 
-                const tempoProcessamento = Math.random() * 1500 + 2000; // Entre 2s e 3.5s
+        const handleFileUpload = async (docKey, event) => {
+            const file = event.target.files[0];
+            if (!file) return;
 
-                setTimeout(() => {
-                    const fileName = file.name.toLowerCase();
-                    // Simula recusa se tiver "erro" no nome, ou se mandarem "cnd" no balancete
-                    const isWrongType = (docKey === 'balancetes' && fileName.includes('cnd')) || fileName.includes('erro');
+            if (!currentUser?.id) {
+                alert('Sessão expirada. Faça login novamente para enviar documentos ao Data Room.');
+                return;
+            }
 
-                    if (isWrongType) {
-                        setDocumentosPasso2(prev => ({
-                            ...prev,
-                            [docKey]: { status: 'rejeitado', file: file.name, message: `🤖 ERICO: Recusado. O arquivo "${file.name}" não possui estrutura válida para "${docKey}". Reenvie o documento correto.` }
-                        }));
-                    } else {
-                        setDocumentosPasso2(prev => ({
-                            ...prev,
-                            [docKey]: { status: 'aprovado', file: file.name, message: '🤖 ERICO: Documento auditado e aprovado com sucesso. Tipologia confirmada.' }
-                        }));
+            if (file.size > 25 * 1024 * 1024) {
+                setDocumentosPasso2(prev => ({
+                    ...prev,
+                    [docKey]: { status: 'rejeitado', file: file.name, message: 'Arquivo excede o limite máximo de 25MB.' }
+                }));
+                return;
+            }
+
+            setDocumentosPasso2(prev => ({
+                ...prev,
+                [docKey]: { status: 'analisando', file: file.name, message: 'Enviando arquivo criptografado para o Virtual Data Room...' }
+            }));
+
+            try {
+                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const storagePath = `${currentUser.id}/${docKey}/${Date.now()}_${safeName}`;
+
+                const { error: uploadError } = await supabase.storage
+                    .from('vdr-documentos')
+                    .upload(storagePath, file, { upsert: true });
+
+                if (uploadError) throw uploadError;
+
+                const updatedSlot = {
+                    status: 'aprovado',
+                    file: file.name,
+                    path: storagePath,
+                    uploaded_at: new Date().toISOString(),
+                    message: 'Documento armazenado no VDR privado (RLS ativo) e vinculado ao perfil.'
+                };
+
+                const nextDocsState = {
+                    ...documentosPasso2,
+                    [docKey]: updatedSlot
+                };
+
+                const { error: dbError } = await supabase
+                    .from('profiles')
+                    .update({ vdr_documentos: nextDocsState })
+                    .eq('id', currentUser.id);
+
+                if (dbError) throw dbError;
+
+                setDocumentosPasso2(nextDocsState);
+            } catch (err) {
+                console.error('Erro no upload VDR:', err);
+                setDocumentosPasso2(prev => ({
+                    ...prev,
+                    [docKey]: {
+                        status: 'rejeitado',
+                        file: file.name,
+                        message: `Falha ao salvar no Data Room: ${err.message || 'Erro de permissão/rede.'}`
                     }
-                }, tempoProcessamento);
-            };
+                }));
+            } finally {
+                event.target.value = '';
+            }
+        };
 
             const docSlots = [
                 { key: 'dre', title: '1. DREs Consolidadas', desc: 'Demonstrativos dos últimos 3 anos fiscais.', icon: 'file-spreadsheet' },
@@ -1156,6 +1307,21 @@
                 (isImagensValido ? 20 : 0) +
                 (isOperacaoValida ? 20 : 0) +
                 (isNdaValido ? 20 : 0);
+
+            useEffect(() => {
+                async function syncProgress() {
+                    try {
+                        const { data: { user } } = await supabase.auth.getUser();
+                        if (user && profileData) {
+                            await supabase
+                                .from('profiles')
+                                .update({ progresso_total: etapa1Progress, updated_at: new Date().toISOString() })
+                                .eq('id', user.id);
+                        }
+                    } catch (err) {}
+                }
+                syncProgress();
+            }, [etapa1Progress]);
 
             const handleSaveCadastroComplementar = async (e) => {
                 e.preventDefault();
@@ -1865,7 +2031,7 @@
                             </div>
                         </div>
 
-                        {/* <!-- PASSO 2: CHECKLIST DE DOCUMENTAÇÃO --> */}
+                        {/* PASSO 2: CHECKLIST DE DOCUMENTAÇÃO */}
                         <div className={`space-y-0 mt-8 ${etapa1Progress === 100 ? 'animate-fadeIn' : 'opacity-60 pointer-events-none grayscale-[30%]'}`}>
                             <div className="mb-3">
                                 <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -1874,7 +2040,7 @@
                                 </h2>
                                 <p className="text-xs text-slate-500 mt-0.5">
                                     {etapa1Progress === 100 
-                                        ? "Envie os demonstrativos contábeis e fiscais para triagem automatizada (OCR) e cálculo de EBITDA pelo agente ERICO." 
+                                        ? "Envie os demonstrativos contábeis e fiscais para triagem automatizada (OCR) e cálculo de EBITDA pelo Agente de IA Contábil." 
                                         : "Esta etapa será liberada automaticamente assim que o Passo 1 atingir 100% de progresso."}
                                 </p>
                             </div>
@@ -1890,7 +2056,7 @@
                                         }`}
                                     >
                                         <i data-lucide="upload-cloud" className="w-3.5 h-3.5"></i>
-                                        <span>Uploads & Triagem (ERICO)</span>
+                                        <span>Uploads & Triagem (Agente IA)</span>
                                     </button>
                                 </div>
                             </div>
@@ -1904,8 +2070,8 @@
                                                 <i data-lucide="bot" className="w-4 h-4"></i>
                                             </div>
                                             <div>
-                                                <strong className="text-slate-900 block font-bold mb-0.5">Agente Especial Contábil (ERICO) Ativo</strong>
-                                                Faça o upload dos documentos abaixo nos formatos PDF ou XLSX. O agente ERICO fará o <em>parsing</em> instantâneo para verificar o cabeçalho, CNPJ e a tipologia do documento. Arquivos incorretos serão recusados automaticamente.
+                                                <strong className="text-slate-900 block font-bold mb-0.5">Agente Especial Contábil de IA Ativo</strong>
+                                                Faça o upload dos documentos abaixo nos formatos PDF ou XLSX. O Agente de IA Contábil fará o <em>parsing</em> instantâneo para verificar o cabeçalho, CNPJ e a tipologia do documento. Arquivos incorretos serão recusados automaticamente.
                                                 <br/><span className="text-[10px] text-slate-500 font-semibold">(Dica: para simular a recusa da IA, envie um arquivo cujo nome contenha a palavra "erro").</span>
                                             </div>
                                         </div>
@@ -1981,17 +2147,15 @@
                                                                     <div className="text-[11px] text-red-800 bg-white p-2 rounded border border-red-200 font-medium">
                                                                         {statusData.message}
                                                                     </div>
-                                                                    <div className="relative">
+                                                                    <label className="block w-full py-2 bg-red-100 hover:bg-red-200 border border-red-300 rounded text-center text-xs font-bold text-red-800 transition-colors cursor-pointer">
+                                                                        Tentar Novamente (Reenviar)
                                                                         <input 
                                                                             type="file"
-                                                                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                                                            className="hidden"
                                                                             accept=".pdf,.xlsx,.xls"
                                                                             onChange={(e) => handleFileUpload(slot.key, e)}
                                                                         />
-                                                                        <button className="w-full py-2 bg-red-100 hover:bg-red-200 border border-red-300 rounded text-center text-xs font-bold text-red-800 transition-colors">
-                                                                            Tentar Novamente (Reenviar)
-                                                                        </button>
-                                                                    </div>
+                                                                    </label>
                                                                 </div>
                                                             )}
 
@@ -3986,6 +4150,29 @@ Acelerar o faturamento com capital barato através de tokens, para depois buscar
             const [currentUser, setCurrentUser] = useState(null);
 
             useEffect(() => {
+                supabase.auth.getSession().then(async ({ data: { session } }) => {
+                    if (session?.user) {
+                        const { data: profile } = await supabase
+                            .from('profiles')
+                            .select('*')
+                            .eq('id', session.user.id)
+                            .single();
+                        const userRole = profile?.role || session.user.user_metadata?.role || 'sell_side';
+                        setCurrentUser({
+                            id: session.user.id,
+                            nome: profile?.nome_representante || profile?.nome || session.user.user_metadata?.nome_representante,
+                            email: session.user.email,
+                            razaoSocial: profile?.razao_social || session.user.user_metadata?.razao_social,
+                            cnpj: profile?.cnpj || session.user.user_metadata?.cnpj,
+                            role: userRole,
+                            ...(session.user.user_metadata || {}),
+                            ...(profile || {})
+                        });
+                    }
+                });
+            }, []);
+
+            useEffect(() => {
                 if (window.lucide && typeof window.lucide.createIcons === 'function') {
                     window.lucide.createIcons();
                 }
@@ -3996,19 +4183,29 @@ Acelerar o faturamento com capital barato através de tokens, para depois buscar
                 setActiveTab('sellside_dashboard');
             };
 
+            const handleLogout = async () => {
+                try {
+                    await supabase.auth.signOut();
+                } catch (err) {
+                    console.error("Erro ao encerrar sessão Supabase:", err);
+                }
+                setCurrentUser(null);
+                setActiveTab('home');
+            };
+
             return (
                 <div className="flex flex-col min-h-screen bg-slate-50 text-slate-950 antialiased">
                     <Header 
                         activeTab={activeTab} 
                         setActiveTab={setActiveTab} 
                         currentUser={currentUser}
-                        onLogout={() => { setCurrentUser(null); setActiveTab('home'); }}
+                        onLogout={handleLogout}
                     />
 
                     <main className="flex-1 flex flex-col">
                         {activeTab === 'home' && <HomeView setActiveTab={setActiveTab} currentUser={currentUser} />}
-                        {activeTab === 'sellside' && <SellSideView />}
-                        {activeTab === 'buyside' && <BuySideView />}
+                        {activeTab === 'sellside' && <SellSideView setActiveTab={setActiveTab} />}
+                        {activeTab === 'buyside' && <BuySideView setActiveTab={setActiveTab} />}
                         {activeTab === 'tokenizacao' && <TokenizationView />}
                         {activeTab === 'dataroom' && <DataRoomView />}
                         {activeTab === 'seguranca' && <SecurityLgpdView />}

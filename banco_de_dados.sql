@@ -33,3 +33,69 @@ USING (auth.uid() = id);
 CREATE POLICY "Usuário pode atualizar o próprio perfil" 
 ON public.profiles FOR UPDATE 
 USING (auth.uid() = id);
+
+-- 1. Cria o bucket privado 'vdr-documentos' (limite de 25MB por ficheiro, apenas PDF/Excel/CSV)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'vdr-documentos',
+    'vdr-documentos',
+    false,
+    26214400,
+    ARRAY[
+        'application/pdf',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'text/csv'
+    ]
+)
+ON CONFLICT (id) DO NOTHING;
+
+-- 2. Política RLS: Cada utilizador só pode fazer upload para a sua própria pasta (<user_id>/...)
+CREATE POLICY "Users can upload own VDR documents"
+ON storage.objects FOR INSERT
+TO authenticated
+WITH CHECK (
+    bucket_id = 'vdr-documentos'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+);
+
+-- 3. Política RLS: Cada utilizador só pode visualizar/descarregar os seus próprios documentos
+CREATE POLICY "Users can view own VDR documents"
+ON storage.objects FOR SELECT
+TO authenticated
+USING (
+    bucket_id = 'vdr-documentos'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+);
+
+-- 4. Política RLS: Cada utilizador pode substituir ou apagar apenas os seus próprios documentos
+CREATE POLICY "Users can update or delete own VDR documents"
+ON storage.objects FOR DELETE
+TO authenticated
+USING (
+    bucket_id = 'vdr-documentos'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+);
+
+ALTER TABLE public.profiles
+ADD COLUMN IF NOT EXISTS vdr_documentos jsonb DEFAULT '{}'::jsonb;
+
+ALTER TYPE public.user_role ADD VALUE IF NOT EXISTS 'admin';
+ALTER TABLE public.profiles
+    ADD COLUMN IF NOT EXISTS nome VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS nome_representante VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS cpf VARCHAR(20),
+    ADD COLUMN IF NOT EXISTS telefone VARCHAR(30),
+    ADD COLUMN IF NOT EXISTS whatsapp VARCHAR(30),
+    ADD COLUMN IF NOT EXISTS cep VARCHAR(20),
+    ADD COLUMN IF NOT EXISTS rua VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS numero VARCHAR(30),
+    ADD COLUMN IF NOT EXISTS complemento VARCHAR(100),
+    ADD COLUMN IF NOT EXISTS bairro VARCHAR(120),
+    ADD COLUMN IF NOT EXISTS cidade VARCHAR(120),
+    ADD COLUMN IF NOT EXISTS uf VARCHAR(10),
+    ADD COLUMN IF NOT EXISTS razao_social VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS cnpj VARCHAR(20),
+    ADD COLUMN IF NOT EXISTS admin_aprovado BOOLEAN DEFAULT false,
+    ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'ATIVO',
+    ADD COLUMN IF NOT EXISTS progresso_total INTEGER DEFAULT 0;
