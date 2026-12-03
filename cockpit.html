@@ -242,6 +242,9 @@ Vendedor: **{{VENDEDOR_NOME}}** ({{VENDEDOR_DOC}}), Comprador: **{{COMPRADOR_RAZ
       const [editorText, setEditorText] = useState(INITIAL_TEMPLATES.MANDATO_INTERMEDIACAO.markdown);
       const [auditResult, setAuditResult] = useState(null);
       const [pdfReadyInfo, setPdfReadyInfo] = useState(null);
+      const [savedDrafts, setSavedDrafts] = useState([]);
+      const [draftsSource, setDraftsSource] = useState("local");
+      const [d4signPackage, setD4signPackage] = useState(null);
       const [interactions, setInteractions] = useState(INITIAL_INTERACTIONS);
       const [commandInput, setCommandInput] = useState("");
 
@@ -273,6 +276,75 @@ Vendedor: **{{VENDEDOR_NOME}}** ({{VENDEDOR_DOC}}), Comprador: **{{COMPRADOR_RAZ
           { id: `EVT-${Date.now().toString().slice(-4)}`, hora: "Agora", agente: "Admin + Joaquim", lead: "Minuta em Edição", resumo: "Campos variáveis aplicados ao texto justificado da minuta.", status: "Em Revisão" },
           ...prev
         ]);
+      };
+
+      
+      const loadSavedDrafts = async () => {
+        try {
+          const resp = await fetch("http://127.0.0.1:8765/api/joaquim/rascunhos");
+          if (resp.ok) {
+            const data = await resp.json();
+            setDraftsSource(data.origem || "api");
+            setSavedDrafts(Array.isArray(data.rascunhos) ? data.rascunhos : []);
+          }
+        } catch (_) {}
+      };
+
+      const handleReopenDraft = (draft) => {
+        const docKey = INITIAL_TEMPLATES[draft.tipo_documento] ? draft.tipo_documento : "MANDATO_INTERMEDIACAO";
+        setSelectedDocType(docKey);
+        if (draft.conteudo_markdown) {
+          setEditorText(draft.conteudo_markdown);
+        } else if (draft.docx_path) {
+          setEditorText(`# ${draft.titulo_documento || docKey}\n\nDocumento recuperado de: ${draft.docx_path}`);
+        }
+        setAuditResult(null);
+        setD4signPackage(null);
+        setInteractions(prev => [
+          {
+            id: `EVT-${Date.now().toString().slice(-4)}`,
+            hora: "Agora",
+            agente: "Joaquim (Rascunhos)",
+            lead: draft.titulo_documento || INITIAL_TEMPLATES[docKey].label,
+            resumo: `Rascunho reaberto no Cockpit (${draftsSource}).`,
+            status: draft.status_fluxo || "Reaberto"
+          },
+          ...prev
+        ]);
+      };
+
+      const handlePrepareD4Sign = async () => {
+        if (!auditResult || !auditResult.approved) return;
+        const payload = {
+          tipo_documento: selectedDocType,
+          titulo_documento: INITIAL_TEMPLATES[selectedDocType].label,
+          pdf_path: pdfReadyInfo ? pdfReadyInfo.pdf_path : null,
+          exige_icp_brasil: INITIAL_TEMPLATES[selectedDocType].icpObrigatorio
+        };
+        try {
+          const resp = await fetch("http://127.0.0.1:8765/api/joaquim/preparar-d4sign", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (resp.ok) {
+            const pkg = await resp.json();
+            setD4signPackage(pkg);
+            return;
+          }
+        } catch (_) {}
+        setD4signPackage({
+          status: "pronto_para_envio_d4sign",
+          provedor: "D4Sign",
+          modalidade_assinatura: payload.exige_icp_brasil
+            ? "ICP-Brasil (Assinatura Eletronica Qualificada)"
+            : "D4Sign Avancada (Trilha Auditavel + IP/Timestamp)",
+          fundamento_legal: "MP n. 2.200-2/2001, Lei n. 14.063/2020 e LGPD (Lei n. 13.709/2018)",
+          tipo_documento: selectedDocType,
+          titulo_documento: payload.titulo_documento,
+          pdf_path: payload.pdf_path,
+          signatarios: ["Contratante / Socio Administrador", "Business Brokers Assessoria Empresarial Ltda."]
+        });
       };
 
       const handleApproveWithAudit = (allowOverride = false) => {
@@ -644,8 +716,67 @@ Vendedor: **{{VENDEDOR_NOME}}** ({{VENDEDOR_DOC}}), Comprador: **{{COMPRADOR_RAZ
                         <p className="text-xs text-slate-300">
                           Layout: <strong>{pdfReadyInfo.layout_docx.fonte}</strong>, texto justificado, margens moderadas (2,54 cm / 1,91 cm), cabeçalho <strong>{pdfReadyInfo.layout_docx.cabecalho_logo}</strong> e assinatura via <strong>{pdfReadyInfo.assinatura_digital}</strong>.
                         </p>
-                      </div>
+                      
+                        <button
+                          type="button"
+                          onClick={handlePrepareD4Sign}
+                          className="mt-2 px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-bold hover:bg-amber-500/30"
+                        >
+                          Preparar Envio D4Sign + ICP-Brasil
+                        </button>
+                        {d4signPackage && (
+                          <div className="mt-2 p-2.5 rounded-lg bg-slate-900 border border-amber-500/30 text-xs text-slate-200 space-y-1">
+                            <p className="font-bold text-amber-300">{d4signPackage.modalidade_assinatura}</p>
+                            <p className="text-[11px] text-slate-400">{d4signPackage.fundamento_legal}</p>
+                            <p className="text-[11px] text-slate-300">Signatarios: {(d4signPackage.signatarios || []).join(" | ")}</p>
+                          </div>
+                        )}
+</div>
                     )}
+
+                    <div className="rounded-xl border border-slate-800 bg-slate-950 p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <p className="text-xs font-bold text-white uppercase">
+                            Rascunhos &amp; Minutas Guardadas (contract_drafts)
+                          </p>
+                          <p className="text-[11px] text-slate-400">
+                            Origem atual: <strong className="text-teal-300">{draftsSource}</strong>
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={loadSavedDrafts}
+                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white"
+                        >
+                          Atualizar Lista
+                        </button>
+                      </div>
+                      {savedDrafts.length === 0 ? (
+                        <p className="text-xs text-slate-400">
+                          Clique em &ldquo;Atualizar Lista&rdquo; para carregar minutas do Supabase ou ficheiros em output_contratos/.
+                        </p>
+                      ) : (
+                        <div className="divide-y divide-slate-800 max-h-48 overflow-y-auto">
+                          {savedDrafts.map((d) => (
+                            <div key={d.id || d.titulo_documento} className="py-2 flex items-center justify-between gap-2 text-xs">
+                              <div className="min-w-0">
+                                <p className="font-semibold text-slate-200 truncate">{d.titulo_documento || d.tipo_documento}</p>
+                                <p className="text-[11px] text-slate-400">{d.tipo_documento} ? {d.status_fluxo || "rascunho"}</p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleReopenDraft(d)}
+                                className="px-2.5 py-1 rounded bg-teal-600/20 border border-teal-500/40 text-teal-300 font-semibold shrink-0 hover:bg-teal-600/30"
+                              >
+                                Reabrir
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
                   </div>
 
                   {/* Pré-visualização Formatada em Cambria 11 Justificado */}

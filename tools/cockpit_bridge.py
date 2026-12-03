@@ -11,6 +11,47 @@ from tools.contract_templates import CONTRACT_TEMPLATES
 
 OUTPUT_DIR = Path("output_contratos")
 
+
+def _fetch_contract_drafts_from_supabase(limit: int = 20) -> dict:
+    import os
+    import urllib.request
+    import urllib.error
+
+    url = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY") or ""
+    if not url or not key:
+        local_drafts = []
+        if OUTPUT_DIR.exists():
+            for idx, docx_file in enumerate(sorted(OUTPUT_DIR.glob("*.docx"), reverse=True)[:limit], start=1):
+                pdf_candidate = docx_file.with_suffix(".pdf")
+                local_drafts.append({
+                    "id": f"local-{idx}-{docx_file.stem}",
+                    "tipo_documento": docx_file.stem.split("_202")[0].upper(),
+                    "titulo_documento": docx_file.stem,
+                    "status_fluxo": "aprovado_definitivo",
+                    "docx_path": str(docx_file.resolve()),
+                    "pdf_path": str(pdf_candidate.resolve()) if pdf_candidate.exists() else None,
+                    "exige_icp_brasil": not docx_file.stem.lower().startswith("nda_"),
+                    "origem": "local_output_contratos",
+                })
+        return {"origem": "local", "rascunhos": local_drafts}
+
+    endpoint = f"{url}/rest/v1/contract_drafts?select=*&order=created_at.desc&limit={limit}"
+    headers = {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+    }
+    req = urllib.request.Request(endpoint, headers=headers, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            rows = json.loads(resp.read().decode("utf-8"))
+            return {"origem": "supabase", "rascunhos": rows if isinstance(rows, list) else []}
+    except urllib.error.HTTPError as exc:
+        return {"origem": "erro_supabase", "erro_http": exc.code, "detalhe": exc.read().decode("utf-8", errors="ignore"), "rascunhos": []}
+    except Exception as exc:
+        return {"origem": "erro_supabase", "erro": str(exc), "rascunhos": []}
+
 def _persist_contract_draft_to_supabase(record: dict) -> dict:
     import os
     import urllib.request
@@ -64,6 +105,9 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path == "/api/health":
             self._send_json(200, {"status": "online", "agente": "Joaquim", "templates": list(CONTRACT_TEMPLATES.keys())})
+            return
+        if self.path.startswith("/api/joaquim/rascunhos"):
+            self._send_json(200, _fetch_contract_drafts_from_supabase())
             return
         self._send_json(404, {"erro": "Rota não encontrada"})
 
@@ -134,6 +178,23 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
                 },
             )
             return
+        if self.path == "/api/joaquim/preparar-d4sign":
+            tipo = data.get("tipo_documento", "MANDATO_INTERMEDIACAO")
+            exige_icp = bool(data.get("exige_icp_brasil", tipo != "NDA_CONFIDENCIALIDADE"))
+            pacote_d4sign = {
+                "status": "pronto_para_envio_d4sign",
+                "provedor": "D4Sign",
+                "modalidade_assinatura": "ICP-Brasil (Assinatura Eletronica Qualificada)" if exige_icp else "D4Sign Avancada (Trilha Auditavel + IP/Timestamp)",
+                "fundamento_legal": "MP n. 2.200-2/2001, Lei n. 14.063/2020 e LGPD (Lei n. 13.709/2018)",
+                "tipo_documento": tipo,
+                "titulo_documento": data.get("titulo_documento") or tipo,
+                "pdf_path": data.get("pdf_path"),
+                "signatarios": data.get("signatarios") or ["Contratante / Socio Administrador", "Business Brokers Assessoria Empresarial Ltda."],
+            }
+            self._send_json(200, pacote_d4sign)
+            return
+
+
 
         self._send_json(404, {"erro": "Rota não encontrada"})
 
