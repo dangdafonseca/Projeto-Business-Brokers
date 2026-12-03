@@ -11,6 +11,39 @@ from tools.contract_templates import CONTRACT_TEMPLATES
 
 OUTPUT_DIR = Path("output_contratos")
 
+def _persist_contract_draft_to_supabase(record: dict) -> dict:
+    import os
+    import urllib.request
+    import urllib.error
+
+    url = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY") or ""
+    if not url or not key:
+        return {"persistido": False, "motivo": "SUPABASE_URL ou chave de API n?o configurada no ambiente."}
+
+    endpoint = f"{url}/rest/v1/contract_drafts"
+    headers = {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+        "Prefer": "return=representation",
+    }
+    req = urllib.request.Request(
+        endpoint,
+        data=json.dumps(record, ensure_ascii=False).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            saved = json.loads(resp.read().decode("utf-8"))
+            return {"persistido": True, "registro": saved[0] if isinstance(saved, list) and saved else saved}
+    except urllib.error.HTTPError as exc:
+        return {"persistido": False, "erro_http": exc.code, "detalhe": exc.read().decode("utf-8", errors="ignore")}
+    except Exception as exc:
+        return {"persistido": False, "erro": str(exc)}
+
+
 
 class CockpitBridgeHandler(BaseHTTPRequestHandler):
     """Recebe pedidos de auditoria e geração oficial DOCX + PDF vindos do cockpit.html."""
@@ -76,10 +109,25 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
                 is_approved=True,
             )
 
+            supabase_res = _persist_contract_draft_to_supabase({
+                "tipo_documento": tipo,
+                "etapa_fluxo": data.get("etapa_fluxo") or "emissao_oficial",
+                "titulo_documento": data.get("titulo_documento") or f"{tipo} - {stamp}",
+                "conteudo_markdown": texto,
+                "variaveis_json": data.get("variaveis_json") or {},
+                "status_fluxo": "aprovado_definitivo",
+                "apontamentos_juridicos": audit.get("apontamentos_legais", []),
+                "ressalva_humana_ativa": bool(audit.get("ressalva_humana_ativa", override)),
+                "docx_path": str(docx_file.resolve()),
+                "pdf_path": str(pdf_file.resolve()),
+                "exige_icp_brasil": bool(data.get("exige_icp_brasil", tipo != "NDA_CONFIDENCIALIDADE")),
+            })
+
             self._send_json(
                 200,
                 {
                     "status": "gerado_com_sucesso",
+                    "supabase": supabase_res,
                     "docx_path": str(docx_file.resolve()),
                     "pdf_path": str(pdf_file.resolve()),
                     "auditoria": audit,
