@@ -12,6 +12,17 @@ from tools.contract_templates import CONTRACT_TEMPLATES
 OUTPUT_DIR = Path("output_contratos")
 
 
+def _supabase_headers(key: str, extra: dict | None = None) -> dict:
+    headers = {
+        "apikey": key,
+        "Content-Type": "application/json",
+    }
+    if key.startswith("eyJ"):
+        headers["Authorization"] = f"Bearer {key}"
+    if extra:
+        headers.update(extra)
+    return headers
+
 def _fetch_contract_drafts_from_supabase(limit: int = 20) -> dict:
     import os
     import urllib.request
@@ -37,11 +48,7 @@ def _fetch_contract_drafts_from_supabase(limit: int = 20) -> dict:
         return {"origem": "local", "rascunhos": local_drafts}
 
     endpoint = f"{url}/rest/v1/contract_drafts?select=*&order=created_at.desc&limit={limit}"
-    headers = {
-        "apikey": key,
-        "Authorization": f"Bearer {key}",
-        "Content-Type": "application/json",
-    }
+    headers = _supabase_headers(key)
     req = urllib.request.Request(endpoint, headers=headers, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
@@ -63,12 +70,7 @@ def _persist_contract_draft_to_supabase(record: dict) -> dict:
         return {"persistido": False, "motivo": "SUPABASE_URL ou chave de API n?o configurada no ambiente."}
 
     endpoint = f"{url}/rest/v1/contract_drafts"
-    headers = {
-        "apikey": key,
-        "Authorization": f"Bearer {key}",
-        "Content-Type": "application/json",
-        "Prefer": "return=representation",
-    }
+    headers = _supabase_headers(key, {"Prefer": "return=representation"})
     req = urllib.request.Request(
         endpoint,
         data=json.dumps(record, ensure_ascii=False).encode("utf-8"),
