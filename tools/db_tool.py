@@ -1,8 +1,7 @@
-import os
+﻿import os
 from dotenv import load_dotenv
 from supabase import create_client, Client
 
-# Procura o .env na raiz ou dentro de meu-agente-harness
 load_dotenv(".env")
 load_dotenv("meu-agente-harness/.env")
 
@@ -32,12 +31,12 @@ def query_table_safe(table_name: str, limit: int = 5) -> dict:
         if "relation" in err_msg and "does not exist" in err_msg or "PGRST205" in err_msg:
             instruction = (
                 f"A tabela '{table_name}' não existe no schema public. "
-                "Verifique o nome exato da tabela (ex: 'profiles', 'agent_memory', 'agent_logs') antes de tentar novamente."
+                "Verifique o nome exato da tabela (ex: 'profiles', 'agent_memory', 'agent_logs')."
             )
         elif "permission denied" in err_msg or "RLS" in err_msg or "42501" in err_msg:
             instruction = (
                 f"Acesso bloqueado por Row Level Security (RLS) na tabela '{table_name}'. "
-                "Não tente contornar o RLS; utilize um utilizador autenticado ou valide as políticas no SQL Editor."
+                "Não tente contornar o RLS; valide as políticas no SQL Editor."
             )
         else:
             instruction = (
