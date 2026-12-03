@@ -1,4 +1,4 @@
-﻿"""Ponte HTTP local entre o Cockpit Admin (cockpit.html) e o motor DOCX/PDF do Joaquim."""
+"""Ponte HTTP local entre o Cockpit Admin (cockpit.html) e o motor DOCX/PDF do Joaquim."""
 
 import json
 from datetime import datetime
@@ -22,6 +22,7 @@ def _supabase_headers(key: str, extra: dict | None = None) -> dict:
     if extra:
         headers.update(extra)
     return headers
+
 
 def _fetch_contract_drafts_from_supabase(limit: int = 20) -> dict:
     import os
@@ -55,9 +56,10 @@ def _fetch_contract_drafts_from_supabase(limit: int = 20) -> dict:
             rows = json.loads(resp.read().decode("utf-8"))
             return {"origem": "supabase", "rascunhos": rows if isinstance(rows, list) else []}
     except urllib.error.HTTPError as exc:
-        return {"origem": "erro_supabase", "erro_http": exc.code, "detalhe": exc.read().decode("utf-8", errors="ignore"), "rascunhos": []}
+        return {"origem": "erro_supabase", "erro_http": exc.code, "detalhe": exc.read().decode("utf-8", errors="ignore"), "rascunhos": []}  # noqa: E501
     except Exception as exc:
         return {"origem": "erro_supabase", "erro": str(exc), "rascunhos": []}
+
 
 def _persist_contract_draft_to_supabase(record: dict) -> dict:
     import os
@@ -87,7 +89,6 @@ def _persist_contract_draft_to_supabase(record: dict) -> dict:
         return {"persistido": False, "erro": str(exc)}
 
 
-
 class CockpitBridgeHandler(BaseHTTPRequestHandler):
     """Recebe pedidos de auditoria e geração oficial DOCX + PDF vindos do cockpit.html."""
 
@@ -106,7 +107,7 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         if self.path == "/api/health":
-            self._send_json(200, {"status": "online", "agente": "Joaquim", "templates": list(CONTRACT_TEMPLATES.keys())})
+            self._send_json(200, {"status": "online", "agente": "Joaquim", "templates": list(CONTRACT_TEMPLATES.keys())})  # noqa: E501
             return
         if self.path.startswith("/api/joaquim/rascunhos"):
             self._send_json(200, _fetch_contract_drafts_from_supabase())
@@ -186,17 +187,15 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
             pacote_d4sign = {
                 "status": "pronto_para_envio_d4sign",
                 "provedor": "D4Sign",
-                "modalidade_assinatura": "ICP-Brasil (Assinatura Eletronica Qualificada)" if exige_icp else "D4Sign Avancada (Trilha Auditavel + IP/Timestamp)",
+                "modalidade_assinatura": "ICP-Brasil (Assinatura Eletronica Qualificada)" if exige_icp else "D4Sign Avancada (Trilha Auditavel + IP/Timestamp)",  # noqa: E501
                 "fundamento_legal": "MP n. 2.200-2/2001, Lei n. 14.063/2020 e LGPD (Lei n. 13.709/2018)",
                 "tipo_documento": tipo,
                 "titulo_documento": data.get("titulo_documento") or tipo,
                 "pdf_path": data.get("pdf_path"),
-                "signatarios": data.get("signatarios") or ["Contratante / Socio Administrador", "Business Brokers Assessoria Empresarial Ltda."],
+                "signatarios": data.get("signatarios") or ["Contratante / Socio Administrador", "Business Brokers Assessoria Empresarial Ltda."],  # noqa: E501
             }
             self._send_json(200, pacote_d4sign)
             return
-
-
 
         self._send_json(404, {"erro": "Rota não encontrada"})
 

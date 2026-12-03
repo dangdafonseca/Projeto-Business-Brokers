@@ -1,4 +1,4 @@
-﻿"""Segunda auditoria jurídica pós-edição humana e conversão oficial DOCX -> PDF."""
+"""Segunda auditoria jurídica pós-edição humana e conversão oficial DOCX -> PDF."""
 
 import re
 from pathlib import Path
@@ -35,7 +35,7 @@ def audit_edited_contract(
                 "clausula_afetada": "Campos Variáveis",
                 "fundamento_legal": "Código Civil, art. 104 (Determinação do Objeto)",
                 "descricao_risco": f"Existem campos variáveis não preenchidos no texto: {unique_tokens}.",
-                "sugestao_correcao": "Preencha todos os campos entre chaves duplas antes de gerar o documento definitivo.",
+                "sugestao_correcao": "Preencha todos os campos entre chaves duplas antes de gerar o documento definitivo.",  # noqa: E501
             }
         )
 
@@ -45,8 +45,8 @@ def audit_edited_contract(
                 "severidade": "alerta",
                 "clausula_afetada": "Proteção de Dados Pessoais",
                 "fundamento_legal": "Lei nº 13.709/2018 (LGPD), arts. 7º e 16",
-                "descricao_risco": "A edição humana removeu ou omitiu referência expressa à LGPD e ao descarte seguro de dados.",
-                "sugestao_correcao": "Restaurar a cláusula de conformidade com a Lei nº 13.709/2018 e dever de eliminação de dados pessoais.",
+                "descricao_risco": "A edição humana removeu ou omitiu referência expressa à LGPD e ao descarte seguro de dados.",  # noqa: E501
+                "sugestao_correcao": "Restaurar a cláusula de conformidade com a Lei nº 13.709/2018 e dever de eliminação de dados pessoais.",  # noqa: E501
             }
         )
 
@@ -56,8 +56,8 @@ def audit_edited_contract(
                 "severidade": "alerta",
                 "clausula_afetada": "Assinatura Eletrônica e Título Executivo",
                 "fundamento_legal": "MP nº 2.200-2/2001, Lei nº 14.063/2020 e CPC art. 784, § 4º",
-                "descricao_risco": "Ausência de cláusula reconhecendo a validade da assinatura digital via D4Sign / ICP-Brasil.",
-                "sugestao_correcao": "Incluir cláusula expressa de reconhecimento de assinatura eletrônica D4Sign / ICP-Brasil.",
+                "descricao_risco": "Ausência de cláusula reconhecendo a validade da assinatura digital via D4Sign / ICP-Brasil.",  # noqa: E501
+                "sugestao_correcao": "Incluir cláusula expressa de reconhecimento de assinatura eletrônica D4Sign / ICP-Brasil.",  # noqa: E501
             }
         )
 
@@ -67,8 +67,8 @@ def audit_edited_contract(
                 "severidade": "alerta",
                 "clausula_afetada": "Cláusula de Remuneração (Retainer Fee e Success Fee)",
                 "fundamento_legal": "Política Comercial e Boa-Fé Objetiva (Art. 422 CC)",
-                "descricao_risco": "O abatimento de 50% dos honorários mensais (Retainer Fee) no Success Fee não consta no texto editado.",
-                "sugestao_correcao": "Confirmar expressamente o crédito de 50% do Retainer Fee pago abatido do Success Fee no Closing.",
+                "descricao_risco": "O abatimento de 50% dos honorários mensais (Retainer Fee) no Success Fee não consta no texto editado.",  # noqa: E501
+                "sugestao_correcao": "Confirmar expressamente o crédito de 50% do Retainer Fee pago abatido do Success Fee no Closing.",  # noqa: E501
             }
         )
 
@@ -85,7 +85,7 @@ def audit_edited_contract(
                     "clausula_afetada": "Responsabilidade e Sucessão Legal",
                     "fundamento_legal": "CTN art. 133, CLT art. 448-A e Código Civil art. 422",
                     "descricao_risco": f"Trecho potencialmente nulo de pleno direito detectado: '{pattern}'.",
-                    "sugestao_correcao": "Substituir por cláusula de Indenização Regressiva e Escrow Account entre as partes.",
+                    "sugestao_correcao": "Substituir por cláusula de Indenização Regressiva e Escrow Account entre as partes.",  # noqa: E501
                 }
             )
 

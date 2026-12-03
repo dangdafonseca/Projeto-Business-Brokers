@@ -1,4 +1,4 @@
-﻿"""Testes automatizados do Agente Joaquim, gerador DOCX (Cambria 11), auditoria e PDF."""
+"""Testes automatizados do Agente Joaquim, gerador DOCX (Cambria 11), auditoria e PDF."""
 
 from pathlib import Path
 

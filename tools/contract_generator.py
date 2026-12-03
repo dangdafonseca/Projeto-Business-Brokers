@@ -1,4 +1,4 @@
-﻿"""Motor de geração de contratos Word (.docx) no padrão visual Business Brokers."""
+"""Motor de geração de contratos Word (.docx) no padrão visual Business Brokers."""
 
 import os
 import re
@@ -6,9 +6,9 @@ from pathlib import Path
 from typing import Dict, Optional
 
 from docx import Document
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml import OxmlElement, parse_xml
-from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Inches, Pt, RGBColor
 
 _CANDIDATE_LOGOS = [
@@ -217,4 +217,3 @@ def generate_contract_docx(
     out_file.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_file))
     return str(out_file)
-
