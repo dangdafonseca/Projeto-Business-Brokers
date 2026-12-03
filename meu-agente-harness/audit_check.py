@@ -1,10 +1,11 @@
-﻿import json
+import json
 import re
 import subprocess
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BASE_DIR.parent
+
 
 def run_audit():
     errors = []
@@ -84,6 +85,7 @@ def run_audit():
     total_agents = len(config.get("agents_registry", {}))
     print(f"  [APROVADO] Todos os {total_agents} agentes oficiais e guardrails validados com sucesso!")
     return True
+
 
 if __name__ == "__main__":
     raise SystemExit(0 if run_audit() else 1)

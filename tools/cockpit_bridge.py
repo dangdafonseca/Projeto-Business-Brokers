@@ -1,0 +1,210 @@
+"""Ponte HTTP local entre o Cockpit Admin (cockpit.html) e o motor DOCX/PDF do Joaquim."""
+
+import json
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+from tools.contract_auditor_and_pdf import audit_edited_contract, convert_approved_docx_to_pdf
+from tools.contract_generator import generate_contract_docx
+from tools.contract_templates import CONTRACT_TEMPLATES
+
+OUTPUT_DIR = Path("output_contratos")
+
+
+def _supabase_headers(key: str, extra: dict | None = None) -> dict:
+    headers = {
+        "apikey": key,
+        "Content-Type": "application/json",
+    }
+    if key.startswith("eyJ"):
+        headers["Authorization"] = f"Bearer {key}"
+    if extra:
+        headers.update(extra)
+    return headers
+
+
+def _fetch_contract_drafts_from_supabase(limit: int = 20) -> dict:
+    import os
+    import urllib.request
+    import urllib.error
+
+    url = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY") or ""
+    if not url or not key:
+        local_drafts = []
+        if OUTPUT_DIR.exists():
+            for idx, docx_file in enumerate(sorted(OUTPUT_DIR.glob("*.docx"), reverse=True)[:limit], start=1):
+                pdf_candidate = docx_file.with_suffix(".pdf")
+                local_drafts.append({
+                    "id": f"local-{idx}-{docx_file.stem}",
+                    "tipo_documento": docx_file.stem.split("_202")[0].upper(),
+                    "titulo_documento": docx_file.stem,
+                    "status_fluxo": "aprovado_definitivo",
+                    "docx_path": str(docx_file.resolve()),
+                    "pdf_path": str(pdf_candidate.resolve()) if pdf_candidate.exists() else None,
+                    "exige_icp_brasil": not docx_file.stem.lower().startswith("nda_"),
+                    "origem": "local_output_contratos",
+                })
+        return {"origem": "local", "rascunhos": local_drafts}
+
+    endpoint = f"{url}/rest/v1/contract_drafts?select=*&order=created_at.desc&limit={limit}"
+    headers = _supabase_headers(key)
+    req = urllib.request.Request(endpoint, headers=headers, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            rows = json.loads(resp.read().decode("utf-8"))
+            return {"origem": "supabase", "rascunhos": rows if isinstance(rows, list) else []}
+    except urllib.error.HTTPError as exc:
+        return {"origem": "erro_supabase", "erro_http": exc.code, "detalhe": exc.read().decode("utf-8", errors="ignore"), "rascunhos": []}  # noqa: E501
+    except Exception as exc:
+        return {"origem": "erro_supabase", "erro": str(exc), "rascunhos": []}
+
+
+def _persist_contract_draft_to_supabase(record: dict) -> dict:
+    import os
+    import urllib.request
+    import urllib.error
+
+    url = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY") or ""
+    if not url or not key:
+        return {"persistido": False, "motivo": "SUPABASE_URL ou chave de API n?o configurada no ambiente."}
+
+    endpoint = f"{url}/rest/v1/contract_drafts"
+    headers = _supabase_headers(key, {"Prefer": "return=representation"})
+    req = urllib.request.Request(
+        endpoint,
+        data=json.dumps(record, ensure_ascii=False).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            saved = json.loads(resp.read().decode("utf-8"))
+            return {"persistido": True, "registro": saved[0] if isinstance(saved, list) and saved else saved}
+    except urllib.error.HTTPError as exc:
+        return {"persistido": False, "erro_http": exc.code, "detalhe": exc.read().decode("utf-8", errors="ignore")}
+    except Exception as exc:
+        return {"persistido": False, "erro": str(exc)}
+
+
+class CockpitBridgeHandler(BaseHTTPRequestHandler):
+    """Recebe pedidos de auditoria e geração oficial DOCX + PDF vindos do cockpit.html."""
+
+    def _send_json(self, status_code: int, payload: dict) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self) -> None:
+        self._send_json(200, {"ok": True})
+
+    def do_GET(self) -> None:
+        if self.path == "/api/health":
+            self._send_json(200, {"status": "online", "agente": "Joaquim", "templates": list(CONTRACT_TEMPLATES.keys())})  # noqa: E501
+            return
+        if self.path.startswith("/api/joaquim/rascunhos"):
+            self._send_json(200, _fetch_contract_drafts_from_supabase())
+            return
+        self._send_json(404, {"erro": "Rota não encontrada"})
+
+    def do_POST(self) -> None:
+        content_length = int(self.headers.get("Content-Length", 0))
+        raw_body = self.rfile.read(content_length).decode("utf-8") if content_length else "{}"
+        data = json.loads(raw_body)
+
+        if self.path == "/api/joaquim/auditar":
+            result = audit_edited_contract(
+                contract_text=data.get("conteudo_markdown", ""),
+                tipo_documento=data.get("tipo_documento", "MANDATO_INTERMEDIACAO"),
+                human_override=bool(data.get("ressalva_humana", False)),
+            )
+            self._send_json(200, result)
+            return
+
+        if self.path == "/api/joaquim/gerar-documentos":
+            tipo = data.get("tipo_documento", "MANDATO_INTERMEDIACAO")
+            texto = data.get("conteudo_markdown", "")
+            override = bool(data.get("ressalva_humana", False))
+            footer_addr = data.get("endereco_rodape")
+
+            audit = audit_edited_contract(texto, tipo, human_override=override)
+            if not audit["aprovado_definitivo"]:
+                self._send_json(422, {"erro": "Documento pendente de aprovação jurídica.", "auditoria": audit})
+                return
+
+            OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+            stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            base_name = f"{tipo.lower()}_{stamp}"
+            docx_file = OUTPUT_DIR / f"{base_name}.docx"
+            pdf_file = OUTPUT_DIR / f"{base_name}.pdf"
+
+            generate_contract_docx(
+                markdown_content=texto,
+                output_path=str(docx_file),
+                footer_address=footer_addr,
+            )
+            convert_approved_docx_to_pdf(
+                docx_path=str(docx_file),
+                pdf_output_path=str(pdf_file),
+                is_approved=True,
+            )
+
+            supabase_res = _persist_contract_draft_to_supabase({
+                "tipo_documento": tipo,
+                "etapa_fluxo": data.get("etapa_fluxo") or "emissao_oficial",
+                "titulo_documento": data.get("titulo_documento") or f"{tipo} - {stamp}",
+                "conteudo_markdown": texto,
+                "variaveis_json": data.get("variaveis_json") or {},
+                "status_fluxo": "aprovado_definitivo",
+                "apontamentos_juridicos": audit.get("apontamentos_legais", []),
+                "ressalva_humana_ativa": bool(audit.get("ressalva_humana_ativa", override)),
+                "docx_path": str(docx_file.resolve()),
+                "pdf_path": str(pdf_file.resolve()),
+                "exige_icp_brasil": bool(data.get("exige_icp_brasil", tipo != "NDA_CONFIDENCIALIDADE")),
+            })
+
+            self._send_json(
+                200,
+                {
+                    "status": "gerado_com_sucesso",
+                    "supabase": supabase_res,
+                    "docx_path": str(docx_file.resolve()),
+                    "pdf_path": str(pdf_file.resolve()),
+                    "auditoria": audit,
+                },
+            )
+            return
+        if self.path == "/api/joaquim/preparar-d4sign":
+            tipo = data.get("tipo_documento", "MANDATO_INTERMEDIACAO")
+            exige_icp = bool(data.get("exige_icp_brasil", tipo != "NDA_CONFIDENCIALIDADE"))
+            pacote_d4sign = {
+                "status": "pronto_para_envio_d4sign",
+                "provedor": "D4Sign",
+                "modalidade_assinatura": "ICP-Brasil (Assinatura Eletronica Qualificada)" if exige_icp else "D4Sign Avancada (Trilha Auditavel + IP/Timestamp)",  # noqa: E501
+                "fundamento_legal": "MP n. 2.200-2/2001, Lei n. 14.063/2020 e LGPD (Lei n. 13.709/2018)",
+                "tipo_documento": tipo,
+                "titulo_documento": data.get("titulo_documento") or tipo,
+                "pdf_path": data.get("pdf_path"),
+                "signatarios": data.get("signatarios") or ["Contratante / Socio Administrador", "Business Brokers Assessoria Empresarial Ltda."],  # noqa: E501
+            }
+            self._send_json(200, pacote_d4sign)
+            return
+
+        self._send_json(404, {"erro": "Rota não encontrada"})
+
+
+def run_bridge(port: int = 8765) -> None:
+    server = HTTPServer(("127.0.0.1", port), CockpitBridgeHandler)
+    print(f"Joaquim Cockpit Bridge ativo em http://127.0.0.1:{port}")
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    run_bridge()

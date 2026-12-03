@@ -1,4 +1,4 @@
-﻿import os
+import os
 import json
 import uuid
 import requests
@@ -59,7 +59,7 @@ def check_github_connection():
     resp = requests.get(url, headers=headers, timeout=10)
     if resp.status_code == 200:
         repo_data = resp.json()
-        print(f"[OK] Repositório GitHub conectado: {repo_data.get('full_name')} (branch padrão: {repo_data.get('default_branch')}).")
+        print(f"[OK] Repositório GitHub conectado: {repo_data.get('full_name')} (branch padrão: {repo_data.get('default_branch')}).")  # noqa: E501
         return True
     print(f"[ERRO] Falha ao conectar no GitHub: {resp.status_code} - {resp.text}")
     return False
@@ -81,7 +81,7 @@ def validate_workspace():
 
     with open(BASE_DIR / "tools_config.json", "r", encoding="utf-8-sig") as f:
         config = json.load(f)
-    print(f"[OK] Estrutura validada (Harness v{config.get('harness_version')} | Aprovação Humana: {config.get('require_human_approval')}).")
+    print(f"[OK] Estrutura validada (Harness v{config.get('harness_version')} | Aprovação Humana: {config.get('require_human_approval')}).")  # noqa: E501
     return True
 
 

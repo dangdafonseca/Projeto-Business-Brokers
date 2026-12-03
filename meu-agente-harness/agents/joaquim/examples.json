@@ -1,0 +1,45 @@
+﻿[
+  {
+    "cenario": "Etapa 4 - Geração de Template do Mandato Digital de Intermediação M&A com alerta societário da Ohana",
+    "input": {
+      "modo_operacao": "gerar_template",
+      "tipo_documento": "MANDATO_INTERMEDIACAO",
+      "joaquim_flags": {
+        "cpf_in_qsa": false,
+        "exigir_procuracao_ou_socio": true,
+        "cnae_principal": "6201-5/01"
+      }
+    },
+    "output_esperado": {
+      "modo_operacao": "gerar_template",
+      "tipo_documento": "MANDATO_INTERMEDIACAO",
+      "etapa_fluxo": "etapa_4_mandato",
+      "status_auditoria": "aguardando_revisao_humana",
+      "titulo_documento": "CONTRATO DE INTERMEDIAÇÃO E MANDATO DE ASSESSORIA FINANCEIRA EM M&A",
+      "apontamentos_legais": [
+        {
+          "severidade": "alerta",
+          "clausula_afetada": "Qualificação da Contratante e Assinaturas",
+          "fundamento_legal": "Código Civil, arts. 1.013 e 1.064",
+          "descricao_risco": "O usuário proponente não consta no QSA da Receita Federal. É obrigatória a assinatura conjunta do sócio administrador ou procuração pública/particular com poderes específicos.",
+          "sugestao_correcao": "Incluir o Sócio Administrador constante no Contrato Social como signatário obrigatório no envelope D4Sign + ICP-Brasil."
+        }
+      ],
+      "fluxo_assinatura_d4sign": {
+        "nivel_assinatura": "ICP_BRASIL_QUALIFICADA",
+        "exige_icp_brasil": true,
+        "signatarios_obrigatorios": [
+          "Sócio Administrador da Contratante (ICP-Brasil)",
+          "Representante Legal Business Brokers (ICP-Brasil)"
+        ],
+        "clausula_validade_digital": "Assinatura eletrônica qualificada ICP-Brasil via plataforma D4Sign, nos termos da MP 2.200-2/2001 e Lei 14.063/2020, com força de título executivo extrajudicial (Art. 784, § 4º, CPC)."
+      },
+      "handoff_envelope": {
+        "liberar_proxima_etapa": false,
+        "pode_gerar_docx": false,
+        "pode_gerar_pdf": false,
+        "resumo_executivo_cockpit": "Template completo do Mandato M&A gerado com campos variáveis e regra de abatimento de 50% do Retainer Fee no Success Fee. Aguardando preenchimento e revisão humana no Cockpit."
+      }
+    }
+  }
+]
