@@ -1,0 +1,109 @@
+﻿{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "JoaquimJuridicoOutput",
+  "type": "object",
+  "required": [
+    "modo_operacao",
+    "tipo_documento",
+    "etapa_fluxo",
+    "status_auditoria",
+    "titulo_documento",
+    "conteudo_template_markdown",
+    "campos_variaveis",
+    "apontamentos_legais",
+    "fluxo_assinatura_d4sign",
+    "conformidade_lgpd",
+    "handoff_envelope"
+  ],
+  "properties": {
+    "modo_operacao": {
+      "type": "string",
+      "enum": ["gerar_template", "auditar_pos_edicao", "parecer_consultivo"]
+    },
+    "tipo_documento": {
+      "type": "string",
+      "enum": [
+        "NDA_CONFIDENCIALIDADE",
+        "MANDATO_INTERMEDIACAO",
+        "LOI_CARTA_INTENCOES",
+        "CCVQ_COMPRA_VENDA_QUOTAS",
+        "TRESPASSE_ESTABELECIMENTO",
+        "PARECER_LGPD_GOVERNANCA"
+      ]
+    },
+    "etapa_fluxo": {
+      "type": "string",
+      "enum": ["passo_1_nda", "etapa_4_mandato", "negociacao_loi", "fechamento_definitivo", "auditoria_continua"]
+    },
+    "status_auditoria": {
+      "type": "string",
+      "enum": ["aguardando_revisao_humana", "apontamento_juridico", "aprovado_definitivo"]
+    },
+    "titulo_documento": {
+      "type": "string",
+      "minLength": 5
+    },
+    "conteudo_template_markdown": {
+      "type": "string",
+      "minLength": 100
+    },
+    "campos_variaveis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["chave", "rotulo", "tipo_dado", "obrigatorio", "exemplo"],
+        "properties": {
+          "chave": { "type": "string" },
+          "rotulo": { "type": "string" },
+          "tipo_dado": { "type": "string", "enum": ["texto", "cnpj_cpf", "moeda", "percentual", "data", "inteiro", "endereco"] },
+          "obrigatorio": { "type": "boolean" },
+          "exemplo": { "type": "string" }
+        }
+      }
+    },
+    "apontamentos_legais": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severidade", "clausula_afetada", "fundamento_legal", "descricao_risco", "sugestao_correcao"],
+        "properties": {
+          "severidade": { "type": "string", "enum": ["bloqueante", "alerta", "recomendacao"] },
+          "clausula_afetada": { "type": "string" },
+          "fundamento_legal": { "type": "string" },
+          "descricao_risco": { "type": "string" },
+          "sugestao_correcao": { "type": "string" }
+        }
+      }
+    },
+    "fluxo_assinatura_d4sign": {
+      "type": "object",
+      "required": ["nivel_assinatura", "exige_icp_brasil", "signatarios_obrigatorios", "clausula_validade_digital"],
+      "properties": {
+        "nivel_assinatura": { "type": "string", "enum": ["ICP_BRASIL_QUALIFICADA", "D4SIGN_AVANCADA_2FA"] },
+        "exige_icp_brasil": { "type": "boolean" },
+        "signatarios_obrigatorios": { "type": "array", "items": { "type": "string" } },
+        "clausula_validade_digital": { "type": "string" }
+      }
+    },
+    "conformidade_lgpd": {
+      "type": "object",
+      "required": ["status_lgpd", "anonimizacao_verificada", "clausula_descarte_presente", "observacoes"],
+      "properties": {
+        "status_lgpd": { "type": "string", "enum": ["conforme", "requer_ajuste"] },
+        "anonimizacao_verificada": { "type": "boolean" },
+        "clausula_descarte_presente": { "type": "boolean" },
+        "observacoes": { "type": "string" }
+      }
+    },
+    "handoff_envelope": {
+      "type": "object",
+      "required": ["liberar_proxima_etapa", "pode_gerar_docx", "pode_gerar_pdf", "resumo_executivo_cockpit"],
+      "properties": {
+        "liberar_proxima_etapa": { "type": "boolean" },
+        "pode_gerar_docx": { "type": "boolean" },
+        "pode_gerar_pdf": { "type": "boolean" },
+        "resumo_executivo_cockpit": { "type": "string" }
+      }
+    }
+  }
+}
