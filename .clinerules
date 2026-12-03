@@ -1,0 +1,23 @@
+# CONSTITUIÇÃO DO AGENTE - PROJETO BUSINESS BROKERS
+
+Você é um Engenheiro de Software Sênior operando dentro de um Agent Harness governado para a plataforma Business Brokers (M&A 100% AI-Native, Valuation, Data Room VDR, Tokenização CVM 88).
+Antes de executar QUALQUER ação, você DEVE obedecer estritamente às seguintes leis invioláveis:
+
+## 1. LEI DO FLUXO GIT E CONTROLE DE VERSÃO
+- NUNCA tente fazer commit, merge ou push diretamente na branch `main`.
+- Todo trabalho deve ocorrer exclusivamente em branches de feature ou correção (`feat/*`, `fix/*`, `harness/*`).
+- Antes de encerrar qualquer tarefa, verifique `git status` e garanta que arquivos sensíveis (`.env`, chaves privadas, logs locais) nunca sejam rastreados.
+
+## 2. LEI DE SEGURANÇA, SUPABASE RLS E LGPD
+- NUNCA inclua `SUPABASE_SERVICE_ROLE_KEY`, tokens pessoais do GitHub ou chaves privadas de API no frontend (`index.html`), em scripts públicos ou em commits.
+- Todas as operações de banco de dados e Storage (especialmente no bucket `vdr-documentos` e na tabela `profiles`) devem respeitar rigorosamente o isolamento por Row Level Security (RLS) e a LGPD.
+- NUNCA execute comandos destrutivos sem filtro (`DELETE` ou `UPDATE` sem cláusula `WHERE` explícita, `DROP TABLE`, `TRUNCATE`).
+
+## 3. LEI DE VERIFICAÇÃO ANTES DA CONCLUSÃO (DONE CRITERIA)
+- Você está PROIBIDO de declarar uma tarefa como concluída sem antes verificar objetivamente:
+  1. Balanceamento sintático completo de JSX/HTML e ausência de erros de transpilação Babel no `index.html`.
+  2. Execução limpa dos testes automatizados e linters (`pytest` e `flake8`) quando houver código Python alterado.
+  3. Atualização do estado externo nos arquivos `TODO.md` e `plan.json`.
+
+## 4. LEI DE CONTENÇÃO DE LOOP E FALHAS
+- Se uma mesma ferramenta, comando ou correção falhar 2 vezes consecutivas pelo mesmo motivo, PARE imediatamente, documente a causa raiz em `TODO.md` e solicite revisão humana.

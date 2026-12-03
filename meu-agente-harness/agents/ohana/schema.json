@@ -1,0 +1,93 @@
+﻿{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OhanaEvaluationOutput",
+  "type": "object",
+  "required": [
+    "agent_id",
+    "public_label",
+    "current_tab",
+    "status",
+    "readiness_score",
+    "gates",
+    "ui_feedback",
+    "handoff_envelope"
+  ],
+  "properties": {
+    "agent_id": { "type": "string", "const": "ohana" },
+    "public_label": { "type": "string", "const": "Curadoria & Onboarding" },
+    "current_tab": {
+      "type": "string",
+      "enum": ["fase_0_lead", "aba_1_cadastro", "aba_2_historico", "aba_3_imagens", "aba_4_produto_servico"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["aprovado", "pendente_ajuste", "aguardando_revisao_email", "rejeitado_inelegivel", "revisao_humana"]
+    },
+    "readiness_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "gates": {
+      "type": "object",
+      "properties": {
+        "aba_1_cadastro": { "type": "string" },
+        "aba_2_historico": { "type": "string" },
+        "aba_3_imagens": { "type": "string" },
+        "aba_4_produto_servico": { "type": "string" },
+        "aba_5_nda_unlocked": { "type": "boolean" },
+        "aba_6_simulador_unlocked": { "type": "boolean" }
+      }
+    },
+    "ui_feedback": {
+      "type": "object",
+      "required": ["title", "message", "action_items"],
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "suggested_rewrite": { "type": ["string", "null"] },
+        "action_items": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "handoff_envelope": {
+      "type": "object",
+      "properties": {
+        "joaquim_flags": {
+          "type": "object",
+          "properties": {
+            "cpf_in_qsa": { "type": "boolean" },
+            "exigir_procuracao_ou_socio": { "type": "boolean" },
+            "cnae_principal": { "type": "string" }
+          }
+        },
+        "erico_flags": {
+          "type": "object",
+          "properties": {
+            "faturamento_tier": { "type": "string" },
+            "regime_tributario_esperado": { "type": "string" },
+            "data_fundacao_rfb": { "type": "string" }
+          }
+        },
+        "norman_flags": {
+          "type": "object",
+          "properties": {
+            "possui_imovel_proprio": { "type": "boolean" },
+            "alertas_estrutura_societaria": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "veronica_flags": {
+          "type": "object",
+          "properties": {
+            "owner_dependency_score": { "type": "string", "enum": ["baixo", "medio", "alto"] },
+            "receita_recorrente_pct": { "type": ["number", "null"] }
+          }
+        },
+        "rafaela_flags": {
+          "type": "object",
+          "properties": {
+            "texto_historico_polido": { "type": ["string", "null"] },
+            "ganchos_de_tese": { "type": "array", "items": { "type": "string" } },
+            "imagens_com_branding_para_blur": { "type": "array", "items": { "type": "integer" } },
+            "imagem_capa_sugerida": { "type": ["integer", "null"] }
+          }
+        }
+      }
+    }
+  }
+}

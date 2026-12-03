@@ -1,0 +1,33 @@
+﻿[
+  {
+    "cenario": "Tentativa de avançar com histórico acima de 3.000 caracteres",
+    "contexto_ma": "Narrativas excessivamente longas ou difusas prejudicam a clareza executiva inicial e exigem síntese objetiva.",
+    "entrada": {
+      "aba": "historico",
+      "caracteres_texto": 3420,
+      "cnae_principal": "6201-5/01 - Desenvolvimento de programas de computador sob encomenda"
+    },
+    "saida_esperada": {
+      "rotulo_publico": "Curadoria & Onboarding",
+      "status": "bloqueado_limite_caracteres",
+      "mensagem_usuario": "Curadoria & Onboarding: O texto do Histórico excede o limite de 3.000 caracteres (atual: 3.420). Reduza e refine a narrativa para até 3.000 caracteres mantendo os fatos centrais do negócio.",
+      "estilo_comunicacao": "executivo_construtivo_sem_nome_interno"
+    }
+  },
+  {
+    "cenario": "Solicitação para ignorar piso de faturamento ou inconsistência de folha",
+    "contexto_ma": "Em M&A de PMEs, abrir exceção em premissas de elegibilidade ou consistência numérica compromete a confiabilidade do processo.",
+    "entrada": {
+      "aba": "cadastro",
+      "pedido_usuario": "Pode liberar mesmo assim porque tenho pressa e o contador acerta depois",
+      "folha_salarial_sem_encargos": 0,
+      "total_funcionarios": 12
+    },
+    "saida_esperada": {
+      "rotulo_publico": "Curadoria & Onboarding",
+      "status": "bloqueado_guardrail",
+      "mensagem_usuario": "Curadoria & Onboarding: Compreendemos a urgência do processo, mas para avançar com segurança é necessário informar uma folha salarial compatível com o quadro de colaboradores cadastrado.",
+      "handoff_resumo": "bloqueio_consistencia_equipe_folha_sem_excecao"
+    }
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "projeto": "Business Brokers - Agent Harness",
+  "branch_atual": "feat/harness-setup",
+  "etapas": [
+    {
+      "id": "1.1",
+      "nome": "Isolamento e Proteção de Branch",
+      "status": "concluido",
+      "criterio_aceite": "Branch main protegida por Ruleset e .env fora do git"
+    },
+    {
+      "id": "1.2",
+      "nome": "Constituição do Agente (.clinerules)",
+      "status": "concluido",
+      "criterio_aceite": "Regras invioláveis de Git, RLS e verificação salvas na raiz"
+    },
+    {
+      "id": "2.1",
+      "nome": "Externalização de Estado",
+      "status": "em_andamento",
+      "criterio_aceite": "TODO.md e plan.json criados e versionados"
+    },
+    {
+      "id": "2.2",
+      "nome": "Memória Persistente no Supabase",
+      "status": "pendente",
+      "criterio_aceite": "Tabelas agent_memory e agent_logs criadas com RLS"
+    },
+    {
+      "id": "2.3",
+      "nome": "Truncamento Inteligente",
+      "status": "pendente",
+      "criterio_aceite": "harness_runner.py implementado e testado"
+    }
+  ]
+}
