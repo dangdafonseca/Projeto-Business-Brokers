@@ -60,3 +60,27 @@ regulat?rios da sua fun??o.
   reten??es/indeniza??es e minutas contratuais.
 - **Demais Agentes Especialistas:** consultam esta base para manter coer?ncia de nomenclatura,
   m?tricas cont?beis/financeiras e premissas transversais em toda a esteira.
+
+## 6. Padr?es de EBITDA, Quality of Earnings (QoE) e Resolu??o CVM n? 156/2022
+- **Marco Regulat?rio Brasileiro (Resolu??o CVM n? 156/2022):**
+  - Define as regras de divulga??o volunt?ria de medidas n?o cont?beis (**LAJIDA / EBITDA** e **LAJIR / EBIT**).
+  - Exige concilia??o transparente entre o valor calculado a partir das demonstra??es cont?beis (CPC 26)
+    e o **EBITDA Ajustado**, acompanhada da natureza, forma de c?lculo e justificativa de cada ajuste.
+  - Veda a inclus?o de itens sem fundamenta??o objetiva e exige consist?ncia de crit?rios entre per?odos.
+- **Princ?pios de Quality of Earnings (QoE) em M&A:**
+  - **EBITDA Reportado vs. Ajustado vs. Normalizado:** o EBITDA normalizado reflete a capacidade recorrente
+    e sustent?vel de gera??o de caixa operacional sob nova gest?o, descontando distor??es tribut?rias,
+    pessoais ou extraordin?rias.
+  - **Ajustes Bidirecionais:** a normaliza??o contempla tanto adi??es (*add-backs* de despesas n?o
+    recorrentes ou acima do mercado) quanto dedu??es (*negative adjustments* para receitas extraordin?rias,
+    pr?-labore ou alugu?is de partes relacionadas abaixo do valor de mercado e custos omitidos).
+  - **Fronteira SDE vs. EBITDA Ajustado:** em empresas avaliadas por m?ltiplo de EBITDA, n?o se elimina
+    100% da remunera??o do s?cio operador; ajusta-se apenas a diferen?a entre o pr?-labore/benef?cios
+    praticados e o custo de mercado de um executivo substituto (*replacement cost*).
+  - **Lastro Documental e Materialidade:** todo ajuste exige comprova??o prim?ria (notas fiscais,
+    contratos, folha, extratos, benchmarks de mercado); bridges com ajustes excessivos (>40% do EBITDA
+    reportado) ou pulverizados em itens marginais sofrem glosa severa na *due diligence* do comprador.
+  - **Atua??o Coordenada dos Agentes:** **?rico** entrega a base cont?bil/fiscal auditada nos Passos 1?2;
+    **Norman** estrutura o EBITDA Normalizado/Ajustado e suas notas explicativas; **Joaquim** reflete os
+    achados em cl?usulas de ajuste de pre?o, *earn-out* e indeniza??es; **Ohana** sustenta a narrativa
+    executiva na negocia??o.

@@ -200,6 +200,38 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
         self._send_json(404, {"erro": "Rota não encontrada"})
 
 
+        if self.path == "/api/norman/normalizar-ebitda":
+            empresa_nome = data.get("empresa_nome") or "Empresa Auditada"
+            ebitda_rep = float(data.get("ebitda_reportado") or 0.0)
+            adicoes = float(data.get("total_adicoes") or 0.0)
+            deducoes = float(data.get("total_deducoes") or 0.0)
+            ebitda_norm = round(ebitda_rep + adicoes - deducoes, 2)
+            pct_ajuste = round(((adicoes + deducoes) / ebitda_rep * 100.0), 2) if ebitda_rep else 0.0
+            self._send_json(
+                200,
+                {
+                    "agente": "Norman",
+                    "empresa_nome": empresa_nome,
+                    "ebitda_reportado": ebitda_rep,
+                    "total_adicoes": adicoes,
+                    "total_deducoes": deducoes,
+                    "ebitda_normalizado": ebitda_norm,
+                    "percentual_ajustes_sobre_reportado": pct_ajuste,
+                    "alerta_escrutinio_qoe": pct_ajuste > 40.0,
+                    "referencia_regulatoria": "Resolucao CVM 156/2022 e Quality of Earnings (QoE)",
+                    "handoff_envelope": {
+                        "liberar_proxima_etapa": True,
+                        "destinos_sugeridos": ["veronica", "joaquim", "ohana"],
+                        "resumo_executivo_cockpit": (
+                            f"Norman normalizou EBITDA de {empresa_nome}: "
+                            f"R$ {ebitda_rep:,.2f} -> R$ {ebitda_norm:,.2f}."
+                        ),
+                    },
+                },
+            )
+            return
+
+
 def run_bridge(port: int = 8765) -> None:
     server = HTTPServer(("127.0.0.1", port), CockpitBridgeHandler)
     print(f"Joaquim Cockpit Bridge ativo em http://127.0.0.1:{port}")

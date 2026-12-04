@@ -1,0 +1,68 @@
+[
+  {
+    "cenario": "Normaliza??o de EBITDA ap?s auditoria do ?rico com ajuste de pr?-labore, despesas pessoais e receita extraordin?ria",
+    "saida_esperada": {
+      "periodo_referencia": "LTM 12M Auditado (Base ?rico)",
+      "ebitda_reportado": {
+        "valor": 2400000.0,
+        "margem_percentual": 16.0,
+        "base_origem": "DRE e Balancete Auditados pelo ?rico (Etapa 2)"
+      },
+      "ajustes_normalizacao": [
+        {
+          "codigo": "ADJ-01",
+          "categoria": "PRO_LABORE_REPLACEMENT",
+          "direcao": "ADICAO",
+          "valor": 360000.0,
+          "defensibilidade_qoe": "ALTA",
+          "evidencia_documental": "Folha de pagamento/DIRF vs. pesquisa salarial de mercado para Diretor Geral.",
+          "nota_explicativa": "Excesso de pr?-labore e encargos dos s?cios acima do custo de mercado de substitui??o."
+        },
+        {
+          "codigo": "ADJ-02",
+          "categoria": "FORA_CORE_BUSINESS",
+          "direcao": "ADICAO",
+          "valor": 140000.0,
+          "defensibilidade_qoe": "ALTA",
+          "evidencia_documental": "Raz?o cont?bil e notas fiscais de ve?culos particulares e viagens familiares.",
+          "nota_explicativa": "Expurgo de despesas pessoais dos s?cios sem v?nculo com a opera??o."
+        },
+        {
+          "codigo": "ADJ-03",
+          "categoria": "NAO_RECORRENTE",
+          "direcao": "DEDUCAO",
+          "valor": 100000.0,
+          "defensibilidade_qoe": "ALTA",
+          "evidencia_documental": "Contrato e comprovante de indeniza??o extraordin?ria recebida em lit?gio pontual.",
+          "nota_explicativa": "Dedu??o de receita n?o recorrente para preservar a recorr?ncia operacional."
+        }
+      ],
+      "ebitda_normalizado": {
+        "valor": 2800000.0,
+        "margem_percentual": 18.67,
+        "total_adicoes": 500000.0,
+        "total_deducoes": 100000.0
+      },
+      "indicadores_qualidade_qoe": {
+        "percentual_ajustes_sobre_reportado": 16.67,
+        "alerta_escrutinio_qoe": false,
+        "riscos_glosa_comprador": [
+          "Comprovar benchmark salarial do ADJ-01 com proposta ou guia setorial vigente."
+        ]
+      },
+      "notas_explicativas": [
+        "Nota 1: Concilia??o elaborada em conformidade com os crit?rios da Resolu??o CVM n? 156/2022 e boas pr?ticas de QoE.",
+        "Nota 2: EBITDA Normalizado l?quido de R$ 2,80M ap?s +R$ 500k de add-backs documentados e -R$ 100k de receita extraordin?ria."
+      ],
+      "handoff_envelope": {
+        "liberar_proxima_etapa": true,
+        "destinos_sugeridos": [
+          "veronica",
+          "joaquim",
+          "ohana"
+        ],
+        "resumo_executivo_cockpit": "Norman concluiu a normaliza??o de EBITDA (R$ 2,40M -> R$ 2,80M) com notas explicativas."
+      }
+    }
+  }
+]
