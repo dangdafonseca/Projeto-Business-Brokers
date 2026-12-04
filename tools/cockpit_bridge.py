@@ -408,3 +408,23 @@ def _registrar_nome_projeto_payload(data: dict) -> dict:
         "agentes_notificados": ["ohana", "joaquim", "erico", "norman", "vanessa", "rafaela"],
     }
 # --- FIM BLOCO OFICIAL NOME DO PROJETO & RAFAELA ---
+
+# --- BLOCO OFICIAL MARIS MATCHMAKER BUY-SIDE ---
+def avaliar_match_buy_side(nome_projeto: str, vitrine_prontos: int, varredura_24h: bool = True) -> dict:
+    ativa = bool(vitrine_prontos >= 1)
+    return {
+        "agente": "Maris",
+        "etapa_fluxo": "Etapa 5 - Vitrine Privada & Closing",
+        "nome_projeto": nome_projeto or "Projeto Sem Nome",
+        "varredura_24h_sell_side_ohana": varredura_24h,
+        "varredura_24h_buy_side_maris": varredura_24h,
+        "vitrine_negocios_prontos": vitrine_prontos,
+        "prospecao_buy_side_ativa": ativa,
+        "motivo_status": (
+            "Vitrine ativa com ao menos 1 neg?cio pronto; prospec??o buy-side liberada."
+            if ativa
+            else "Aguardando ao menos 1 neg?cio pronto na Vitrine (sell-side primeiro)."
+        ),
+    }
+# Endpoints suportados para Maris: /api/maris/match-buy-side
+# --- FIM BLOCO OFICIAL MARIS MATCHMAKER BUY-SIDE ---
