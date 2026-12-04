@@ -1,0 +1,95 @@
+[
+  {
+    "cenario": "Valuation de PME de servi?os B2B na Etapa 3 com paralelo entre Cen?rio Atual e Modelagem Ideal",
+    "saida_esperada": {
+      "etapa_fluxo": "Etapa 3 - Valuation & Infomemo",
+      "empresa_alvo": "Alpha Servi?os Empresariais Ltda.",
+      "cenario_atual": {
+        "premissas_base": [
+          "EBITDA Normalizado de R$ 2.800.000 apurado pelo Norman ap?s auditoria do ?rico.",
+          "Concentra??o nos 3 maiores clientes em 48% da receita e depend?ncia operacional do s?cio."
+        ],
+        "ebitda_referencia": 2800000.0,
+        "equity_value_estimado": 12600000.0,
+        "gargalos_valuation": [
+          "Depend?ncia do s?cio fundador pressiona taxa de desconto e m?ltiplo.",
+          "Prazo m?dio de recebimento elevado exige capital de giro adicional no crescimento."
+        ]
+      },
+      "modelagem_ideal_plano_melhoria": {
+        "alavancas_operacionais": [
+          {
+            "alavanca": "Estrutura??o de diretoria operacional e rotina de contratos recorrentes",
+            "premissa_melhoria": "Delegar gest?o di?ria em 12 meses e elevar contratos recorrentes de 55% para 75%.",
+            "impacto_financeiro": "Expans?o de margem EBITDA e redu??o do pr?mio de risco espec?fico."
+          },
+          {
+            "alavanca": "Disciplina de cobran?a e redu??o de capital de giro em 10 dias",
+            "premissa_melhoria": "Revis?o de faturamento, antecipa??o seletiva e controle de inadimpl?ncia.",
+            "impacto_financeiro": "Libera??o de caixa operacional e maior convers?o de FCFF."
+          }
+        ],
+        "ebitda_projetado_meta": 3600000.0,
+        "equity_value_potencial": 18200000.0,
+        "ganho_valuation_estimado": 5600000.0,
+        "roteiro_plano_negocios_lider": [
+          "Trimestre 1: mapear contratos recorrentes, implantar rotina de caixa semanal e definir sucessor operacional.",
+          "Trimestres 2?4: executar expans?o comercial recorrente e monitorar KPIs trimestrais na planilha de valuation."
+        ]
+      },
+      "metodologias_avaliacao": {
+        "fcd": {
+          "taxa_desconto_percentual": 18.5,
+          "crescimento_perpetuidade_percentual": 4.0,
+          "valor_presente": 13100000.0
+        },
+        "multiplos_setor": {
+          "setor": "Servi?os B2B",
+          "multiplo_ev_ebitda_aplicado": 4.5,
+          "valor_avaliacao": 12600000.0
+        },
+        "valor_patrimonial": {
+          "patrimonio_liquido_contabil": 4200000.0,
+          "patrimonio_ajustado": 4850000.0
+        }
+      },
+      "valuation_range": {
+        "minimo_equity_value": 11200000.0,
+        "justo_base_equity_value": 12600000.0,
+        "teto_equity_value": 18200000.0,
+        "criterios_faixa": "M?nimo conservador via FCD/m?ltiplo contido; Base justo (R$ 12,60M); Teto com plano de melhoria executado (R$ 18,20M)."
+      },
+      "estrutura_planilha_modelagem": {
+        "abas_recomendadas": [
+          "01_Premissas_e_Historico",
+          "02_FCD_5_Anos",
+          "03_Multiplos_e_Patrimonial",
+          "04_Cenario_Atual_vs_Ideal",
+          "05_Sensibilidade_e_Plano_Lider"
+        ],
+        "quadro_comparativo_atual_vs_ideal": [
+          {
+            "indicador": "EBITDA (R$)",
+            "cenario_atual": "2.800.000",
+            "modelagem_ideal": "3.600.000",
+            "variacao": "+28,6%"
+          },
+          {
+            "indicador": "Equity Value (R$)",
+            "cenario_atual": "12.600.000",
+            "modelagem_ideal": "18.200.000",
+            "variacao": "+44,4%"
+          }
+        ]
+      },
+      "handoff_envelope": {
+        "liberar_proxima_etapa": true,
+        "destinos_sugeridos": [
+          "joaquim",
+          "ohana"
+        ],
+        "resumo_executivo_cockpit": "Vanessa concluiu Valuation Range (R$ 11,20M?R$ 18,20M; Base R$ 12,60M) com plano de melhoria para o l?der."
+      }
+    }
+  }
+]

@@ -32,7 +32,7 @@ def _load_agents_and_knowledge_summary() -> dict:
         base_excerpt = base_file.read_text(encoding="utf-8")[:1800]
 
     agents_info = {}
-    for agent_name in ("ohana", "joaquim", "erico"):
+    for agent_name in ("ohana", "joaquim", "erico", "norman", "vanessa"):
         agent_dir = harness_root / "agents" / agent_name
         schema_file = agent_dir / "schema.json"
         examples_file = agent_dir / "examples.json"
@@ -220,6 +220,8 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
             self._send_json(200, parecer)
             return
 
+
+
         self._send_json(404, {"erro": "Rota não encontrada"})
 
     def do_POST(self) -> None:
@@ -305,9 +307,7 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
             self._send_json(200, pacote_d4sign)
             return
 
-        self._send_json(404, {"erro": "Rota não encontrada"})
-
-
+        # --- INICIO ROTAS NORMAN VANESSA ---
         if self.path == "/api/norman/normalizar-ebitda":
             empresa_nome = data.get("empresa_nome") or "Empresa Auditada"
             ebitda_rep = float(data.get("ebitda_reportado") or 0.0)
@@ -327,17 +327,37 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
                     "percentual_ajustes_sobre_reportado": pct_ajuste,
                     "alerta_escrutinio_qoe": pct_ajuste > 40.0,
                     "referencia_regulatoria": "Resolucao CVM 156/2022 e Quality of Earnings (QoE)",
-                    "handoff_envelope": {
-                        "liberar_proxima_etapa": True,
-                        "destinos_sugeridos": ["veronica", "joaquim", "ohana"],
-                        "resumo_executivo_cockpit": (
-                            f"Norman normalizou EBITDA de {empresa_nome}: "
-                            f"R$ {ebitda_rep:,.2f} -> R$ {ebitda_norm:,.2f}."
-                        ),
+                },
+            )
+            return
+
+        if self.path == "/api/vanessa/avaliar-valuation":
+            empresa_alvo = data.get("empresa_alvo") or "Empresa em Avalia??o"
+            ebitda_base = float(data.get("ebitda_base") or 0.0)
+            multiplo = float(data.get("multiplo_ev_ebitda") or 4.5)
+            ganho_melhoria_pct = float(data.get("ganho_melhoria_pct") or 25.0)
+            divida_liquida = float(data.get("divida_liquida") or 0.0)
+            ev_atual = round(ebitda_base * multiplo, 2)
+            eq_atual = round(ev_atual - divida_liquida, 2)
+            eq_ideal = round(eq_atual * (1.0 + ganho_melhoria_pct / 100.0), 2)
+            self._send_json(
+                200,
+                {
+                    "agente": "Vanessa",
+                    "etapa_fluxo": "Etapa 3 - Valuation & Infomemo",
+                    "empresa_alvo": empresa_alvo,
+                    "cenario_atual": {"ebitda": ebitda_base, "ev": ev_atual, "equity_value": eq_atual},
+                    "modelagem_ideal": {
+                        "ganho_percentual": ganho_melhoria_pct,
+                        "equity_value_potencial": eq_ideal,
+                        "delta_valuation": round(eq_ideal - eq_atual, 2),
                     },
                 },
             )
             return
+        # --- FIM ROTAS NORMAN VANESSA ---
+
+        self._send_json(404, {"erro": "Rota não encontrada"})
 
 
 def run_bridge(port: int = 8765) -> None:

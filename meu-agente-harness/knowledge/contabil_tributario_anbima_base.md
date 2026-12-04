@@ -84,3 +84,51 @@ regulat?rios da sua fun??o.
     **Norman** estrutura o EBITDA Normalizado/Ajustado e suas notas explicativas; **Joaquim** reflete os
     achados em cl?usulas de ajuste de pre?o, *earn-out* e indeniza??es; **Ohana** sustenta a narrativa
     executiva na negocia??o.
+
+## 7. Valuation de PMEs, Fluxo de Caixa Descontado (FCD), M?ltiplos e Rules of Thumb
+- **Literatura e Frameworks de Refer?ncia:**
+  - Damodaran (*Valuation*, *Private Company Valuation*): avalia??o intr?nseca via FCFF/FCFE,
+    taxa de desconto ajustada ao risco de empresas fechadas (beta setorial desalavancado/realavancado,
+    pr?mio de risco pa?s/mercado, risco de tamanho e risco espec?fico/chave-pessoa), tratamento de
+    arrendamentos e discuss?o criteriosa sobre desconto de iliquidez (evitando dupla contagem).
+  - Koller, Goedhart & Wessels (McKinsey ? *Valuation*): ROIC vs. WACC como motor de cria??o de
+    valor, crescimento com retorno superior ao custo de capital e decomposi??o do valor terminal.
+  - Pratt (*Valuing a Business*) e normas CPC / IVSC: converg?ncia entre abordagens de renda
+    (FCD), mercado (m?ltiplos de transa??es compar?veis e negocia??o) e custo/patrimonial
+    (patrim?nio l?quido ajustado a valor de mercado e capital de giro normalizado).
+- **Tr?s Metodologias Centrais na Etapa 3 (Valuation & Infomemo):**
+  - **Fluxo de Caixa Descontado (FCD):** proje??o de fluxos de caixa livres operacionais (FCFF),
+    capital de giro, CAPEX de manuten??o vs. expans?o e valor terminal (perpetuidade de Gordon ou
+    m?ltiplo de sa?da), descontados pela taxa apropriada ao perfil da PME.
+  - **M?ltiplos de Setor e Transa??es:** aplica??o de `EV/EBITDA` (normalizado), `EV/Receita` e
+    balizas de mercado/SDE conforme porte, margem, recorr?ncia, concentra??o de clientes e risco
+    operacional, convertendo `Enterprise Value (EV)` em `Equity Value` via `Caixa - D?vida L?quida`
+    e ajustes de capital de giro.
+  - **Valor Patrimonial (Cont?bil e Ajustado):** apura??o do patrim?nio l?quido cont?bil e
+    reavalia??o de ativos/passivos a valor justo de realiza??o, com aten??o a conting?ncias,
+    estoques obsoletos e efeitos da transi??o **CBS/IBS (2026?2033)**.
+- **M?ltiplos e Rules of Thumb por Segmento (Balizas de Mercado para PMEs):**
+  - *Tecnologia, SaaS e TI:* sens?veis a recorr?ncia (MRR/ARR), *churn*, reten??o l?quida e margem;
+    refer?ncias de mercado em torno de `EV/EBITDA` ~`6,0x?8,5x` e m?ltiplos de receita recorrente
+    conforme crescimento e lucratividade.
+  - *Sa?de, Cl?nicas e Servi?os M?dicos:* influenciados por credenciamento, recorr?ncia, regula??o
+    e depend?ncia do corpo cl?nico/s?cio; faixas de refer?ncia setorial em torno de `EV/EBITDA`
+    ~`5,0x?7,0x` conforme escala e governan?a.
+  - *Ind?stria, Manufatura e Bens de Capital:* condicionados a CAPEX de reposi??o, giro de estoque,
+    capacidade ociosa e impactos de IBS/CBS na cadeia; refer?ncias de `EV/EBITDA` tipicamente
+    entre `4,0x?7,0x`.
+  - *Varejo, Com?rcio e Atacado:* margens mais estreitas e forte sensibilidade a giro de estoque e
+    capital de giro; refer?ncias de `EV/EBITDA` frequentemente entre `3,5x?5,5x` e m?ltiplos de
+    receita mais contidos, ajustados por d?vida l?quida.
+  - *Servi?os B2B, Log?stica e Educa??o:* avaliados por previsibilidade contratual, diversifica??o
+    de carteira e necessidade de CAPEX (frota/estrutura); faixas usuais em torno de `3,5x?6,5x`
+    EBITDA conforme risco e recorr?ncia.
+  - *Rules of Thumb (Regra de Bolso):* f?rmulas r?pidas baseadas em percentual do faturamento
+    anual ou m?ltiplos simples de resultado/SDE servem apenas para triagem inicial e compara??o
+    cruzada ? nunca substituem o FCD nem o ajuste de d?vida l?quida e capital de giro.
+- **Vari?veis Cr?ticas em PMEs e Plano de Melhoria de Valuation:**
+  - Depend?ncia do fundador/s?cio-chave (*key-person risk*), governan?a e delega??o gerencial.
+  - Qualidade e recorr?ncia da receita, concentra??o de clientes/fornecedores e previsibilidade de margem.
+  - Efici?ncia de capital de giro (prazo m?dio de recebimento, estoque e pagamento) e disciplina de CAPEX.
+  - Transpar?ncia cont?bil e fiscal (base auditada pelo **?rico**, EBITDA normalizado pelo **Norman**
+    e prepara??o jur?dica/documental pelo **Joaquim**).
