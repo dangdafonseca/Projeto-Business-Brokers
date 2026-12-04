@@ -24,6 +24,46 @@ def _supabase_headers(key: str, extra: dict | None = None) -> dict:
     return headers
 
 
+def _load_agents_and_knowledge_summary() -> dict:
+    harness_root = Path(__file__).resolve().parent.parent / "meu-agente-harness"
+    base_file = harness_root / "knowledge" / "contabil_tributario_anbima_base.md"
+    base_excerpt = ""
+    if base_file.exists():
+        base_excerpt = base_file.read_text(encoding="utf-8")[:1800]
+
+    agents_info = {}
+    for agent_name in ("ohana", "joaquim", "erico"):
+        agent_dir = harness_root / "agents" / agent_name
+        schema_file = agent_dir / "schema.json"
+        examples_file = agent_dir / "examples.json"
+        agents_info[agent_name] = {
+            "disponivel": agent_dir.exists(),
+            "schema_presente": schema_file.exists(),
+            "examples_presente": examples_file.exists(),
+        }
+
+    return {
+        "status": "ok",
+        "agentes": agents_info,
+        "base_contabil_tributario_anbima": {
+            "arquivo": "meu-agente-harness/knowledge/contabil_tributario_anbima_base.md",
+            "existe": base_file.exists(),
+            "certificacoes_anbima": [
+                "CPA-10",
+                "CPA-20",
+                "CEA",
+                "C-Pro R",
+                "C-Pro I",
+                "CFG",
+                "CGA",
+                "CGE",
+            ],
+            "reforma_tributaria_transicao": "2026-2033 (CBS, IBS, Imposto Seletivo e tributos legados)",
+            "trecho_base": base_excerpt,
+        },
+    }
+
+
 def _fetch_contract_drafts_from_supabase(limit: int = 20) -> dict:
     import os
     import urllib.request
@@ -112,6 +152,74 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
         if self.path.startswith("/api/joaquim/rascunhos"):
             self._send_json(200, _fetch_contract_drafts_from_supabase())
             return
+        if self.path.startswith("/api/agentes/contexto"):
+            self._send_json(200, _load_agents_and_knowledge_summary())
+            return
+        if self.path == "/api/ohana/handoff":
+            lead_nome = data.get("lead_nome") or "Empresa Alvo"
+            qsa_conferido = bool(data.get("qsa_conferido", True))
+            exigir_socio = bool(data.get("exigir_procuracao_ou_socio", not qsa_conferido))
+            resumo = (
+                f"Ohana concluiu triagem comercial de {lead_nome}; "
+                f"encaminhamento para Erico (Passos 1-2) e Joaquim liberado."
+            )
+            self._send_json(
+                200,
+                {
+                    "status": "handoff_registrado",
+                    "agente": "Ohana",
+                    "lead_nome": lead_nome,
+                    "qsa_conferido": qsa_conferido,
+                    "exigir_procuracao_ou_socio": exigir_socio,
+                    "proximos_agentes": ["erico", "joaquim"],
+                    "resumo_executivo": resumo,
+                },
+            )
+            return
+
+        if self.path == "/api/erico/auditar":
+            empresa_nome = data.get("empresa_nome") or "Empresa Auditada"
+            regime = data.get("regime_tributario") or "Lucro Presumido / Transi??o 2026"
+            divergencia = bool(data.get("divergencia_bancaria", True))
+            documentos = data.get("documentos_analisados") or [
+                "DRE",
+                "Balancete anal?tico",
+                "Extratos banc?rios PJ",
+                "CNDs",
+            ]
+            parecer = {
+                "etapa_atuacao": "PASSOS_1_E_2",
+                "agente": "Erico",
+                "empresa_nome": empresa_nome,
+                "resumo_auditoria": {
+                    "status_parecer": "APTO_COM_RESSALVAS" if divergencia else "APTO",
+                    "documentos_analisados": documentos,
+                    "pendencias_documentais": data.get("pendencias_documentais")
+                    or ["Validar concilia??o de caixa vs. compet?ncia e certid?es vigentes"],
+                },
+                "conciliacao_faturamento_bancaria": {
+                    "faturamento_declarado_referencia": data.get("faturamento_declarado") or "Declarado",
+                    "movimentacao_bancaria_pj_referencia": data.get("movimentacao_pj") or "Extrato PJ",
+                    "divergencia_identificada": divergencia,
+                },
+                "inconsistencias_fiscais_e_reforma": {
+                    "regime_tributario_observado": regime,
+                    "impactos_reforma_tributaria": [
+                        "Monitorar transi??o 2026-2033 (CBS, IBS e Imposto Seletivo) e cr?ditos acumulados.",
+                        "Refer?ncias normativas: CFC/CRCs, CPC, IBRACON, IFRS, US GAAP e ANBIMA.",
+                    ],
+                },
+                "handoff_envelope": {
+                    "liberar_proxima_etapa": True,
+                    "destinos_sugeridos": ["joaquim", "ohana"],
+                    "resumo_executivo_cockpit": (
+                        f"Erico (Passos 1-2) auditou {empresa_nome} ({regime}) e preparou base cont?bil."
+                    ),
+                },
+            }
+            self._send_json(200, parecer)
+            return
+
         self._send_json(404, {"erro": "Rota não encontrada"})
 
     def do_POST(self) -> None:
