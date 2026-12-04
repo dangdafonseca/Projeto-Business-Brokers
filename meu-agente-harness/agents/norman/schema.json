@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NormanEbitdaNormalizacaoOutput",
+  "type": "object",
+  "required": [
+    "periodo_referencia",
+    "ebitda_reportado",
+    "ajustes_normalizacao",
+    "ebitda_normalizado",
+    "indicadores_qualidade_qoe",
+    "notas_explicativas",
+    "handoff_envelope"
+  ],
+  "properties": {
+    "periodo_referencia": {
+      "type": "string"
+    },
+    "ebitda_reportado": {
+      "type": "object",
+      "required": [
+        "valor",
+        "margem_percentual",
+        "base_origem"
+      ],
+      "properties": {
+        "valor": {
+          "type": "number"
+        },
+        "margem_percentual": {
+          "type": "number"
+        },
+        "base_origem": {
+          "type": "string"
+        }
+      }
+    },
+    "ajustes_normalizacao": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "codigo",
+          "categoria",
+          "direcao",
+          "valor",
+          "defensibilidade_qoe",
+          "evidencia_documental",
+          "nota_explicativa"
+        ],
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string",
+            "enum": [
+              "NAO_RECORRENTE",
+              "FORA_CORE_BUSINESS",
+              "PRO_LABORE_REPLACEMENT",
+              "PARTES_RELACIONADAS",
+              "CORTE_COMPETENCIA_IFRS16"
+            ]
+          },
+          "direcao": {
+            "type": "string",
+            "enum": [
+              "ADICAO",
+              "DEDUCAO"
+            ]
+          },
+          "valor": {
+            "type": "number"
+          },
+          "defensibilidade_qoe": {
+            "type": "string",
+            "enum": [
+              "ALTA",
+              "MEDIA",
+              "BAIXA"
+            ]
+          },
+          "evidencia_documental": {
+            "type": "string"
+          },
+          "nota_explicativa": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ebitda_normalizado": {
+      "type": "object",
+      "required": [
+        "valor",
+        "margem_percentual",
+        "total_adicoes",
+        "total_deducoes"
+      ],
+      "properties": {
+        "valor": {
+          "type": "number"
+        },
+        "margem_percentual": {
+          "type": "number"
+        },
+        "total_adicoes": {
+          "type": "number"
+        },
+        "total_deducoes": {
+          "type": "number"
+        }
+      }
+    },
+    "indicadores_qualidade_qoe": {
+      "type": "object",
+      "required": [
+        "percentual_ajustes_sobre_reportado",
+        "alerta_escrutinio_qoe",
+        "riscos_glosa_comprador"
+      ],
+      "properties": {
+        "percentual_ajustes_sobre_reportado": {
+          "type": "number"
+        },
+        "alerta_escrutinio_qoe": {
+          "type": "boolean"
+        },
+        "riscos_glosa_comprador": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notas_explicativas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoff_envelope": {
+      "type": "object",
+      "required": [
+        "liberar_proxima_etapa",
+        "destinos_sugeridos",
+        "resumo_executivo_cockpit"
+      ],
+      "properties": {
+        "liberar_proxima_etapa": {
+          "type": "boolean"
+        },
+        "destinos_sugeridos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resumo_executivo_cockpit": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
