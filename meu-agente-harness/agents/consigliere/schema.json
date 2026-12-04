@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ConsigliereDealClosingCenarioAlternativoOutput",
+  "type": "object",
+  "required": [
+    "etapa_fluxo",
+    "nome_projeto",
+    "vdr_dd_loi_spa",
+    "filtro_final_concisao",
+    "cenario_alternativo",
+    "conselho_cockpit",
+    "handoff_envelope"
+  ],
+  "properties": {
+    "etapa_fluxo": {
+      "type": "string"
+    },
+    "nome_projeto": {
+      "type": "string"
+    },
+    "vdr_dd_loi_spa": {
+      "type": "object",
+      "required": [
+        "checklist_vdr",
+        "frentes_due_diligence",
+        "roteiro_qa_loi_spa"
+      ],
+      "properties": {
+        "checklist_vdr": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "frentes_due_diligence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "roteiro_qa_loi_spa": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "filtro_final_concisao": {
+      "type": "object",
+      "required": [
+        "veredito_concisao",
+        "ajustes_consistencia"
+      ],
+      "properties": {
+        "veredito_concisao": {
+          "type": "string"
+        },
+        "ajustes_consistencia": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "cenario_alternativo": {
+      "type": "object",
+      "required": [
+        "tese_fora_da_caixa",
+        "atalhos_legais_e_contabeis",
+        "ganho_atratividade_sell_side",
+        "potencial_para_buy_side"
+      ],
+      "properties": {
+        "tese_fora_da_caixa": {
+          "type": "string"
+        },
+        "atalhos_legais_e_contabeis": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ganho_atratividade_sell_side": {
+          "type": "string"
+        },
+        "potencial_para_buy_side": {
+          "type": "string"
+        }
+      }
+    },
+    "conselho_cockpit": {
+      "type": "object",
+      "required": [
+        "observacao_tempo_real",
+        "acoes_disponiveis",
+        "mesa_agentes_ao_aceitar"
+      ],
+      "properties": {
+        "observacao_tempo_real": {
+          "type": "string"
+        },
+        "acoes_disponiveis": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mesa_agentes_ao_aceitar": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "agente",
+              "ajuste_pontual",
+              "acao_execucao"
+            ],
+            "properties": {
+              "agente": {
+                "type": "string"
+              },
+              "ajuste_pontual": {
+                "type": "string"
+              },
+              "acao_execucao": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "handoff_envelope": {
+      "type": "object",
+      "required": [
+        "liberar_proxima_etapa",
+        "destinos_sugeridos",
+        "resumo_executivo_cockpit"
+      ],
+      "properties": {
+        "liberar_proxima_etapa": {
+          "type": "boolean"
+        },
+        "destinos_sugeridos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resumo_executivo_cockpit": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
