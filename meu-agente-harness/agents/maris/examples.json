@@ -1,0 +1,50 @@
+[
+  {
+    "cenario": "Vitrine ativa com 1 projeto pronto e match buy-side com abordagem an?nima",
+    "saida_esperada": {
+      "etapa_fluxo": "Etapa 5 - Vitrine Privada & Closing",
+      "nome_projeto": "Projeto Horizonte",
+      "governanca_vitrine_24h": {
+        "prioridade_sell_side_primeiro": true,
+        "vitrine_negocios_prontos": 1,
+        "prospecao_buy_side_ativa": true,
+        "varredura_24h_sell_side_ohana": true,
+        "varredura_24h_buy_side_maris": true,
+        "motivo_status": "Vitrine possui ao menos 1 neg?cio com mandato e prepara??o conclu?da; prospec??o buy-side liberada."
+      },
+      "fontes_e_sinais_prospeccao": {
+        "portais_e_canais_venda": [
+          "Portais especializados de empresas ? venda e bases de oportunidades mapeadas"
+        ],
+        "sinais_criativos_nao_obvios": [
+          "Empresas que realizaram aquisi??es *bolt-on* nos ?ltimos 24 meses",
+          "Grupos em expans?o regional com necessidade de base operacional local",
+          "Fundos e *family offices* com tese de consolida??o de contratos recorrentes"
+        ]
+      },
+      "matches_compradores": [
+        {
+          "comprador_perfil": "Grupo Estrat?gico Regional de Servi?os B2B",
+          "tipo_comprador": "Comprador Estrat?gico",
+          "match_score": 91.5,
+          "justificativa_tese": "Alta ader?ncia setorial, ticket compat?vel e ganho imediato de capilaridade."
+        }
+      ],
+      "abordagens_anonimas": [
+        {
+          "comprador_perfil": "Grupo Estrat?gico Regional de Servi?os B2B",
+          "assunto_anonimo": "Oportunidade Confidencial de Aquisi??o ? Projeto Horizonte",
+          "mensagem_inicial_anonima": "Ol?, mapeamos sua tese de expans?o em servi?os B2B e identificamos uma opera??o estruturada com hist?rico auditado e forte componente recorrente. Caso fa?a sentido avaliar sob NDA, compartilhamos o resumo an?nimo inicial."
+        }
+      ],
+      "handoff_envelope": {
+        "liberar_proxima_etapa": true,
+        "destinos_sugeridos": [
+          "joaquim",
+          "ohana"
+        ],
+        "resumo_executivo_cockpit": "Maris mapeou leads buy-side (Score 91,5) e preparou abordagem an?nima para Projeto Horizonte."
+      }
+    }
+  }
+]

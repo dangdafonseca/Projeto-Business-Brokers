@@ -145,3 +145,21 @@ regulat?rios da sua fun??o.
     objetiva e anonimizada, acompanhados obrigatoriamente de **pr?-diagn?stico de melhorias**
     conciliado entre os agentes (**Ohana**, **Joaquim**, **?rico**, **Norman** e **Vanessa**),
     evitando mensagens conflitantes entre comercial, jur?dico, cont?bil/fiscal, QoE e valuation.
+
+## 10. Prospec??o 24h (Sell-Side vs. Buy-Side), Gate da Vitrine e Matchmaker Buy-Side
+- **Regra de Sequ?ncia e Gate da Vitrine:**
+  - A opera??o inicia pelo **sell-side**: capta??o, mandato e prepara??o completa do neg?cio
+    pela equipe (IA + humano) at? compor a **Vitrine Privada**.
+  - Tanto **Ohana** (leads *sell-side*) quanto **Maris** (leads *buy-side*) possuem motor de
+    varredura cont?nua **24h** por novos leads, mas a ativa??o de prospec??o *buy-side* pela
+    **Maris** s? ocorre quando h? **pelo menos 1 neg?cio qualificado e pronto na Vitrine**.
+- **Fontes ?bvias e Sinais Criativos de Intelig?ncia Buy-Side:**
+  - Al?m de canais e sites que exibem empresas ? venda como ponto de partida, **Maris**
+    identifica leads compradores por sinais criativos: movimentos de consolida??o (*roll-up* /
+    *bolt-on*), expans?o regional, novas capta??es de fundos/*family offices*, aquisi??es
+    anteriores no setor, abertura de novas unidades e teses complementares ? cadeia de valor.
+- **Match Score e Abordagem Inicial An?nima:**
+  - Pontua??o objetiva de ader?ncia (setor, porte/ticket/EBITDA, geografia, modelo de
+    neg?cio e est?gio de maturidade) e envio de abordagem inicial an?nima vinculada ao
+    `NOME DO PROJETO`, encaminhando o interesse para formaliza??o de NDA com **Joaquim** e
+    condu??o comercial com **Ohana**.
