@@ -428,3 +428,19 @@ def avaliar_match_buy_side(nome_projeto: str, vitrine_prontos: int, varredura_24
     }
 # Endpoints suportados para Maris: /api/maris/match-buy-side
 # --- FIM BLOCO OFICIAL MARIS MATCHMAKER BUY-SIDE ---
+
+# --- BLOCO OFICIAL CONSIGLIERE VDR & CENARIO ALTERNATIVO ---
+def processar_acao_consigliere(nome_projeto: str, acao: str, observacao_ajustada: str = "") -> dict:
+    acao_limpa = (acao or "aceitar").strip().lower()
+    agentes_mesa = ["ohana", "joaquim", "erico", "norman", "vanessa", "rafaela", "maris"]
+    return {
+        "agente": "Consigliere",
+        "etapa_fluxo": "Etapa 5 - VDR, Due Diligence, LOI/SPA & Deal Closing",
+        "nome_projeto": nome_projeto or "Projeto Sem Nome",
+        "acao_decisao": acao_limpa,
+        "observacao_ativa": observacao_ajustada or "Cen?rio alternativo legal/cont?bil e filtro final de concis?o.",
+        "mesa_agentes_convocada": agentes_mesa if acao_limpa in ("aceitar", "ajustar") else [],
+        "execucao_acionada": acao_limpa in ("aceitar", "ajustar"),
+    }
+# Endpoints suportados para Consigliere: /api/consigliere/acao-conselho, /api/consigliere/vdr-loi-spa
+# --- FIM BLOCO OFICIAL CONSIGLIERE VDR & CENARIO ALTERNATIVO ---

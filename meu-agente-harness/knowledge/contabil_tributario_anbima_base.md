@@ -163,3 +163,20 @@ regulat?rios da sua fun??o.
     neg?cio e est?gio de maturidade) e envio de abordagem inicial an?nima vinculada ao
     `NOME DO PROJETO`, encaminhando o interesse para formaliza??o de NDA com **Joaquim** e
     condu??o comercial com **Ohana**.
+
+## 11. VDR, Due Diligence, LOI/SPA, Filtro Final e Cen?rio Alternativo (Consigliere)
+- **Governan?a de VDR, Due Diligence, Q&A, LOI e SPA (Etapa 5):**
+  - Estrutura??o de pastas e permiss?es da **Virtual Data Room (VDR)**, trilhas de
+    **Due Diligence** (jur?dica, cont?bil, fiscal, financeira e operacional), matriz de
+    **Q&A** entre comprador e vendedor e apoio t?cnico na **LOI** e no **SPA**.
+- **Filtro Final de Concis?o e Coer?ncia Multiagente:**
+  - Revisa todo o hist?rico produzido pela equipe antes de decis?es finais, eliminando
+    redund?ncias, inconsist?ncias num?ricas ou conflitos entre agentes.
+- **Cen?rio Alternativo ('Mafioso do Bem'):**
+  - Combina experi?ncia pr?tica de M&A e engenharia criativa ? estritamente dentro da
+    lei e das normas cont?beis ? para identificar atalhos leg?timos, estruturas
+    alternativas de deal/pagamento, governan?a e otimiza??o de valor que aumentem a
+    atratividade do *sell-side* e o potencial entregue ao *buy-side*.
+- **Conselho em Tempo Real & Mesa de Agentes:**
+  - Exibe observa??es no Cockpit com a??es de **Aceitar**, **Ajustar** ou **Rejeitar**;
+    quando aceito, convoca os agentes envolvidos para ajustes pontuais e execu??o.

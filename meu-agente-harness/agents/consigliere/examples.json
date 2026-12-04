@@ -1,0 +1,63 @@
+[
+  {
+    "cenario": "Fechamento de VDR/LOI/SPA com filtro final, cen?rio alternativo legal e mesa de agentes",
+    "saida_esperada": {
+      "etapa_fluxo": "Etapa 5 - VDR, Due Diligence, LOI/SPA & Deal Closing",
+      "nome_projeto": "Projeto Horizonte",
+      "vdr_dd_loi_spa": {
+        "checklist_vdr": [
+          "Documentos societ?rios, fiscais, cont?beis e contratos-chave indexados na VDR."
+        ],
+        "frentes_due_diligence": [
+          "Trilhas jur?dica, cont?bil/fiscal, financeira/QoE e operacional com SLA de Q&A."
+        ],
+        "roteiro_qa_loi_spa": [
+          "Alinhar condi??es de LOI, representa??es e garantias (R&W), escrow/reten??es e fechamento no SPA."
+        ]
+      },
+      "filtro_final_concisao": {
+        "veredito_concisao": "Aprovado com ajustes pontuais de concis?o entre valuation, teaser e minuta.",
+        "ajustes_consistencia": [
+          "Padronizar n?meros de EBITDA e premissas de melhoria entre Vanessa, Rafaela e Joaquim."
+        ]
+      },
+      "cenario_alternativo": {
+        "tese_fora_da_caixa": "Estruturar separa??o patrimonial/operacional leg?tima e governan?a escalonada antes do closing.",
+        "atalhos_legais_e_contabeis": [
+          "Segregar ativos n?o operacionais e estruturar earn-out/parcelamento vinculado a marcos objetivos, sem burla legal ou cont?bil."
+        ],
+        "ganho_atratividade_sell_side": "Reduz atrito de negocia??o e eleva percep??o de seguran?a do comprador.",
+        "potencial_para_buy_side": "Entrega opera??o mais limpa, previs?vel e pronta para captura de sinergias."
+      },
+      "conselho_cockpit": {
+        "observacao_tempo_real": "Antes de fechar a LOI do Projeto Horizonte, avalie o cen?rio alternativo de estrutura??o e governan?a com os agentes da mesa.",
+        "acoes_disponiveis": [
+          "aceitar",
+          "ajustar",
+          "rejeitar"
+        ],
+        "mesa_agentes_ao_aceitar": [
+          {
+            "agente": "joaquim",
+            "ajuste_pontual": "Refletir estrutura acordada e garantias proporcionais na minuta de LOI/SPA.",
+            "acao_execucao": "Atualizar cl?usulas contratuais na esteira jur?dica."
+          },
+          {
+            "agente": "vanessa",
+            "ajuste_pontual": "Simular impacto do cen?rio alternativo no fluxo de caixa e no valuation.",
+            "acao_execucao": "Recalcular Cen?rio Atual vs. Cen?rio Alternativo."
+          }
+        ]
+      },
+      "handoff_envelope": {
+        "liberar_proxima_etapa": true,
+        "destinos_sugeridos": [
+          "joaquim",
+          "vanessa",
+          "ohana"
+        ],
+        "resumo_executivo_cockpit": "Consigliere validou VDR/LOI/SPA e prop?s cen?rio alternativo com mesa de agentes."
+      }
+    }
+  }
+]
