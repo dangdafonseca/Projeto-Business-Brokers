@@ -29,7 +29,7 @@ def test_generate_docx_cambria_11_and_moderate_margins(tmp_path: Path):
         "PARTE_RECEPTORA_RAZAO": "Investidor Capital Ltda.",
         "PARTE_RECEPTORA_DOC": "98.765.432/0001-10",
         "PARTE_RECEPTORA_ENDERECO": "Av. Paulista, 1000, São Paulo/SP",
-        "PARTE_RECEPTORA_REPRESENTANTE": "Maria Oliveira",
+        "PARTE_RECEPTORA_REPRESENTANTE": "Maris Oliveira",
         "PRAZO_SIGILO_ANOS": "5",
         "MULTA_PENAL_VALOR": "R$ 250.000,00",
         "FORO_CIDADE_UF": "Belo Horizonte/MG",

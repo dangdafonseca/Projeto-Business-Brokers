@@ -36,7 +36,7 @@ VERÔNICA / Valuation & Modelagem / Aplica metodologias de avaliação (Fluxo de
 RAFAELA / Redator de Teaser & CIM / Sintetiza os dados financeiros e operacionais para gerar automaticamente o Teaser Cego (anônimo) e o Memorando de Informações (Infomemo/CIM) completo.
 JOAQUIM / Jurídico, LGPD & Contratos / Registra logs de consentimento LGPD (IP/timestamp) e gerencia assinaturas em duas camadas via D4Sign/Clicksign: Assinatura Eletrônica Simples no NDA (Passo 1, foro Caxias do Sul/RS) e Certificado Digital ICP-Brasil no Mandato de Intermediação (Passo 4).
 MARIS / Matchmaker Buy-Side / Cruza teses de investimento de compradores na Etapa 5, calcula o Match Score e conduz abordagens iniciais anônimas.
-CELSO / Co-Piloto M&A & Closing / Gerencia o Virtual Data Room (VDR), organiza fluxos de Due Diligence e Q&A e apoia a estruturação de LOI e SPA até o fechamento.
+CONSIGLIERE / Co-Piloto M&A & Closing / Gerencia o Virtual Data Room (VDR), organiza fluxos de Due Diligence e Q&A e apoia a estruturação de LOI e SPA até o fechamento.
 Pontos de Controle Humano (Human-in-the-Loop)
 Curadoria do Passo 1: Ao atingir 100% no Passo 1, um Advisor da BBB realiza uma revisão rápida (3 a 5 minutos) na narrativa do Histórico e nas imagens antes da abertura da auditoria contábil.
 Homologação Técnica e Fechamento: Contadores (CRC) e advogados (OAB) parceiros validam os demonstrativos normalizados e contratos, enquanto os Advisors conduzem as negociações finais.

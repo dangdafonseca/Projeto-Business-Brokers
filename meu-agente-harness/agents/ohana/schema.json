@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "OhanaEvaluationOutput",
   "type": "object",
@@ -71,7 +71,7 @@
             "alertas_estrutura_societaria": { "type": "array", "items": { "type": "string" } }
           }
         },
-        "veronica_flags": {
+        "vanessa_flags": {
           "type": "object",
           "properties": {
             "owner_dependency_score": { "type": "string", "enum": ["baixo", "medio", "alto"] },

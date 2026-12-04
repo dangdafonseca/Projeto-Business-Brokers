@@ -16,7 +16,7 @@ CONTRACT_TEMPLATES: Dict[str, Dict[str, Any]] = {
             {"chave": "PARTE_RECEPTORA_RAZAO", "rotulo": "Razão Social / Nome da Parte Receptora", "tipo_dado": "texto", "obrigatorio": True, "exemplo": "Investidor Capital Participações S.A."},  # noqa: E501
             {"chave": "PARTE_RECEPTORA_DOC", "rotulo": "CNPJ/CPF da Parte Receptora", "tipo_dado": "cnpj_cpf", "obrigatorio": True, "exemplo": "98.765.432/0001-10"},  # noqa: E501
             {"chave": "PARTE_RECEPTORA_ENDERECO", "rotulo": "Endereço da Parte Receptora", "tipo_dado": "endereco", "obrigatorio": True, "exemplo": "Av. Faria Lima, 3000, São Paulo/SP"},  # noqa: E501
-            {"chave": "PARTE_RECEPTORA_REPRESENTANTE", "rotulo": "Representante Legal Receptora", "tipo_dado": "texto", "obrigatorio": True, "exemplo": "Maria Oliveira"},  # noqa: E501
+            {"chave": "PARTE_RECEPTORA_REPRESENTANTE", "rotulo": "Representante Legal Receptora", "tipo_dado": "texto", "obrigatorio": True, "exemplo": "Maris Oliveira"},  # noqa: E501
             {"chave": "PRAZO_SIGILO_ANOS", "rotulo": "Prazo de Vigência do Sigilo (anos)", "tipo_dado": "inteiro", "obrigatorio": True, "exemplo": "5"},  # noqa: E501
             {"chave": "MULTA_PENAL_VALOR", "rotulo": "Valor da Multa Compensatória (R$)", "tipo_dado": "moeda", "obrigatorio": True, "exemplo": "R$ 250.000,00"},  # noqa: E501
             {"chave": "FORO_CIDADE_UF", "rotulo": "Foro de Eleição (Cidade/UF)", "tipo_dado": "texto", "obrigatorio": True, "exemplo": "Belo Horizonte/MG"},  # noqa: E501
