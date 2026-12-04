@@ -1,9 +1,9 @@
-﻿# AGENTS — ARQUITETURA MULTI-AGENTE BUSINESS BROKERS BRASIL (BBB)
+# AGENTS — ARQUITETURA MULTI-AGENTE BUSINESS BROKERS BRASIL (BBB)
 
 Todos os agentes deste ecossistema obedecem estritamente às regras de `SYSTEM_RULES.md` e registam cada execução, bloqueio ou decisão na tabela `public.agent_logs` do Supabase.
 
 ## REGRA GLOBAL DE COMUNICAÇÃO & PRIVACIDADE DE PERSONA
-* **Uso Interno Exclusivo:** Os nomes humanos (`OHANA`, `ERICO`, `NORMAN`, `VERÔNICA`, `RAFAELA`, `JOAQUIM`, `MARIS`, `CELSO`) são identificadores internos exclusivos para a Administração, CRM interno, `agent_logs` e orquestração técnica.
+* **Uso Interno Exclusivo:** Os nomes humanos (`OHANA`, `ERICO`, `NORMAN`, `VERÔNICA`, `RAFAELA`, `JOAQUIM`, `MARIS`, `CONSIGLIERE`) são identificadores internos exclusivos para a Administração, CRM interno, `agent_logs` e orquestração técnica.
 * **Proibição Absoluta na Interface Pública/Logada:** É estritamente proibido exibir qualquer um desses nomes humanos no website (`index.html`), notificações, e-mails ou áreas logadas de **Sell-Side, Buy-Side, Investidor ou Parceiro**. Nessas interfaces, exibir exclusivamente a **função institucional** (ex.: `"Auditoria Contábil"`, `"Curadoria & Onboarding"`, `"Conformidade Jurídica"`).
 
 ---
@@ -33,7 +33,7 @@ Todos os agentes deste ecossistema obedecem estritamente às regras de `SYSTEM_R
   * Identificar despesas não recorrentes, gastos pessoais de sócios, custos fora do core business e distorções de pró-labore.
   * Gerar a Minuta de Ajuste de EBITDA com notas explicativas auditáveis.
 
-## 4. VERÔNICA — Agente de Valuation & Modelagem Financeira (`veronica`)
+## 4. VERÔNICA — Agente de Valuation & Modelagem Financeira (`vanessa`)
 * **Rótulo Público (UI):** `Modelagem Financeira & Valuation`
 * **Fases:** Fase 3 (Valuation & Infomemo).
 * **Atribuições:**
@@ -60,7 +60,7 @@ Todos os agentes deste ecossistema obedecem estritamente às regras de `SYSTEM_R
 * **Atribuições:**
   * Cruzar teses de aquisição (Fundos, Family Offices, Investidores Estratégicos) com oportunidades aprovadas via Match Score, mantendo anonimato total até NDA assinado e aprovação do Admin.
 
-## 8. CELSO — Agente Co-Piloto M&A & Deal Closing / VDR (`celso`)
+## 8. CONSIGLIERE — Agente Co-Piloto M&A & Deal Closing / VDR (`consigliere`)
 * **Rótulo Público (UI):** `Gestão de Virtual Data Room & Closing`
 * **Fases:** Fase 5.
 * **Atribuições:**

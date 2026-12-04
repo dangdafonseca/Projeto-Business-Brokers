@@ -1,12 +1,12 @@
-﻿{
+{
   "harness_version": "3.1",
   "require_human_approval": true,
   "max_files_modified_per_run": 4,
   "ui_privacy_policy": {
     "forbid_internal_agent_names_in_ui": true,
     "internal_agent_names": [
-      "OHANA", "ERICO", "NORMAN", "VERÔNICA", "VERONICA",
-      "RAFAELA", "JOAQUIM", "MARIS", "CELSO"
+      "OHANA", "ERICO", "NORMAN", "VERÔNICA", "VANESSA",
+      "RAFAELA", "JOAQUIM", "MARIS", "CONSIGLIERE"
     ]
   },
   "allowed_paths": [
@@ -48,7 +48,7 @@
       "allowed_tables": ["profiles"],
       "human_approval_required": true
     },
-    "veronica": {
+    "vanessa": {
       "public_label": "Modelagem Financeira & Valuation",
       "phases": ["passo_3"],
       "allowed_tables": ["profiles"],
@@ -76,7 +76,7 @@
       "pii_redaction_enforced": true,
       "human_approval_required": true
     },
-    "celso": {
+    "consigliere": {
       "public_label": "Gestão de Virtual Data Room & Closing",
       "phases": ["passo_5"],
       "allowed_buckets": ["vdr-documentos"],
