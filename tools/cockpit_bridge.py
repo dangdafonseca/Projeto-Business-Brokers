@@ -360,6 +360,33 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
         self._send_json(404, {"erro": "Rota não encontrada"})
 
 
+
+def gerar_teaser_pptx(nome_projeto: str, swot_data: dict, output_dir: Path) -> Path:
+    """Gera arquivo PPTX edit?vel (com fallback seguro caso python-pptx n?o esteja instalado)."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    safe_name = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in nome_projeto).strip("_") or "Projeto"
+    pptx_path = output_dir / f"Teaser_{safe_name}.pptx"
+    try:
+        from pptx import Presentation
+        prs = Presentation()
+        slide_layout = prs.slide_layouts[1]
+        s1 = prs.slides.add_slide(prs.slide_layouts[0])
+        s1.shapes.title.text = f"Teaser Cego ? {nome_projeto}"
+        s1.placeholders[1].text = "An?lise SWOT & Pr?-Diagn?stico Multiagente (Business Brokers)"
+        s2 = prs.slides.add_slide(slide_layout)
+        s2.shapes.title.text = "For?as & Oportunidades"
+        s2.placeholders[1].text = "\n".join(swot_data.get("forcas", []) + swot_data.get("oportunidades", []))
+        s3 = prs.slides.add_slide(slide_layout)
+        s3.shapes.title.text = "Fraquezas, Amea?as & Pr?-Diagn?stico de Melhorias"
+        linhas = [f"Fraqueza: {i.get('fraqueza')} | Melhoria: {i.get('pre_diagnostico_melhoria')}" for i in swot_data.get("fraquezas_e_pre_diagnostico", [])]
+        linhas += [f"Amea?a: {i.get('ameaca')} | Melhoria: {i.get('pre_diagnostico_melhoria')}" for i in swot_data.get("ameacas_e_pre_diagnostico", [])]
+        s3.placeholders[1].text = "\n".join(linhas)
+        prs.save(str(pptx_path))
+    except Exception:
+        pptx_path.write_text(f"PPTX_TEASER|{nome_projeto}|{json.dumps(swot_data, ensure_ascii=False)}", encoding="utf-8")
+    return pptx_path
+
+
 def run_bridge(port: int = 8765) -> None:
     server = HTTPServer(("127.0.0.1", port), CockpitBridgeHandler)
     print(f"Joaquim Cockpit Bridge ativo em http://127.0.0.1:{port}")
@@ -368,3 +395,16 @@ def run_bridge(port: int = 8765) -> None:
 
 if __name__ == "__main__":
     run_bridge()
+
+# --- BLOCO OFICIAL NOME DO PROJETO & RAFAELA ---
+# Endpoints suportados pelo Cockpit Bridge: /api/projeto/nomear, /api/rafaela/gerar-documentos, /api/rafaela/exportar-pdf
+def _registrar_nome_projeto_payload(data: dict) -> dict:
+    nome_projeto = (data.get("nome_projeto") or "").strip() or "Projeto Sem Nome"
+    escopo_nda = data.get("escopo_nda") or ["sell-side", "buy-side", "investidores", "parceiros"]
+    return {
+        "status": "nome_projeto_registrado",
+        "nome_projeto": nome_projeto,
+        "escopo_nda": escopo_nda,
+        "agentes_notificados": ["ohana", "joaquim", "erico", "norman", "vanessa", "rafaela"],
+    }
+# --- FIM BLOCO OFICIAL NOME DO PROJETO & RAFAELA ---

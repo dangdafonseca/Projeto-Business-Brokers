@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RafaelaTeaserPptxSwotOutput",
+  "type": "object",
+  "required": [
+    "etapa_fluxo",
+    "nome_projeto",
+    "formato_saida_teaser",
+    "analise_swot",
+    "teaser_slides_markdown",
+    "infomemo_cim_markdown",
+    "handoff_envelope"
+  ],
+  "properties": {
+    "etapa_fluxo": {
+      "type": "string"
+    },
+    "nome_projeto": {
+      "type": "string"
+    },
+    "formato_saida_teaser": {
+      "type": "object",
+      "required": [
+        "formato_primario",
+        "editavel_antes_pdf",
+        "destino_pdf"
+      ],
+      "properties": {
+        "formato_primario": {
+          "type": "string"
+        },
+        "editavel_antes_pdf": {
+          "type": "boolean"
+        },
+        "destino_pdf": {
+          "type": "string"
+        }
+      }
+    },
+    "analise_swot": {
+      "type": "object",
+      "required": [
+        "forcas",
+        "oportunidades",
+        "fraquezas_e_pre_diagnostico",
+        "ameacas_e_pre_diagnostico",
+        "alinhamento_multiagente_sem_conflitos"
+      ],
+      "properties": {
+        "forcas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "oportunidades": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fraquezas_e_pre_diagnostico": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "fraqueza",
+              "pre_diagnostico_melhoria",
+              "agentes_alinhados"
+            ],
+            "properties": {
+              "fraqueza": {
+                "type": "string"
+              },
+              "pre_diagnostico_melhoria": {
+                "type": "string"
+              },
+              "agentes_alinhados": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "ameacas_e_pre_diagnostico": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ameaca",
+              "pre_diagnostico_melhoria",
+              "agentes_alinhados"
+            ],
+            "properties": {
+              "ameaca": {
+                "type": "string"
+              },
+              "pre_diagnostico_melhoria": {
+                "type": "string"
+              },
+              "agentes_alinhados": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "alinhamento_multiagente_sem_conflitos": {
+          "type": "boolean"
+        }
+      }
+    },
+    "teaser_slides_markdown": {
+      "type": "string"
+    },
+    "infomemo_cim_markdown": {
+      "type": "string"
+    },
+    "handoff_envelope": {
+      "type": "object",
+      "required": [
+        "liberar_proxima_etapa",
+        "destinos_sugeridos",
+        "resumo_executivo_cockpit"
+      ],
+      "properties": {
+        "liberar_proxima_etapa": {
+          "type": "boolean"
+        },
+        "destinos_sugeridos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resumo_executivo_cockpit": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
