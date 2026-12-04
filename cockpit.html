@@ -874,7 +874,9 @@ Vendedor: **{{VENDEDOR_NOME}}** ({{VENDEDOR_DOC}}), Comprador: **{{COMPRADOR_RAZ
                 </div>
               </section>
             )}
-          </main>
+          <section className="mt-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><label htmlFor="nome-projeto-sellside" className="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">NOME DO PROJETO (Uso Interno &amp; Conhecimento de Todos os Agentes)</label><div className="flex flex-wrap gap-2"><input id="nome-projeto-sellside" type="text" placeholder="Ex.: Projeto Horizonte" className="flex-1 min-w-[220px] rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-100" /><button type="button" onClick={() => fetch("/api/projeto/nomear", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({nome_projeto: document.getElementById("nome-projeto-sellside")?.value || ""})})} className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-xs font-bold text-slate-950">Salvar Nome do Projeto</button></div></section>
+<div className="mt-4 text-xs text-slate-400">Rafaela: Teaser em PPTX edit?vel e exporta??o em PDF com SWOT.</div>
+</main>
         </div>
       );
     }

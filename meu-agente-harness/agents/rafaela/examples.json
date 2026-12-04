@@ -1,0 +1,58 @@
+[
+  {
+    "cenario": "Teaser em PowerPoint (PPTX -> PDF) com SWOT e pr?-diagn?stico sem conflitos",
+    "saida_esperada": {
+      "etapa_fluxo": "Etapa 3 - Teaser PPTX/PDF & Infomemo",
+      "nome_projeto": "Projeto Horizonte",
+      "formato_saida_teaser": {
+        "formato_primario": "PPTX",
+        "editavel_antes_pdf": true,
+        "destino_pdf": "PDF para distribui??o a leads buy-side"
+      },
+      "analise_swot": {
+        "forcas": [
+          "Base recorrente B2B com margens saud?veis e caixa operacional positivo.",
+          "Hist?rico cont?bil e de normaliza??o estruturado pela equipe t?cnica."
+        ],
+        "oportunidades": [
+          "Expans?o de receita recorrente e captura de upside operacional modelado.",
+          "Consolida??o regional via compradores estrat?gicos ou fundos."
+        ],
+        "fraquezas_e_pre_diagnostico": [
+          {
+            "fraqueza": "Concentra??o operacional no s?cio fundador.",
+            "pre_diagnostico_melhoria": "Estruturar rotina gerencial e transi??o gradual em 12 meses.",
+            "agentes_alinhados": [
+              "ohana",
+              "vanessa",
+              "joaquim"
+            ]
+          }
+        ],
+        "ameacas_e_pre_diagnostico": [
+          {
+            "ameaca": "Ajustes de margem e tributa??o durante transi??o fiscal.",
+            "pre_diagnostico_melhoria": "Revisar precifica??o e contratos com cl?usulas de repasse.",
+            "agentes_alinhados": [
+              "erico",
+              "norman",
+              "vanessa",
+              "joaquim"
+            ]
+          }
+        ],
+        "alinhamento_multiagente_sem_conflitos": true
+      },
+      "teaser_slides_markdown": "# Slide 1 ? Projeto Horizonte: Tese & Destaques\n# Slide 2 ? An?lise SWOT (For?as, Fraquezas, Oportunidades e Amea?as)\n# Slide 3 ? Pr?-Diagn?stico de Melhorias & Pr?ximos Passos (NDA / CIM)",
+      "infomemo_cim_markdown": "# CIM ? Projeto Horizonte\n\nS?ntese executiva, finan?as, valuation e governan?a.",
+      "handoff_envelope": {
+        "liberar_proxima_etapa": true,
+        "destinos_sugeridos": [
+          "joaquim",
+          "ohana"
+        ],
+        "resumo_executivo_cockpit": "Teaser PPTX com SWOT e pr?-diagn?stico unificado pronto para edi??o e PDF."
+      }
+    }
+  }
+]

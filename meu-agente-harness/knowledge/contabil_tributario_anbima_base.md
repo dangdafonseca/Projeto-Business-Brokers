@@ -132,3 +132,16 @@ regulat?rios da sua fun??o.
   - Efici?ncia de capital de giro (prazo m?dio de recebimento, estoque e pagamento) e disciplina de CAPEX.
   - Transpar?ncia cont?bil e fiscal (base auditada pelo **?rico**, EBITDA normalizado pelo **Norman**
     e prepara??o jur?dica/documental pelo **Joaquim**).
+
+## 9. Teaser em PowerPoint (PPTX -> PDF), An?lise SWOT e Pr?-Diagn?stico de Melhorias
+- **Formato de Entrega do Teaser (Rafaela):**
+  - Estruturado para gera??o em **PowerPoint (`.pptx`)** edit?vel e posterior convers?o em **PDF**
+    para distribui??o segura a leads *buy-side* ap?s qualifica??o e governan?a de NDA.
+  - NDAs aplicam-se de forma transversal a **sell-side**, **buy-side**, **investidores** e **parceiros**.
+- **An?lise SWOT no Teaser Cego com Pr?-Diagn?stico Multiagente (Sem Conflitos):**
+  - **For?as (Strengths) & Oportunidades (Opportunities):** pilares de atratividade, recorr?ncia,
+    margem, posi??o competitiva e expans?o de mercado que sustentam a tese de compra.
+  - **Fraquezas (Weaknesses) & Amea?as (Threats):** pontos de aten??o apresentados de forma
+    objetiva e anonimizada, acompanhados obrigatoriamente de **pr?-diagn?stico de melhorias**
+    conciliado entre os agentes (**Ohana**, **Joaquim**, **?rico**, **Norman** e **Vanessa**),
+    evitando mensagens conflitantes entre comercial, jur?dico, cont?bil/fiscal, QoE e valuation.
