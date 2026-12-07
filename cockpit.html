@@ -1135,7 +1135,7 @@
 
     <div class="session-strip">
       <div>Credencial ativa: <strong id="activeCredentialDisplay">admin@businessbrokers.com.br</strong></div>
-      <div>Projeto: <strong id="headerProjectDisplay">Projeto Horizonte</strong> &bull; Base: <strong id="headerVersionDisplay">v1.0</strong></div>
+      <div>Projeto: <strong id="headerProjectDisplay">Projeto Sell-Side</strong> &bull; Base: <strong id="headerVersionDisplay">v1.0</strong></div>
     </div>
 
     <div class="command-strip">
@@ -1196,11 +1196,11 @@
           <select id="supabaseLeadSelect" class="project-select" aria-label="Selecionar Empresa Sell-Side">
             <option value="">Carregando empresas do Supabase...</option>
           </select>
-          <input type="text" id="projectNameInput" class="project-input" value="Projeto Horizonte" placeholder="Codinome interno do projeto" />
+          <input type="text" id="projectNameInput" class="project-input" value="Projeto Sell-Side" placeholder="Codinome interno do projeto" />
           <button type="button" id="btnSalvarProjeto" class="btn-salvar-projeto">Salvar Nome do Projeto</button>
         </div>
         <div id="leadMetaStrip" class="lead-meta-strip">
-          <span>Razão Social: <strong id="metaRazaoSocial">Projeto Horizonte</strong></span>
+          <span>Razão Social: <strong id="metaRazaoSocial">Projeto Sell-Side</strong></span>
           <span>CNPJ: <strong id="metaCnpj">—</strong></span>
           <span>Representante: <strong id="metaRepresentante">—</strong></span>
           <span>VDR Docs: <strong id="metaVdrCount">0/4 aprovados</strong></span>
@@ -1407,7 +1407,7 @@
       <div id="tab-mesa" class="tab-pane">
         <div class="panel">
           <div class="panel-title">MESA MULTIAGENTE &bull; ORQUESTRAÇÃO E ESCOPO OPERACIONAL</div>
-          <div class="panel-desc">Acione individualmente qualquer um dos 8 agentes para solicitar atualização de parecer ou revisão no projeto <strong id="mesaProjectName">Projeto Horizonte</strong>.</div>
+          <div class="panel-desc">Acione individualmente qualquer um dos 8 agentes para solicitar atualização de parecer ou revisão no projeto <strong id="mesaProjectName">Projeto Sell-Side</strong>.</div>
 
           <div class="agents-grid">
             <div class="agent-card">
@@ -1497,7 +1497,7 @@
       <div id="tab-joaquim" class="tab-pane">
         <div class="panel">
           <div class="panel-title">JOAQUIM &bull; CONTRATOS, NDA_CONFIDENCIALIDADE &amp; EXPORTAÇÃO DOCX/PDF</div>
-          <div class="panel-desc">Gestão documental jurídica e geração integrada com <code>BBBridge</code> / <code>projeto/biblioteca-pdf/</code> para <strong id="joaquimProjectName">Projeto Horizonte</strong>.</div>
+          <div class="panel-desc">Gestão documental jurídica e geração integrada com <code>BBBridge</code> / <code>projeto/biblioteca-pdf/</code> para <strong id="joaquimProjectName">Projeto Sell-Side</strong>.</div>
 
           <div class="stage-item">
             <div>
@@ -1562,8 +1562,8 @@
 
     const DEFAULT_STATE = {
       selectedUserId: '',
-      projectName: 'Projeto Horizonte',
-      leadRazaoSocial: 'Projeto Horizonte',
+      projectName: 'Projeto Sell-Side',
+      leadRazaoSocial: 'Projeto Sell-Side',
       leadCnpj: '—',
       leadRepresentante: '—',
       leadNdaAssinado: false,
@@ -1851,7 +1851,7 @@
     function populateLeadSelector(profiles) {
       const sel = document.getElementById('supabaseLeadSelect');
       const currentVal = state.selectedUserId || targetUserIdParam || '';
-      sel.innerHTML = '<option value="">Projeto Horizonte (Simulação Local)</option>';
+      sel.innerHTML = '<option value="">Projeto Sell-Side (Simulação Local)</option>';
 
       profiles.forEach((p) => {
         const opt = document.createElement('option');
@@ -1897,8 +1897,8 @@
         state.stagesDone[2] = ndaEfetivo;
         state.stagesDone[3] = approvedDocs >= 4;
       } else {
-        state.projectName = 'Projeto Horizonte';
-        state.leadRazaoSocial = 'Projeto Horizonte';
+        state.projectName = 'Projeto Sell-Side';
+        state.leadRazaoSocial = 'Projeto Sell-Side';
         state.leadCnpj = '—';
         state.leadRepresentante = '—';
         state.leadNdaAssinado = false;
@@ -2285,10 +2285,36 @@
 
     // Project Name update
     document.getElementById('btnSalvarProjeto').addEventListener('click', async () => {
-      const val = document.getElementById('projectNameInput').value.trim() || 'Projeto Horizonte';
-      state.projectName = val;
-      saveState();
-      syncUI();
+        const val = document.getElementById('projectNameInput').value.trim() || 'Projeto Sell-Side';
+        const slugProjeto = val
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'projeto-sell-side';
+        const caminhoBibliotecaProjeto = `projeto/${slugProjeto}/biblioteca-pdf/`;
+
+        state.projectName = val;
+        state.slugProjeto = slugProjeto;
+        state.caminhoBibliotecaProjeto = caminhoBibliotecaProjeto;
+        saveState();
+        syncUI();
+
+        if (window.BBBridge && typeof window.BBBridge.joaquimGerarDocumentos === 'function') {
+          try {
+            await window.BBBridge.joaquimGerarDocumentos({
+              tipo_contrato: 'INIT_BIBLIOTECA_PROJETO',
+              texto_contrato: '',
+              metadados: {
+                projeto: val,
+                slug_projeto: slugProjeto,
+                caminho_pdf_biblioteca: caminhoBibliotecaProjeto,
+                apenas_criar_pasta: true
+              },
+              gerar_pdf: false
+            });
+          } catch (e) {}
+        }
 
       if (supabaseClient && state.selectedUserId) {
         try {
@@ -2530,5 +2556,83 @@
     })();
   </script>
   <script src="cockpit_api_connector.js"></script>
+<script>
+(async function initEmpresasSupabaseCockpit() {
+  const inputProjeto = document.getElementById('projectNameInput');
+  if (!inputProjeto) return;
+
+  const container = inputProjeto.closest('div, section, form') || document.body;
+  const selectEmpresa = container.querySelector('select') || document.querySelector('select[id*="empresa" i], select[id*="lead" i], select[id*="projeto" i]');
+  if (!selectEmpresa) return;
+
+  const client = window.supabaseClient || window.supabase;
+  if (!client || typeof client.from !== 'function') return;
+
+  const aplicarEmpresaNoProjeto = (emp) => {
+    if (!emp) return;
+    const nomeEmpresa = emp.razao_social || emp.nome_fantasia || emp.empresa || emp.nome || emp.codinome_projeto || emp.full_name || '';
+    const cnpj = emp.cnpj || emp.documento || '—';
+    const representante = emp.representante || emp.responsavel || emp.contato_nome || '—';
+
+    if (typeof state === 'object' && state) {
+      if (nomeEmpresa) {
+        state.leadRazaoSocial = nomeEmpresa;
+        if (!inputProjeto.value.trim() || inputProjeto.value.trim() === 'Projeto Sell-Side') {
+          state.projectName = nomeEmpresa;
+          inputProjeto.value = nomeEmpresa;
+        }
+      }
+      state.leadCnpj = cnpj;
+      state.leadRepresentante = representante;
+      if (emp.id) state.selectedUserId = emp.id;
+      if (typeof saveState === 'function') saveState();
+      if (typeof syncUI === 'function') syncUI();
+    }
+  };
+
+  try {
+    let registros = [];
+    for (const tabela of ['empresas', 'leads_sellside', 'profiles']) {
+      const { data, error } = await client.from(tabela).select('*').limit(100);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const filtrados = tabela === 'profiles'
+          ? data.filter(r => r.razao_social || r.nome_fantasia || r.cnpj || r.codinome_projeto)
+          : data;
+        if (filtrados.length > 0) {
+          registros = filtrados;
+          break;
+        }
+      }
+    }
+
+    selectEmpresa.innerHTML = '';
+    const optPlaceholder = document.createElement('option');
+    optPlaceholder.value = '';
+    optPlaceholder.textContent = registros.length > 0
+      ? 'Selecione uma empresa cadastrada...'
+      : 'Nenhuma empresa cadastrada encontrada';
+    selectEmpresa.appendChild(optPlaceholder);
+
+    registros.forEach((emp, idx) => {
+      const label = emp.razao_social || emp.nome_fantasia || emp.codinome_projeto || emp.nome || emp.email || `Empresa ${idx + 1}`;
+      const opt = document.createElement('option');
+      opt.value = emp.id != null ? String(emp.id) : String(idx);
+      opt.textContent = emp.cnpj ? `${label} (${emp.cnpj})` : label;
+      opt.dataset.empresaJson = JSON.stringify(emp);
+      selectEmpresa.appendChild(opt);
+    });
+
+    selectEmpresa.addEventListener('change', (ev) => {
+      const chosen = ev.target.selectedOptions && ev.target.selectedOptions[0];
+      if (!chosen || !chosen.dataset.empresaJson) return;
+      try {
+        aplicarEmpresaNoProjeto(JSON.parse(chosen.dataset.empresaJson));
+      } catch (e) {}
+    });
+  } catch (err) {
+    selectEmpresa.innerHTML = '<option value="">Erro ao carregar empresas do Supabase</option>';
+  }
+})();
+</script>
 </body>
 </html>
