@@ -1,0 +1,177 @@
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1251: const CNAES_BUSINESS_BROKERS = {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1252: principal: '7490-1/04',
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1265: PRAZO_SIGILO_MESES: '24',
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1266: PRAZO_SIGILO_ANOS: '2',
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1267: MULTA_PENAL_VALOR: 'R$ 100.000,00',
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1301: const meses = Math.max(1, parseInt(ndaParametros.PRAZO_SIGILO_MESES, 10) || 24);
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1310: PRAZO_SIGILO_MESES: String(meses),
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1311: PRAZO_SIGILO_ANOS: anosEquivalente,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1312: MULTA_PENAL_VALOR: ndaParametros.MULTA_PENAL_VALOR || 'R$ 100.000,00',
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1319: const meses = Math.max(1, parseInt(dados.PRAZO_SIGILO_MESES, 10) || 24);
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1330: 2. PARTE RECEPTORA: ${dados.PARTE_RECEPTORA_RAZAO}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${dados.PARTE_RECEPTORA_DOC}, com sede na ${dados.PARTE_RECEPTORA_ENDERECO}, CNAE principal ${CNAES_BUSINESS_BROKERS.principal}, neste ato representada por ${dados.PARTE_RECEPTORA_REPRESENTANTE}.
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1338: CLÁUSULA 3ª – DO PRAZO DE VIGÊNCIA DO SIGILO
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1342: O descumprimento comprovado de qualquer obrigação de sigilo prevista neste Acordo sujeitará a parte infratora ao pagamento de multa penal não compensatória no valor de ${dados.MULTA_PENAL_VALOR || 'R$ 100.000,00'}, sem prejuízo da apuração de perdas e danos suplementares devidamente comprovados em juízo.
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1372: ndaParametros.PRAZO_SIGILO_MESES,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1373: ndaParametros.MULTA_PENAL_VALOR,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1399: const mesesSalvos = docNda.dados_variaveis.PRAZO_SIGILO_MESES
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1400: || (docNda.dados_variaveis.PRAZO_SIGILO_ANOS ? String(parseInt(docNda.dados_variaveis.PRAZO_SIGILO_ANOS, 10) * 12 || 24) : prev.PRAZO_SIGILO_MESES);
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1404: PRAZO_SIGILO_MESES: mesesSalvos,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1405: PRAZO_SIGILO_ANOS: docNda.dados_variaveis.PRAZO_SIGILO_ANOS || prev.PRAZO_SIGILO_ANOS,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1406: MULTA_PENAL_VALOR: docNda.dados_variaveis.MULTA_PENAL_VALOR || prev.MULTA_PENAL_VALOR,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1443: etapaLabel: 'Gerando minuta padrão e submetendo à auditoria preliminar do Joaquim...',
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1451: const resultado = await window.BBJoaquimFluxo.rodarFluxoContrato({
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1462: auditando: 'Executando auditoria jurídica preliminar (Joaquim)...',
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1492: CNAE_PRINCIPAL_RECEPTORA: CNAES_BUSINESS_BROKERS.principal,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1493: CNAES_SECUNDARIOS_RECEPTORA: CNAES_BUSINESS_BROKERS.secundarios.join(', '),
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1559: const agentesAcionados = ['Joaquim (Agente Jurídico)'];
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1569: if (window.BBBridge && typeof window.BBBridge.joaquimAuditarContrato === 'function') {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1570: const resParecer = await window.BBBridge.joaquimAuditarContrato({
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1632: CNAE_PRINCIPAL_RECEPTORA: CNAES_BUSINESS_BROKERS.principal,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1633: CNAES_SECUNDARIOS_RECEPTORA: CNAES_BUSINESS_BROKERS.secundarios.join(', '),
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1711: const resultado = await window.BBJoaquimFluxo.rodarFluxoContrato({
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1722: auditando: 'Auditando versão consolidada (Joaquim)...',
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1755: CNAE_PRINCIPAL_RECEPTORA: CNAES_BUSINESS_BROKERS.principal,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1756: CNAES_SECUNDARIOS_RECEPTORA: CNAES_BUSINESS_BROKERS.secundarios.join(', '),
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1808: alert('✓ NDA revisado, auditado pelo Joaquim e assinado digitalmente com sucesso!');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1995: <span className={`w-2 h-2 rounded-full flex-shrink-0 ${isCadastroValido ? 'bg-emerald-500' : 'bg-amber-400'}`} title={isCadastroValido ? "Concluído" : "Pendente"}></span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2017: <span className={`w-2 h-2 rounded-full flex-shrink-0 ${!isHistoricoUnlocked ? 'bg-rose-500' : isHistoricoValido ? 'bg-emerald-500' : 'bg-amber-400'}`} title={!isHistoricoUnlocked ? "Bloqueado" : isHistoricoValido ? "Concluído" : "Pendente"}></span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2042: <span className={`w-2 h-2 rounded-full flex-shrink-0 ${!isImagensUnlocked ? 'bg-rose-500' : isImagensValido ? 'bg-emerald-500' : 'bg-amber-400'}`} title={!isImagensUnlocked ? "Bloqueado" : isImagensValido ? "Concluído" : "Pendente"}></span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2064: <span className={`w-2 h-2 rounded-full flex-shrink-0 ${!isOperacaoUnlocked ? 'bg-rose-500' : isOperacaoValida ? 'bg-emerald-500' : 'bg-amber-400'}`} title={!isOperacaoUnlocked ? "Bloqueado" : isOperacaoValida ? "Concluído" : "Pendente"}></span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2094: ? 'bg-emerald-500'
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2095: : 'bg-amber-400'
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2105: alert("🔒 Conformidade Jurídica: Assine o NDA na aba anterior para liberar o Simulador de Valuation.");
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2119: <span>Simulador de Valuation</span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2722: Ajuste o prazo de sigilo e a multa penal se necessário, revise a minuta gerada automaticamente na tela e assine ao final.
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2767: <strong>CNAE Principal:</strong> {CNAES_BUSINESS_BROKERS.principal} | <strong>Secundários:</strong> {CNAES_BUSINESS_BROKERS.secundarios.join(', ')}
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2775: <label htmlFor="inputPrazoSigiloMeses" className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2776: Prazo de Sigilo (Meses)
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2780: id="inputPrazoSigiloMeses"
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2785: value={ndaParametros.PRAZO_SIGILO_MESES}
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2791: PRAZO_SIGILO_MESES: val,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2792: PRAZO_SIGILO_ANOS: !isNaN(num) && num > 0
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2794: : prev.PRAZO_SIGILO_ANOS
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2804: <label htmlFor="inputMultaPenalValor" className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2805: Multa Penal (R$)
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2808: id="inputMultaPenalValor"
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2811: value={ndaParametros.MULTA_PENAL_VALOR}
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2816: MULTA_PENAL_VALOR: formatted
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2824: <span className="block text-[10px] font-bold text-slate-500 uppercase">Foro Eleito</span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2863: <span>Adicionar Comentário</span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2898: placeholder="Selecione um trecho acima antes de clicar em Adicionar Comentário ou cole aqui a cláusula exata..."
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2958: <strong>Diagnóstico Imediato ({(item.agentes_envolvidos || ['Joaquim']).join(', ')}):</strong> {item.diagnostico_agentes}
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:2985: ✓ 1. Parâmetros ({ndaParametros.PRAZO_SIGILO_MESES} meses / {ndaParametros.MULTA_PENAL_VALOR})
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:3025: Declaro que li e revisei integralmente a minuta do Acordo de Confidencialidade acima na tela, concordando com o prazo de sigilo de <strong>{ndaParametros.PRAZO_SIGILO_MESES} meses</strong> e multa penal de <strong>{ndaParametros.MULTA_PENAL_VALOR}</strong>.
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:3256: <h3 className="text-xl sm:text-2xl font-semibold text-slate-900">Simulador de Valuation & Success Fee</h3>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:4745: Assinatura obrigatória de Acordo de Confidencialidade (NDA) via Clicksign / ICP-Brasil antes de qualquer liberação de Data Room.
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:4784: Utilize nossa ferramenta gratuita de **Simulador de Valuation** na aba inicial para entender onde você está hoje e quais alavancas precisa puxar para chegar no valor esperado de saída.
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:5280: PRAZO_SIGILO: "PRAZO_SIGILO_MESES",
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:5281: MULTA_PENAL: "MULTA_PENAL_VALOR",
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:5357: // Etapa A: Gerar minuta via /api/joaquim/template se não veio texto manual
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:5360: const resTpl = await window.BBBridge.joaquimGerarTemplate({
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:5396: // Etapa C: Auditar minuta via /api/joaquim/auditar
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:5398: const resAudit = await window.BBBridge.joaquimAuditarContrato({
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:5425: // Etapa D: Gerar .docx e .pdf em out_contratos/ via /api/joaquim/gerar-documentos
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:5427: const resDocs = await window.BBBridge.joaquimGerarDocumentos({
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:5446: window.BBJoaquimFluxo = {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:776: /* Consigliere Box */
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:777: .consigliere-card {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:787: .consigliere-header {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:795: .consigliere-title {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:801: .consigliere-tag {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:808: .consigliere-body {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:814: .consigliere-actions {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1161: <button type="button" class="tab-btn" data-tab="joaquim">Joaquim &bull; Contratos DOCX/PDF</button>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1170: <div class="kpi-sub cyan">Ohana &bull; Joaquim &bull; Érico &bull; Norman &bull; Vanessa &bull; Rafaela &bull; Maris &bull; Consigliere</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1215: <div class="panel-title">ESTEIRA SELL-SIDE (DO LEAD À VITRINE, MARIS &amp; CLOSING)</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1221: <div class="stage-agents">Agentes: Ohana (QSA &amp; Compliance) + Consigliere</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1229: <div class="stage-agents">Agentes: Joaquim (BBJoaquimFluxo) + Ohana</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1253: <div class="stage-agents">Agentes: Rafaela + Consigliere</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1260: <div class="stage-title">6. Vitrine Release Gate &rarr; Maris</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1261: <div class="stage-agents">Agentes: Consigliere + Maris</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1269: <div class="stage-agents">Agentes: Consigliere + Joaquim</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1277: <div class="panel-title">VITRINE RELEASE GATE (PACOTE PRONTO &rarr; VITRINE &rarr; MARIS)</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1278: <div class="panel-desc">Maris só inicia a varredura buy-side após o projeto passar pelas travas e ser publicado na Vitrine.</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1282: <span>1. Mandato &amp; NDA revisados e assinados (Joaquim)</span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1302: <span>5. Parecer de consistência do Consigliere aprovado</span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1311: Status Maris (Buy-Side): Aguardando Vitrine Release Gate (5/6 itens prontos).
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1315: Publicar na Vitrine &amp; Liberar Maris
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1350: <!-- Consigliere Co-Plano -->
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1351: <div class="consigliere-card">
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1352: <div class="consigliere-header">
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1353: <div class="consigliere-title">Consigliere &bull; Co-Plano VDR/SOV/SPA, Filtro Final &amp; Coesão Alternativo</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1354: <div class="consigliere-tag">TEMPO REAL &bull; GOVERNANÇA REVISÃO DE ADMIN</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1356: <div class="consigliere-body" id="consigliereStatusBody">
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1357: Base v1.0 congelada. Com a aprovação da revisão do Admin, Consigliere gera também cenário alternativo hipotético para elevar o valor do projeto.
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1360: <label for="consigliereInstrucao">Ajustar ou solicitar instrução para a mesa de agentes:</label>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1361: <input type="text" id="consigliereInstrucao" placeholder="Ex.: priorizar revisão fiscal com Érico e Norman antes do VDR..." />
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1363: <div class="consigliere-actions">
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1366: <button type="button" id="btnRejeitarConsigliere" class="btn-cons-danger">Rejeitar Consigliere</button>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1399: <button type="button" id="btnAuditarMinutaCockpit" class="btn-cons-secondary">Auditar com Joaquim (Bridge)</button>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1425: <span class="agent-name">Joaquim</span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1430: <button type="button" class="btn-agent-ping" data-agent="Joaquim">Acionar Joaquim</button>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1459: <div class="agent-scope">Simulador de Valuation, múltiplos EV/EBITDA, modelagem DCF e plano de captura de valor pré-venda.</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1475: <span class="agent-name">Maris</span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1476: <span class="agent-status-badge standby" id="marisAgentBadge">Standby Gate</span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1480: <button type="button" class="btn-agent-ping" data-agent="Maris">Acionar Maris</button>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1485: <span class="agent-name">Consigliere</span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1490: <button type="button" class="btn-agent-ping" data-agent="Consigliere">Acionar Consigliere</button>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1496: <!-- TAB 4: JOAQUIM • CONTRATOS DOCX/PDF -->
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1497: <div id="tab-joaquim" class="tab-pane">
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1499: <div class="panel-title">JOAQUIM &bull; CONTRATOS, NDA_CONFIDENCIALIDADE &amp; EXPORTAÇÃO DOCX/PDF</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1500: <div class="panel-desc">Gestão documental jurídica e geração integrada com <code>BBBridge</code> / <code>out_contratos/</code> para <strong id="joaquimProjectName">Projeto Sell-Side</strong>.</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1508: <button type="button" class="doc-action-btn" data-doc-tipo="NDA_CONFIDENCIALIDADE">Gerar DOCX/PDF (Joaquim)</button>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1510: <span class="stage-pill done" id="joaquimNdaStatusPill">Validado Gate 1</span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1517: <div class="stage-agents">Responsável: Joaquim + Ohana &bull; Versão: <span id="joaquimMandatoVer">v1.0</span> &bull; Crédito 50% Retainer</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1520: <button type="button" class="doc-action-btn" data-doc-tipo="MANDATO_SELL_SIDE">Gerar DOCX/PDF (Joaquim)</button>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1529: <div class="stage-agents">Responsável: Rafaela + Joaquim + Érico &bull; Exportação: PDF / DOCX / PPTX</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1596: { html: '<strong>[Joaquim]</strong> Fila de revisão de NDA (<code>cockpit_aprovacoes</code> / <code>contratos_documentos</code>) habilitada.', tag: 'NDA' },
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1598: { html: '<strong>[Consigliere]</strong> Co-Plano VDR/SOV/SPA estruturado aguardando validação do Admin.', tag: 'Gate 3' }
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1690: document.getElementById('joaquimProjectName').textContent = state.projectName;
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1715: document.getElementById('joaquimMandatoVer').textContent = state.baseVersion;
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1745: const marisBadge = document.getElementById('marisAgentBadge');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1748: gateBanner.textContent = `Status Maris (Buy-Side): Projeto PUBLICADO na Vitrine (${total}/${total}). Varredura Buy-Side ativa.`;
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1751: btnPublicar.textContent = 'Publicado na Vitrine • Maris Ativa';
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1753: document.getElementById('kpiVitrineSub').textContent = 'Maris Liberada na Vitrine';
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1755: if (marisBadge) {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1756: marisBadge.textContent = 'Ativa Buy-Side';
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1757: marisBadge.classList.remove('standby');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1766: gateBanner.textContent = `Status Maris (Buy-Side): Todos os ${total}/${total} itens do Release Gate concluídos. Pronto para publicar na Vitrine.`;
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1769: btnPublicar.textContent = 'Publicar na Vitrine & Liberar Maris';
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1774: gateBanner.textContent = `Status Maris (Buy-Side): Aguardando Vitrine Release Gate (${checked}/${total} itens prontos).`;
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1777: btnPublicar.textContent = 'Publicar na Vitrine & Liberar Maris';
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1783: if (marisBadge) {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1784: marisBadge.textContent = 'Standby Gate';
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1785: marisBadge.classList.add('standby');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1948: agentes: c.agentes_envolvidos || ['Joaquim (Agente Jurídico)'],
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1971: agentes: apr.agentes_envolvidos || ['Joaquim (Agente Jurídico)'],
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1991: <span>Nenhum comentário de cláusula do NDA pendente para o projeto selecionado. Quando um usuário clicar em <strong>"Adicionar Comentário"</strong> na aba NDA do <strong>index.html</strong>, a solicitação aparecerá aqui automaticamente.</span>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2020: <input type="text" class="nota-decisao-input" value="${escapeHtml(item.notaHumana)}" placeholder="Ex.: Cláusula ajustada pontualmente para este projeto conforme parecer do Joaquim." />
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2022: <div class="consigliere-actions">
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2050: ? 'Alteração pontual aprovada pela mesa jurídica (Joaquim + Admin) exclusivamente para este projeto.'
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2176: if (window.BBBridge && typeof window.BBBridge.joaquimAuditarContrato === 'function') {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2177: showToast('Enviando minuta para auditoria do Joaquim...');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2178: const res = await window.BBBridge.joaquimAuditarContrato({
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2183: appendActivityLog(`<strong>[Joaquim Bridge]</strong> Auditoria jurídica concluída com sucesso para <strong>${escapeHtml(state.projectName)}</strong>.`, 'Joaquim');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2184: showToast('Auditoria do Joaquim aprovada!');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2189: appendActivityLog(`<strong>[Joaquim]</strong> Revisão de consistência local registrada para <strong>${escapeHtml(state.projectName)}</strong>.`, 'Joaquim');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2333: appendActivityLog(`<strong>[Vitrine Release Gate]</strong> <strong>${escapeHtml(state.projectName)}</strong> publicado na Vitrine e varredura Maris liberada.`, 'Vitrine');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2334: showToast('Projeto publicado na Vitrine e Maris liberada!');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2367: // Consigliere actions
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2369: const inst = document.getElementById('consigliereInstrucao').value.trim();
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2370: document.getElementById('consigliereStatusBody').textContent =
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2373: `<strong>[Consigliere]</strong> Revisão aprovada pelo Admin; cenário alternativo gerado e mesa de agentes liberada${inst ? ` (Instrução: ${escapeHtml(inst)})` : ''}.`,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2374: 'Consigliere'
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2376: showToast('Revisão aprovada e cenário alternativo gerado pelo Consigliere.');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2380: const inst = document.getElementById('consigliereInstrucao').value.trim();
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2382: `<strong>[Consigliere]</strong> Ajuste de mesa solicitado pelo Admin${inst ? `: "${escapeHtml(inst)}"` : ''}.`,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2385: showToast('Ajuste de mesa registrado para o Consigliere.');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2388: document.getElementById('btnRejeitarConsigliere').addEventListener('click', () => {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2389: appendActivityLog('<strong>[Consigliere]</strong> Proposta/cenário alternativo rejeitado pelo Admin.', 'Bloqueio');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2390: showToast('Parecer do Consigliere rejeitado.');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2402: // Joaquim DOCX/PDF Bridge trigger
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2407: if (window.BBBridge && typeof window.BBBridge.joaquimGerarDocumentos === 'function' && minuta) {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2409: const res = await window.BBBridge.joaquimGerarDocumentos({
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2416: appendActivityLog(`<strong>[Joaquim]</strong> Arquivos DOCX/PDF de <strong>${escapeHtml(tipoContrato)}</strong> gerados em <code>out_contratos/</code>.`, 'DOCX/PDF');
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2427: // Joaquim quick TXT export
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2437: `Responsável Jurídico: Agente Joaquim`,
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:2452: appendActivityLog(`<strong>[Joaquim]</strong> Resumo <strong>${escapeHtml(docName)}</strong> (${escapeHtml(state.baseVersion)}) exportado.`, 'Documento');

@@ -3,7 +3,7 @@
     "cenario": "Fechamento de VDR/LOI/SPA com filtro final, cen?rio alternativo legal e mesa de agentes",
     "saida_esperada": {
       "etapa_fluxo": "Etapa 5 - VDR, Due Diligence, LOI/SPA & Deal Closing",
-      "nome_projeto": "Projeto Horizonte",
+      "nome_projeto": "Projeto Sell-Side",
       "vdr_dd_loi_spa": {
         "checklist_vdr": [
           "Documentos societ?rios, fiscais, cont?beis e contratos-chave indexados na VDR."
@@ -30,7 +30,7 @@
         "potencial_para_buy_side": "Entrega opera??o mais limpa, previs?vel e pronta para captura de sinergias."
       },
       "conselho_cockpit": {
-        "observacao_tempo_real": "Antes de fechar a LOI do Projeto Horizonte, avalie o cen?rio alternativo de estrutura??o e governan?a com os agentes da mesa.",
+        "observacao_tempo_real": "Antes de fechar a LOI do Projeto Sell-Side, avalie o cen?rio alternativo de estrutura??o e governan?a com os agentes da mesa.",
         "acoes_disponiveis": [
           "aceitar",
           "ajustar",

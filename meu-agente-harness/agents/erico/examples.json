@@ -1,29 +1,29 @@
-[
+﻿[
   {
-    "cenario": "Auditoria inicial de DRE, balancete, extrato PJ e CNDs com transi??o tribut?ria 2026",
+    "cenario": "Auditoria inicial de DRE, balancete, extrato PJ e CNDs com transição tributária 2026",
     "saida_esperada": {
       "etapa_atuacao": "PASSOS_1_E_2",
       "resumo_auditoria": {
         "status_parecer": "APTO_COM_RESSALVAS",
         "documentos_analisados": [
-          "DRE gerencial e societ?ria",
-          "Balancete anal?tico",
-          "Extratos banc?rios PJ",
+          "DRE gerencial e societária",
+          "Balancete analítico",
+          "Extratos bancários PJ",
           "CNDs federal, estadual e municipal"
         ],
         "pendencias_documentais": [
-          "Comprovante detalhado de m?tuos com s?cios no balancete"
+          "Comprovante detalhado de mútuos com sócios no balancete"
         ]
       },
       "conciliacao_faturamento_bancaria": {
         "faturamento_declarado_referencia": "Receita bruta declarada em DRE/notas",
-        "movimentacao_bancaria_pj_referencia": "Entradas l?quidas em contas PJ",
+        "movimentacao_bancaria_pj_referencia": "Entradas líquidas em contas PJ",
         "divergencia_identificada": true,
         "pontos_conciliacao": [
           {
-            "item": "Receb?veis e regime de compet?ncia vs. caixa",
-            "diagnostico": "Diferen?a temporal entre emiss?o de faturamento e liquida??o banc?ria.",
-            "acao_recomendada": "Conciliar parcelas a receber, taxas de meio de pagamento e antecipa??es."
+            "item": "Recebíveis e regime de competência vs. caixa",
+            "diagnostico": "Diferença temporal entre emissão de faturamento e liquidação bancária.",
+            "acao_recomendada": "Conciliar parcelas a receber, taxas de meio de pagamento e antecipações."
           }
         ]
       },
@@ -39,16 +39,16 @@
         ]
       },
       "inconsistencias_fiscais_e_reforma": {
-        "regime_tributario_observado": "Lucro Presumido / transi??o 2026",
+        "regime_tributario_observado": "Lucro Presumido / transição 2026",
         "achados_fiscais": [
           {
             "severidade": "MEDIA",
-            "descricao": "Revisar classifica??o de receitas e dedu??es frente ?s normas CFC/CPC.",
-            "referencia_normativa": "CPC / NBC TG / Reforma Tribut?ria (CBS/IBS - transi??o 2026)"
+            "descricao": "Revisar classificação de receitas e deduções frente às normas CFC/CPC.",
+            "referencia_normativa": "CPC / NBC TG / Reforma Tributária (CBS/IBS - transição 2026)"
           }
         ],
         "impactos_reforma_tributaria": [
-          "Mapear transi??o de PIS/COFINS para CBS e de ICMS/ISS para IBS, al?m de eventuais cr?ditos acumulados."
+          "Mapear transição de PIS/COFINS para CBS e de ICMS/ISS para IBS, além de eventuais créditos acumulados."
         ]
       },
       "base_contabil_auditada": {
@@ -57,7 +57,7 @@
           "Base auditada consolidada para os Passos 1 e 2 com ressalvas documentadas."
         ],
         "ajustes_sugeridos": [
-          "Segregar rubricas n?o recorrentes e movimenta??es de s?cios antes do repasse."
+          "Segregar rubricas não recorrentes e movimentações de sócios antes do repasse."
         ]
       },
       "handoff_envelope": {
@@ -66,7 +66,7 @@
           "ohana",
           "joaquim"
         ],
-        "resumo_executivo_cockpit": "Base cont?bil e fiscal dos Passos 1 e 2 auditada com ressalvas e pronta para o pr?ximo passo."
+        "resumo_executivo_cockpit": "Base contábil e fiscal dos Passos 1 e 2 auditada com ressalvas e pronta para o próximo passo."
       }
     }
   }

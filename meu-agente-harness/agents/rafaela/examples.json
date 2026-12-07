@@ -3,7 +3,7 @@
     "cenario": "Teaser em PowerPoint (PPTX -> PDF) com SWOT e pr?-diagn?stico sem conflitos",
     "saida_esperada": {
       "etapa_fluxo": "Etapa 3 - Teaser PPTX/PDF & Infomemo",
-      "nome_projeto": "Projeto Horizonte",
+      "nome_projeto": "Projeto Sell-Side",
       "formato_saida_teaser": {
         "formato_primario": "PPTX",
         "editavel_antes_pdf": true,
@@ -43,8 +43,8 @@
         ],
         "alinhamento_multiagente_sem_conflitos": true
       },
-      "teaser_slides_markdown": "# Slide 1 ? Projeto Horizonte: Tese & Destaques\n# Slide 2 ? An?lise SWOT (For?as, Fraquezas, Oportunidades e Amea?as)\n# Slide 3 ? Pr?-Diagn?stico de Melhorias & Pr?ximos Passos (NDA / CIM)",
-      "infomemo_cim_markdown": "# CIM ? Projeto Horizonte\n\nS?ntese executiva, finan?as, valuation e governan?a.",
+      "teaser_slides_markdown": "# Slide 1 ? Projeto Sell-Side: Tese & Destaques\n# Slide 2 ? An?lise SWOT (For?as, Fraquezas, Oportunidades e Amea?as)\n# Slide 3 ? Pr?-Diagn?stico de Melhorias & Pr?ximos Passos (NDA / CIM)",
+      "infomemo_cim_markdown": "# CIM ? Projeto Sell-Side\n\nS?ntese executiva, finan?as, valuation e governan?a.",
       "handoff_envelope": {
         "liberar_proxima_etapa": true,
         "destinos_sugeridos": [
