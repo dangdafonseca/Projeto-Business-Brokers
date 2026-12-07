@@ -3,886 +3,2532 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Business Brokers — Cockpit Administrativo & Orquestração</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <title>Business Brokers — Cockpit Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Supabase JS CDN (alinhado com index.html) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --bg-deep: #032624;
+      --bg-teal: #053532;
+      --bg-card: #0c1324;
+      --bg-card-elevated: #111b33;
+      --bg-input: #071222;
+      --border-teal: #124c48;
+      --border-card: #1e2d4a;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-gold: #f59e0b;
+      --accent-gold-hover: #d97706;
+      --accent-emerald: #10b981;
+      --accent-cyan: #2dd4bf;
+      --accent-danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #0b1320;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==================== LOGIN VIEW (EXCLUSIVO ADMIN) ==================== */
+    #adminLoginView {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 35%, #074440 0%, #032624 75%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: #063c39;
+      border: 1px solid #135c57;
+      border-radius: 10px;
+      padding: 36px 32px 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand-logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+      gap: 6px;
+    }
+
+    .brand-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 10px);
+      gap: 3px;
+    }
+
+    .brand-grid span {
+      width: 10px;
+      height: 10px;
+      border: 2px solid #ffffff;
+      border-radius: 2px;
+      display: block;
+    }
+
+    .brand-wordmark {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-align: left;
+    }
+
+    .login-field {
+      margin-bottom: 16px;
+    }
+
+    .login-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .login-field input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      background: #0c2229;
+      border: 1px solid #1b4d52;
+      border-radius: 6px;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .login-field input:focus {
+      border-color: #2dd4bf;
+      box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.18);
+    }
+
+    .btn-acessar {
+      width: 100%;
+      height: 40px;
+      margin-top: 6px;
+      background: #3d6462;
+      border: 1px solid #527d7a;
+      border-radius: 6px;
+      color: #f1f5f9;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-acessar:hover {
+      background: #4b7875;
+    }
+
+    .login-error {
+      display: none;
+      margin-bottom: 14px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 0.78rem;
+    }
+
+    /* ==================== COCKPIT DASHBOARD VIEW ==================== */
+    #cockpitDashboardView {
+      display: none;
+      min-height: 100vh;
+      background: #042b29;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      height: 54px;
+      background: #053330;
+      border-bottom: 1px solid #104945;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 7px);
+      gap: 2px;
+    }
+
+    .mini-grid span {
+      width: 7px;
+      height: 7px;
+      border: 1.5px solid #ffffff;
+      border-radius: 1.5px;
+      display: block;
+    }
+
+    .mini-brand {
+      font-size: 0.88rem;
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+
+    .sync-badge.offline {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .btn-exportar-estado {
+      background: #0b3a4a;
+      border: 1px solid #1d637a;
+      color: #7dd3fc;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-exportar-estado:hover {
+      background: #114b5f;
+    }
+
+    .btn-sair {
+      background: #0c3b38;
+      border: 1px solid #205c57;
+      color: #e2e8f0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-sair:hover {
+      background: #144e4a;
+    }
+
+    .session-strip {
+      background: #032220;
+      border-bottom: 1px solid #0e3d3a;
+      padding: 6px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.73rem;
+      color: #94a3b8;
+    }
+
+    .session-strip strong {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .command-strip {
+      background: #042927;
+      border-bottom: 1px solid #0f423e;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .command-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #2dd4bf;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .command-input {
+      flex: 1;
+      height: 32px;
+      background: #071924;
+      border: 1px solid #16484b;
+      border-radius: 5px;
+      padding: 0 12px;
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .command-input:focus {
+      border-color: #2dd4bf;
+    }
+
+    .btn-enviar-comando {
+      height: 32px;
+      padding: 0 14px;
+      background: #0c3c39;
+      border: 1px solid #225e59;
+      border-radius: 5px;
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-enviar-comando:hover {
+      background: #13504c;
+    }
+
+    .cockpit-container {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #124340;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: #062f2d;
+      border: 1px solid #134845;
+      color: #94a3b8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: #14534d;
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
+
+    .tab-badge {
+      background: #f59e0b;
+      color: #09111e;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+
+    .kpi-sub.gold {
+      color: #f59e0b;
+    }
+
+    .kpi-sub.cyan {
+      color: #2dd4bf;
+    }
+
+    .kpi-sub.emerald {
+      color: #10b981;
+    }
+
+    /* Project & Lead Selector Bar */
+    .project-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .project-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .project-bar-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #f59e0b;
+      text-transform: uppercase;
+    }
+
+    .project-bar-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .project-select,
+    .project-input {
+      height: 34px;
+      background: var(--bg-input);
+      border: 1px solid #243656;
+      border-radius: 5px;
+      padding: 0 12px;
+      color: #f1f5f9;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .project-select {
+      min-width: 260px;
+      flex: 1;
+    }
+
+    .project-input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .lead-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 6px;
+      border-top: 1px solid #17233c;
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    .lead-meta-strip strong {
       color: #e2e8f0;
     }
-    .doc-preview-cambria {
-      font-family: "Cambria", Georgia, "Times New Roman", serif;
-      font-size: 11pt;
+
+    .btn-salvar-projeto {
+      height: 34px;
+      padding: 0 14px;
+      background: #f59e0b;
+      border: none;
+      border-radius: 5px;
+      color: #09111e;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-salvar-projeto:hover {
+      background: #fbbf24;
+    }
+
+    /* Main Split Grid */
+    .main-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .main-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+      text-transform: uppercase;
+    }
+
+    .panel-desc {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      line-height: 1.4;
+      margin-top: -6px;
+    }
+
+    /* Esteira Sell-Side Items */
+    .stage-item {
+      background: #091020;
+      border: 1px solid #192844;
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stage-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .stage-agents {
+      font-size: 0.69rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .stage-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stage-pill {
+      font-size: 0.67rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: #0d2638;
+      border: 1px solid #1b4b63;
+      color: #5eead4;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .stage-pill:hover {
+      border-color: #2dd4bf;
+    }
+
+    .stage-pill.done {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.48);
+      color: #34d399;
+    }
+
+    /* Vitrine Release Gate Checklist */
+    .gate-item {
+      background: #091020;
+      border: 1px solid #192844;
+      border-radius: 6px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .gate-item input[type="checkbox"] {
+      accent-color: #3b82f6;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .status-badge-wait {
+      background: rgba(180, 83, 9, 0.25);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 5px;
+    }
+
+    .status-badge-wait.ready {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    .btn-publish-vitrine {
+      width: 100%;
+      height: 36px;
+      background: #1b2842;
+      border: 1px solid #2c3e63;
+      border-radius: 6px;
+      color: #94a3b8;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-publish-vitrine.ready {
+      background: #10b981;
+      border-color: #059669;
+      color: #041914;
+    }
+
+    .btn-publish-vitrine.published {
+      background: #047857;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    /* Controle de Versão & Trava Anti-Retrabalho */
+    .version-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .version-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.74rem;
+      color: #94a3b8;
+    }
+
+    .version-meta-row strong {
+      color: #e2e8f0;
+    }
+
+    .version-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .version-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-mini label {
+      display: block;
+      font-size: 0.67rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .field-mini input,
+    .field-mini select,
+    .field-mini textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid #243656;
+      border-radius: 5px;
+      padding: 0 10px;
+      color: #e2e8f0;
+      font-size: 0.76rem;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .field-mini input,
+    .field-mini select {
+      height: 32px;
+    }
+
+    .field-mini textarea {
+      padding: 8px 10px;
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .btn-congelar {
+      background: #0d3b38;
+      border: 1px solid #1e635e;
+      color: #5eead4;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+
+    .lock-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+
+    .btn-aplicar-revisao {
+      background: #4b2b18;
+      border: 1px solid #7c4320;
+      color: #fdba74;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+
+    /* Consigliere Box */
+    .consigliere-card {
+      background: #0b1326;
+      border: 1px solid #2b3f66;
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .consigliere-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .consigliere-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #60a5fa;
+    }
+
+    .consigliere-tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: #34d399;
+      text-transform: uppercase;
+    }
+
+    .consigliere-body {
+      font-size: 0.75rem;
+      color: #cbd5e1;
       line-height: 1.45;
-      text-align: justify;
+    }
+
+    .consigliere-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-cons-primary {
+      background: #15803d;
+      border: 1px solid #22c55e;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-cons-secondary {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-cons-danger {
+      background: #7f1d1d;
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    /* Agentes & Mesa Grid */
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .agents-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .agents-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .agent-card {
+      background: #091020;
+      border: 1px solid #192844;
+      border-radius: 7px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .agent-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .agent-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .agent-role {
+      font-size: 0.68rem;
+      color: #2dd4bf;
+      font-weight: 600;
+    }
+
+    .agent-scope {
+      font-size: 0.71rem;
+      color: #94a3b8;
+      line-height: 1.38;
+    }
+
+    .agent-status-badge {
+      font-size: 0.63rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #5eead4;
+    }
+
+    .agent-status-badge.standby {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+    }
+
+    .btn-agent-ping {
+      margin-top: 4px;
+      background: #101d36;
+      border: 1px solid #243b66;
+      color: #cbd5e1;
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-agent-ping:hover {
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
+
+    .doc-action-btn {
+      background: #0d2638;
+      border: 1px solid #1b4b63;
+      color: #5eead4;
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .doc-action-btn:hover {
+      background: #153952;
+    }
+
+    /* Aprovações NDA (Human-in-the-Loop) */
+    .approval-card {
+      background: #091020;
+      border: 1px solid #233659;
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .approval-card.highlighted {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+    }
+
+    .approval-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .approval-quote {
+      background: #060b16;
+      border-left: 3px solid #2dd4bf;
+      padding: 8px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.73rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+
+    .approval-diag {
+      background: rgba(45, 212, 191, 0.08);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .minuta-editor-box {
+      width: 100%;
+      min-height: 210px;
+      background: #060b16;
+      border: 1px solid #243656;
+      border-radius: 6px;
+      padding: 12px;
+      color: #f1f5f9;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+    }
+
+    .minuta-editor-box:focus {
+      border-color: #2dd4bf;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .log-entry {
+      background: #091020;
+      border: 1px solid #192844;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .log-tag {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #111d36;
+      border: 1px solid #253b66;
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      right: 24px;
+      background: #0f2942;
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      display: none;
+      z-index: 999;
     }
   </style>
 </head>
 <body>
-  <div id="cockpit-root"></div>
 
-  <script type="text/babel">
-    const { useState, useMemo } = React;
+  <!-- ==================== TELA DE LOGIN EXCLUSIVA ADMIN ==================== -->
+  <section id="adminLoginView" aria-label="Login Exclusivo Admin">
+    <div class="login-card">
+      <div class="brand-logo-wrap">
+        <div class="brand-logo-row">
+          <div class="brand-grid" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="brand-wordmark">business<br />brokers</div>
+        </div>
+      </div>
 
-    const ADMIN_PASSCODE_DEMO = "BBB-ADMIN-2026";
+      <div id="adminLoginError" class="login-error"></div>
 
-    const INITIAL_TEMPLATES = {
-      MANDATO_INTERMEDIACAO: {
-        label: "Mandato Digital de Intermediação (Etapa 4)",
-        etapa: "etapa_4_mandato",
-        icpObrigatorio: true,
-        titulo: "CONTRATO DE INTERMEDIAÇÃO E MANDATO DE ASSESSORIA FINANCEIRA EM M&A",
-        variaveis: {
-          CONTRATANTE_RAZAO: "Indústria Alfa Ltda.",
-          CONTRATANTE_CNPJ: "11.222.333/0001-44",
-          CONTRATANTE_ENDERECO: "Rua da Bahia, 1000, Belo Horizonte/MG",
-          SOCIO_ADMINISTRADOR_NOME: "Carlos Eduardo Mendes",
-          SOCIO_ADMINISTRADOR_CPF: "123.456.789-00",
-          REGIME_EXCLUSIVIDADE: "Exclusivo",
-          PRAZO_MANDATO_MESES: "12",
-          TAIL_PERIOD_MESES: "18",
-          RETAINER_FEE_VALOR: "R$ 4.500,00",
-          SUCCESS_FEE_PERCENTUAL: "6,0%",
-          SUCCESS_FEE_MINIMO: "R$ 150.000,00",
-          FORO_CIDADE_UF: "Belo Horizonte/MG",
-          DATA_EXTENSO: "03 de dezembro de 2026"
-        },
-        markdown: `# CONTRATO DE INTERMEDIAÇÃO E MANDATO DE ASSESSORIA FINANCEIRA EM M&A
+      <form id="adminLoginForm">
+        <div class="login-field">
+          <label for="adminEmail">E-mail</label>
+          <input
+            type="email"
+            id="adminEmail"
+            name="adminEmail"
+            required
+            autocomplete="email"
+            value="admin@businessbrokers.com.br"
+          />
+        </div>
 
-Pelo presente instrumento particular, regido pelos arts. 422 e 722 a 729 do Código Civil Brasileiro e pelos princípios da boa-fé objetiva (art. 422 CC):
+        <div class="login-field">
+          <label for="adminKey">Chave de Acesso</label>
+          <input
+            type="password"
+            id="adminKey"
+            name="adminKey"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••••••"
+          />
+        </div>
 
-**1. CONTRATANTE (VENDEDORA):** **{{CONTRATANTE_RAZAO}}**, CNPJ nº **{{CONTRATANTE_CNPJ}}**, com sede em {{CONTRATANTE_ENDERECO}}, representada por seu Sócio Administrador **{{SOCIO_ADMINISTRADOR_NOME}}** (CPF: **{{SOCIO_ADMINISTRADOR_CPF}}**);
+        <button type="submit" id="btnAcessarCockpit" class="btn-acessar">
+          Acessar Cockpit
+        </button>
+      </form>
+    </div>
+  </section>
 
-**2. CONTRATADA (ASSESSORA):** **BUSINESS BROKERS ASSESSORIA EMPRESARIAL LTDA.**;
+  <!-- ==================== COCKPIT ADMIN DASHBOARD ==================== -->
+  <section id="cockpitDashboardView" aria-label="Cockpit Admin Dashboard">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <div class="mini-grid" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="mini-brand">business<br />brokers</div>
+      </div>
+      <div class="top-bar-right">
+        <span id="supabaseSyncBadge" class="sync-badge">Supabase: Conectando...</span>
+        <button type="button" id="btnSincronizarSupabase" class="btn-exportar-estado">Sincronizar Base</button>
+        <button type="button" id="btnExportarSnapshot" class="btn-exportar-estado">Exportar Snapshot JSON</button>
+        <button type="button" id="btnLogoutCockpit" class="btn-sair">Sair</button>
+      </div>
+    </header>
 
-## CLÁUSULA PRIMEIRA — DO OBJETO E ESCOPO
-1.1. A Contratante outorga à Business Brokers mandato em regime **{{REGIME_EXCLUSIVIDADE}}** para assessoria financeira e intermediação estratégica na alienação total ou parcial de participação societária, trespasse ou operação estruturada de M&A.
+    <div class="session-strip">
+      <div>Credencial ativa: <strong id="activeCredentialDisplay">admin@businessbrokers.com.br</strong></div>
+      <div>Projeto: <strong id="headerProjectDisplay">Projeto Horizonte</strong> &bull; Base: <strong id="headerVersionDisplay">v1.0</strong></div>
+    </div>
 
-## CLÁUSULA SEGUNDA — DA REMUNERAÇÃO (RETAINER FEE E SUCCESS FEE)
-2.1. **Honorários Mensais (Retainer Fee):** Honorários mensais fixos de **{{RETAINER_FEE_VALOR}}** para estruturação do CIM, valuation referencial e qualificação ativa de compradores.
-2.2. **Honorários de Êxito (Success Fee):** Remuneração de **{{SUCCESS_FEE_PERCENTUAL}}** sobre o Valor Total da Transação (*Enterprise Value*), observado o mínimo de **{{SUCCESS_FEE_MINIMO}}**.
-2.3. **Abatimento de 50% do Retainer Fee:** **50% (cinquenta por cento)** dos honorários mensais (*Retainer Fee*) efetivamente pagos serão abatidos a título de crédito do *Success Fee* devido no ato do *Closing*.
+    <div class="command-strip">
+      <span class="command-label">COMANDO ADMIN &gt;</span>
+      <input
+        type="text"
+        id="adminCommandInput"
+        class="command-input"
+        placeholder="Ex.: auditar QSA, validar EBITDA normalizado, liberar NDA definitivo, convocar mesa..."
+      />
+      <button type="button" id="btnEnviarComando" class="btn-enviar-comando">Enviar Comando</button>
+    </div>
 
-## CLÁUSULA TERCEIRA — VIGÊNCIA E PROTEÇÃO (TAIL PERIOD)
-3.1. Vigência inicial de **{{PRAZO_MANDATO_MESES}} meses**, com proteção pós-mandato (*Tail Period*) de **{{TAIL_PERIOD_MESES}} meses** para compradores apresentados ou registrados pela Business Brokers.
+    <div class="cockpit-container">
+      <!-- Abas principais (incluindo tab=aprovacoes vinda do index.html) -->
+      <nav class="tabs-bar" aria-label="Seções do Cockpit">
+        <button type="button" class="tab-btn active" data-tab="esteira">Esteira Sell-Side &amp; Vitrine Gate</button>
+        <button type="button" class="tab-btn" data-tab="aprovacoes">
+          Aprovações NDA &amp; Cláusulas
+          <span id="badgePendenciasNda" class="tab-badge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="mesa">Mesa Multiagente (8 Agentes)</button>
+        <button type="button" class="tab-btn" data-tab="joaquim">Joaquim &bull; Contratos DOCX/PDF</button>
+        <button type="button" class="tab-btn" data-tab="atividades">Atividades &amp; Comandos</button>
+      </nav>
 
-## CLÁUSULA QUARTA — LGPD, ASSINATURA DIGITAL D4SIGN + ICP-BRASIL E FORO
-4.1. As partes observam integralmente a LGPD (Lei nº 13.709/2018) e reconhecem a validade da assinatura eletrônica via **D4Sign + ICP-Brasil** (MP nº 2.200-2/2001 e Lei nº 14.063/2020), elegendo o foro de **{{FORO_CIDADE_UF}}**.
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">EQUIPE MULTIAGENTE</div>
+          <div class="kpi-value">8 Agentes</div>
+          <div class="kpi-sub cyan">Ohana &bull; Joaquim &bull; Érico &bull; Norman &bull; Vanessa &bull; Rafaela &bull; Maris &bull; Consigliere</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">STATUS DA VITRINE</div>
+          <div class="kpi-value" id="kpiVitrineStatus">EM PREPARAÇÃO</div>
+          <div class="kpi-sub gold" id="kpiVitrineSub">Release Gate: Pendente (5/6)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">VERSÃO &amp; TRAVA</div>
+          <div class="kpi-value" id="kpiVersaoAtual">v1.0</div>
+          <div class="kpi-sub" id="kpiEstadoVersao">Estado: DRAFT</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">REVISÕES NDA PENDENTES</div>
+          <div class="kpi-value" id="kpiPendenciasNda">0</div>
+          <div class="kpi-sub cyan" id="kpiEventosSub">Eventos logados: 4</div>
+        </div>
+      </div>
 
-{{FORO_CIDADE_UF}}, {{DATA_EXTENSO}}.`
+      <!-- Seletor de Lead / Projeto Real do Supabase + Nome do Projeto -->
+      <div class="project-bar">
+        <div class="project-bar-header">
+          <div class="project-bar-label">PROJETO ATIVO &amp; EMPRESA SELL-SIDE (SINCRONIZADO COM INDEX.HTML)</div>
+          <span id="leadNdaBadge" style="font-size:0.68rem; font-weight:700; color:#5eead4;">NDA: Aguardando seleção</span>
+        </div>
+        <div class="project-bar-controls">
+          <select id="supabaseLeadSelect" class="project-select" aria-label="Selecionar Empresa Sell-Side">
+            <option value="">Carregando empresas do Supabase...</option>
+          </select>
+          <input type="text" id="projectNameInput" class="project-input" value="Projeto Horizonte" placeholder="Codinome interno do projeto" />
+          <button type="button" id="btnSalvarProjeto" class="btn-salvar-projeto">Salvar Nome do Projeto</button>
+        </div>
+        <div id="leadMetaStrip" class="lead-meta-strip">
+          <span>Razão Social: <strong id="metaRazaoSocial">Projeto Horizonte</strong></span>
+          <span>CNPJ: <strong id="metaCnpj">—</strong></span>
+          <span>Representante: <strong id="metaRepresentante">—</strong></span>
+          <span>VDR Docs: <strong id="metaVdrCount">0/4 aprovados</strong></span>
+        </div>
+      </div>
+
+      <!-- TAB 1: ESTEIRA SELL-SIDE & VITRINE GATE -->
+      <div id="tab-esteira" class="tab-pane active">
+        <div class="main-split">
+          <!-- Coluna Esquerda: Esteira Sell-Side -->
+          <div class="panel">
+            <div class="panel-title">ESTEIRA SELL-SIDE (DO LEAD À VITRINE, MARIS &amp; CLOSING)</div>
+            <div class="panel-desc">Clique no selo da etapa para alternar o status operacional entre Em Curso e Concluído.</div>
+
+            <div class="stage-item" data-stage="1">
+              <div>
+                <div class="stage-title">1. Captação &amp; Enquadramento</div>
+                <div class="stage-agents">Agentes: Ohana (QSA &amp; Compliance) + Consigliere</div>
+              </div>
+              <button type="button" class="stage-pill done" data-default="Gate 1: Mandato">Gate 1: Concluído</button>
+            </div>
+
+            <div class="stage-item" data-stage="2">
+              <div>
+                <div class="stage-title">2. NDA &amp; Mandato</div>
+                <div class="stage-agents">Agentes: Joaquim (BBJoaquimFluxo) + Ohana</div>
+              </div>
+              <button type="button" class="stage-pill done" data-default="Base v1.0 Congelada">Base v1.0 Congelada</button>
+            </div>
+
+            <div class="stage-item" data-stage="3">
+              <div>
+                <div class="stage-title">3. Auditoria Contábil &amp; QoE (VDR)</div>
+                <div class="stage-agents">Agentes: Érico (Agente Contábil IA) &rarr; Norman</div>
+              </div>
+              <button type="button" class="stage-pill" data-default="Parecer Contábil & EBITDA">Parecer Contábil &amp; EBITDA</button>
+            </div>
+
+            <div class="stage-item" data-stage="4">
+              <div>
+                <div class="stage-title">4. Valuation &amp; Plano (Agente Financial)</div>
+                <div class="stage-agents">Agentes: Vanessa (Agente Financial)</div>
+              </div>
+              <button type="button" class="stage-pill" data-default="Gate 2: Valuation">Gate 2: Valuation</button>
+            </div>
+
+            <div class="stage-item" data-stage="5">
+              <div>
+                <div class="stage-title">5. Teaser PPTX/PDF, SWOT &amp; CIM</div>
+                <div class="stage-agents">Agentes: Rafaela + Consigliere</div>
+              </div>
+              <button type="button" class="stage-pill" data-default="Sigilo & Coerência">Sigilo &amp; Coerência</button>
+            </div>
+
+            <div class="stage-item" data-stage="6">
+              <div>
+                <div class="stage-title">6. Vitrine Release Gate &rarr; Maris</div>
+                <div class="stage-agents">Agentes: Consigliere + Maris</div>
+              </div>
+              <button type="button" class="stage-pill" data-default="Gate 3: Publicar Vitrine">Gate 3: Publicar Vitrine</button>
+            </div>
+
+            <div class="stage-item" data-stage="7">
+              <div>
+                <div class="stage-title">7. VDR, LOI, DD &amp; Closing</div>
+                <div class="stage-agents">Agentes: Consigliere + Joaquim</div>
+              </div>
+              <button type="button" class="stage-pill" data-default="Gate 4: Fechamento">Gate 4: Fechamento</button>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Vitrine Release Gate -->
+          <div class="panel">
+            <div class="panel-title">VITRINE RELEASE GATE (PACOTE PRONTO &rarr; VITRINE &rarr; MARIS)</div>
+            <div class="panel-desc">Maris só inicia a varredura buy-side após o projeto passar pelas travas e ser publicado na Vitrine.</div>
+
+            <label class="gate-item">
+              <input type="checkbox" class="gate-checkbox" data-gate-id="1" checked />
+              <span>1. Mandato &amp; NDA revisados e assinados (Joaquim)</span>
+            </label>
+
+            <label class="gate-item">
+              <input type="checkbox" class="gate-checkbox" data-gate-id="2" checked />
+              <span>2. Auditoria contábil-fiscal &amp; EBITDA normalizado (Érico + Norman)</span>
+            </label>
+
+            <label class="gate-item">
+              <input type="checkbox" class="gate-checkbox" data-gate-id="3" checked />
+              <span>3. Valuation &amp; plano de melhoria alinhados (Vanessa / Financial)</span>
+            </label>
+
+            <label class="gate-item">
+              <input type="checkbox" class="gate-checkbox" data-gate-id="4" checked />
+              <span>4. Teaser PPTX/PDF, SWOT &amp; CIM sem vazamento de sigilo (Rafaela)</span>
+            </label>
+
+            <label class="gate-item">
+              <input type="checkbox" class="gate-checkbox" data-gate-id="5" checked />
+              <span>5. Parecer de consistência do Consigliere aprovado</span>
+            </label>
+
+            <label class="gate-item">
+              <input type="checkbox" id="gateItem6" class="gate-checkbox" data-gate-id="6" />
+              <span>6. Aceite de divulgação confidencial e NDA assinado no index.html</span>
+            </label>
+
+            <div id="gateStatusBanner" class="status-badge-wait">
+              Status Maris (Buy-Side): Aguardando Vitrine Release Gate (5/6 itens prontos).
+            </div>
+
+            <button type="button" id="btnPublicarVitrine" class="btn-publish-vitrine">
+              Publicar na Vitrine &amp; Liberar Maris
+            </button>
+          </div>
+        </div>
+
+        <!-- Controle de Versão & Trava Anti-Retrabalho -->
+        <div class="version-card">
+          <div class="panel-title">CONTROLE DE VERSÃO &amp; TRAVA ANTI-RETRABALHO (BILL-GRID)</div>
+          <div class="version-meta-row">
+            <div>Base congelada: <strong id="metaBaseCongelada">v1.0</strong></div>
+            <div>Versão / Rascunho atual: <strong id="metaRascunhoAtual">v1.0</strong></div>
+            <div>Motivo da atualização (bill-Grid): <strong id="metaMotivo">—</strong></div>
+          </div>
+
+          <div class="version-form-grid">
+            <div class="field-mini">
+              <label for="novaVersaoInput">Nova versão (ex.: v1.1, v2.0)</label>
+              <input type="text" id="novaVersaoInput" placeholder="Ex.: v1.1" />
+            </div>
+            <div class="field-mini">
+              <label for="motivoVersaoInput">Motivo do ajuste / atualização</label>
+              <input type="text" id="motivoVersaoInput" placeholder="Ex.: Ajuste de cláusula de multa do NDA ou balancete trimestral..." />
+            </div>
+          </div>
+
+          <button type="button" id="btnCongelarBase" class="btn-congelar">Congelar Base (v1.0)</button>
+
+          <label class="lock-check-row">
+            <input type="checkbox" id="checkAlteracaoEssencial" />
+            <span>Alteração essencial: fiscal ou jurídica crítica</span>
+          </label>
+
+          <button type="button" id="btnAplicarRevisao" class="btn-aplicar-revisao">Aplicar Atualização Sell-Side</button>
+        </div>
+
+        <!-- Consigliere Co-Plano -->
+        <div class="consigliere-card">
+          <div class="consigliere-header">
+            <div class="consigliere-title">Consigliere &bull; Co-Plano VDR/SOV/SPA, Filtro Final &amp; Coesão Alternativo</div>
+            <div class="consigliere-tag">TEMPO REAL &bull; GOVERNANÇA REVISÃO DE ADMIN</div>
+          </div>
+          <div class="consigliere-body" id="consigliereStatusBody">
+            Base v1.0 congelada. Com a aprovação da revisão do Admin, Consigliere gera também cenário alternativo hipotético para elevar o valor do projeto.
+          </div>
+          <div class="field-mini" style="margin-top: 2px;">
+            <label for="consigliereInstrucao">Ajustar ou solicitar instrução para a mesa de agentes:</label>
+            <input type="text" id="consigliereInstrucao" placeholder="Ex.: priorizar revisão fiscal com Érico e Norman antes do VDR..." />
+          </div>
+          <div class="consigliere-actions">
+            <button type="button" id="btnAprovarRevisao" class="btn-cons-primary">Aceitar &amp; Continuar Mesa de Agentes</button>
+            <button type="button" id="btnAjustarMesa" class="btn-cons-secondary">Ajustar Mesa</button>
+            <button type="button" id="btnRejeitarConsigliere" class="btn-cons-danger">Rejeitar Consigliere</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: APROVAÇÕES NDA & CLÁUSULAS (HUMAN-IN-THE-LOOP SINCRONIZADO COM INDEX.HTML) -->
+      <div id="tab-aprovacoes" class="tab-pane">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <div class="panel-title">FILA DE APROVAÇÃO HUMANA &bull; COMENTÁRIOS DE NDA (INDEX.HTML &harr; COCKPIT)</div>
+              <div class="panel-desc" style="margin-top:4px;">
+                Analise comentários enviados pelos leads Sell-Side na aba NDA do <strong>index.html</strong>, decida ponto a ponto (exclusivo para o lead, template global ou manter original) e libere a versão definitiva para assinatura.
+              </div>
+            </div>
+            <button type="button" id="btnRecarregarAprovacoes" class="doc-action-btn">Atualizar Fila Supabase</button>
+          </div>
+
+          <div id="aprovacoesNdaList" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="log-entry"><span>Carregando solicitações de revisão de NDA...</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">EDITOR DA MINUTA CONSOLIDADA DO NDA &bull; LIBERAÇÃO PARA ASSINATURA NO INDEX.HTML</div>
+          <div class="panel-desc">
+            Edite o texto final do instrumento (<code>NDA_CONFIDENCIALIDADE</code>) se houver alterações aprovadas e clique em <strong>Liberar Versão Definitiva</strong> para desbloquear a assinatura digital no painel do cliente.
+          </div>
+          <textarea id="cockpitNdaMinutaEditor" class="minuta-editor-box" placeholder="Selecione um lead com NDA gerado ou clique em Atualizar Fila Supabase para carregar a minuta..."></textarea>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+            <span id="cockpitNdaDocStatus" style="font-size:0.73rem; color:#94a3b8;">Nenhum documento selecionado.</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnReabrirNdaCockpit" class="btn-cons-danger">Reabrir Revisão NDA (Destravar Campos)</button>
+              <button type="button" id="btnAuditarMinutaCockpit" class="btn-cons-secondary">Auditar com Joaquim (Bridge)</button>
+              <button type="button" id="btnLiberarVersaoDefinitiva" class="btn-cons-primary">Liberar Versão Definitiva p/ Assinatura</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MESA MULTIAGENTE (8 AGENTES) -->
+      <div id="tab-mesa" class="tab-pane">
+        <div class="panel">
+          <div class="panel-title">MESA MULTIAGENTE &bull; ORQUESTRAÇÃO E ESCOPO OPERACIONAL</div>
+          <div class="panel-desc">Acione individualmente qualquer um dos 8 agentes para solicitar atualização de parecer ou revisão no projeto <strong id="mesaProjectName">Projeto Horizonte</strong>.</div>
+
+          <div class="agents-grid">
+            <div class="agent-card">
+              <div class="agent-card-top">
+                <span class="agent-name">Ohana</span>
+                <span class="agent-status-badge">Ativa</span>
+              </div>
+              <div class="agent-role">Originação, QSA &amp; Enquadramento</div>
+              <div class="agent-scope">Validação de QSA na Receita Federal, procuração, enquadramento Sell-Side e governança com o cliente.</div>
+              <button type="button" class="btn-agent-ping" data-agent="Ohana">Acionar Ohana</button>
+            </div>
+
+            <div class="agent-card">
+              <div class="agent-card-top">
+                <span class="agent-name">Joaquim</span>
+                <span class="agent-status-badge">Ativo</span>
+              </div>
+              <div class="agent-role">Jurídico, NDA &amp; Contratos</div>
+              <div class="agent-scope">Minutas de NDA (Foro Caxias do Sul/RS), Contrato de Mandato, auditoria de cláusulas, LOI e SPA.</div>
+              <button type="button" class="btn-agent-ping" data-agent="Joaquim">Acionar Joaquim</button>
+            </div>
+
+            <div class="agent-card">
+              <div class="agent-card-top">
+                <span class="agent-name">Érico</span>
+                <span class="agent-status-badge">Ativo</span>
+              </div>
+              <div class="agent-role">Agente Contábil IA &amp; Fiscal</div>
+              <div class="agent-scope">Triagem OCR do VDR (DRE, Balanço, Extratos 12M, Certidões), conciliação e lastro documental.</div>
+              <button type="button" class="btn-agent-ping" data-agent="Érico">Acionar Érico</button>
+            </div>
+
+            <div class="agent-card">
+              <div class="agent-card-top">
+                <span class="agent-name">Norman</span>
+                <span class="agent-status-badge">Ativo</span>
+              </div>
+              <div class="agent-role">QoE &amp; EBITDA Normalizado</div>
+              <div class="agent-scope">Quality of Earnings, expurgos não recorrentes, capital de giro normalizado e dívida líquida ajustada.</div>
+              <button type="button" class="btn-agent-ping" data-agent="Norman">Acionar Norman</button>
+            </div>
+
+            <div class="agent-card">
+              <div class="agent-card-top">
+                <span class="agent-name">Vanessa</span>
+                <span class="agent-status-badge">Ativa</span>
+              </div>
+              <div class="agent-role">Agente Financial &bull; Valuation</div>
+              <div class="agent-scope">Simulador de Valuation, múltiplos EV/EBITDA, modelagem DCF e plano de captura de valor pré-venda.</div>
+              <button type="button" class="btn-agent-ping" data-agent="Vanessa">Acionar Vanessa</button>
+            </div>
+
+            <div class="agent-card">
+              <div class="agent-card-top">
+                <span class="agent-name">Rafaela</span>
+                <span class="agent-status-badge">Ativa</span>
+              </div>
+              <div class="agent-role">Teaser, CIM &amp; Blind Deck</div>
+              <div class="agent-scope">Elaboração de Teaser cego (PPTX/PDF), matriz SWOT e Infomemo (CIM) com blindagem total de sigilo.</div>
+              <button type="button" class="btn-agent-ping" data-agent="Rafaela">Acionar Rafaela</button>
+            </div>
+
+            <div class="agent-card">
+              <div class="agent-card-top">
+                <span class="agent-name">Maris</span>
+                <span class="agent-status-badge standby" id="marisAgentBadge">Standby Gate</span>
+              </div>
+              <div class="agent-role">Buy-Side &amp; IA Matchmaking</div>
+              <div class="agent-scope">Varredura de compradores estratégicos e fundos (Alignment Score) após aprovação no Vitrine Gate.</div>
+              <button type="button" class="btn-agent-ping" data-agent="Maris">Acionar Maris</button>
+            </div>
+
+            <div class="agent-card">
+              <div class="agent-card-top">
+                <span class="agent-name">Consigliere</span>
+                <span class="agent-status-badge">Orquestrador</span>
+              </div>
+              <div class="agent-role">Coerência, VDR &amp; Cenário Alternativo</div>
+              <div class="agent-scope">Filtro final de consistência entre agentes, estruturação de VDR/SOV/SPA e teses de maximização.</div>
+              <button type="button" class="btn-agent-ping" data-agent="Consigliere">Acionar Consigliere</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: JOAQUIM • CONTRATOS DOCX/PDF -->
+      <div id="tab-joaquim" class="tab-pane">
+        <div class="panel">
+          <div class="panel-title">JOAQUIM &bull; CONTRATOS, NDA_CONFIDENCIALIDADE &amp; EXPORTAÇÃO DOCX/PDF</div>
+          <div class="panel-desc">Gestão documental jurídica e geração integrada com <code>BBBridge</code> / <code>projeto/biblioteca-pdf/</code> para <strong id="joaquimProjectName">Projeto Horizonte</strong>.</div>
+
+          <div class="stage-item">
+            <div>
+              <div class="stage-title">NDA_CONFIDENCIALIDADE &amp; Hash de Assinatura</div>
+              <div class="stage-agents">Receptora: Business Brokers Brasil (CNPJ 18.226.523/0001-16) &bull; Foro: Caxias do Sul/RS &bull; Multa: R$ 100.000,00</div>
+            </div>
+            <div class="stage-actions-right">
+              <button type="button" class="doc-action-btn" data-doc-tipo="NDA_CONFIDENCIALIDADE">Gerar DOCX/PDF (Joaquim)</button>
+              <button type="button" class="doc-action-btn" data-doc="NDA_CONFIDENCIALIDADE">Baixar Resumo TXT</button>
+              <span class="stage-pill done" id="joaquimNdaStatusPill">Validado Gate 1</span>
+            </div>
+          </div>
+
+          <div class="stage-item">
+            <div>
+              <div class="stage-title">Contrato de Mandato Sell-Side &amp; Success Fee Progressivo (8% / 6% / 4%)</div>
+              <div class="stage-agents">Responsável: Joaquim + Ohana &bull; Versão: <span id="joaquimMandatoVer">v1.0</span> &bull; Crédito 50% Retainer</div>
+            </div>
+            <div class="stage-actions-right">
+              <button type="button" class="doc-action-btn" data-doc-tipo="MANDATO_SELL_SIDE">Gerar DOCX/PDF (Joaquim)</button>
+              <button type="button" class="doc-action-btn" data-doc="Contrato de Mandato Sell-Side">Baixar Resumo TXT</button>
+              <span class="stage-pill done">Base v1.0</span>
+            </div>
+          </div>
+
+          <div class="stage-item">
+            <div>
+              <div class="stage-title">Teaser Cego / Infomemo (CIM) / Virtual Data Room (VDR)</div>
+              <div class="stage-agents">Responsável: Rafaela + Joaquim + Érico &bull; Exportação: PDF / DOCX / PPTX</div>
+            </div>
+            <div class="stage-actions-right">
+              <button type="button" class="doc-action-btn" data-doc="Indice VDR e Teaser Cego">Gerar Índice VDR</button>
+              <span class="stage-pill">Em Preparação</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: ATIVIDADES & COMANDOS -->
+      <div id="tab-atividades" class="tab-pane">
+        <div class="panel">
+          <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>ATIVIDADES &amp; LOG DE COMANDOS DO ADMIN</span>
+            <button type="button" id="btnLimparLogs" class="doc-action-btn">Resetar Histórico Local</button>
+          </div>
+          <div id="activityLogList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <script>
+    // ==================== CONFIGURAÇÃO SUPABASE (MESMA INSTÂNCIA DO INDEX.HTML) ====================
+    const SUPABASE_URL = "https://eabubgdkmrgbwxiaktfo.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhYnViZ2RrbXJnYnd4aWFrdGZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NzM5MDQsImV4cCI6MjEwODI0OTkwNH0.QSvvLJA7yxI-oLva9ypM6n-Ejc5HHCcLE6If46MY";
+    const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const ADMIN_SESSION_KEY = 'bbb_cockpit_admin_auth_v1';
+    const COCKPIT_STATE_KEY = 'bbb_cockpit_state_v3';
+
+    const DEFAULT_STATE = {
+      selectedUserId: '',
+      projectName: 'Projeto Horizonte',
+      leadRazaoSocial: 'Projeto Horizonte',
+      leadCnpj: '—',
+      leadRepresentante: '—',
+      leadNdaAssinado: false,
+      leadVdrApprovedCount: 0,
+      baseVersion: 'v1.0',
+      draftVersion: 'v1.0',
+      versionReason: '—',
+      versionStatus: 'Estado: DRAFT',
+      isCritical: false,
+      vitrinePublished: false,
+      gates: {
+        1: true,
+        2: true,
+        3: true,
+        4: true,
+        5: true,
+        6: false
       },
-      NDA_CONFIDENCIALIDADE: {
-        label: "Acordo de Confidencialidade / NDA (Passo 1)",
-        etapa: "passo_1_nda",
-        icpObrigatorio: false,
-        titulo: "ACORDO DE CONFIDENCIALIDADE, SIGILO E NÃO CIRCUNVENÇÃO (NDA)",
-        variaveis: {
-          PARTE_REVELADORA_RAZAO: "Empresa Alvo Ltda.",
-          PARTE_REVELADORA_CNPJ: "12.345.678/0001-90",
-          PARTE_REVELADORA_ENDERECO: "Av. Afonso Pena, 1500, Belo Horizonte/MG",
-          PARTE_REVELADORA_REPRESENTANTE: "João da Silva",
-          PARTE_RECEPTORA_RAZAO: "Investidor Capital Participações S.A.",
-          PARTE_RECEPTORA_DOC: "98.765.432/0001-10",
-          PARTE_RECEPTORA_ENDERECO: "Av. Faria Lima, 3000, São Paulo/SP",
-          PARTE_RECEPTORA_REPRESENTANTE: "Maris Oliveira",
-          PRAZO_SIGILO_ANOS: "5",
-          MULTA_PENAL_VALOR: "R$ 250.000,00",
-          FORO_CIDADE_UF: "Belo Horizonte/MG",
-          DATA_EXTENSO: "03 de dezembro de 2026"
-        },
-        markdown: `# ACORDO DE CONFIDENCIALIDADE, SIGILO E NÃO CIRCUNVENÇÃO (NDA)
-
-Celebrado sob os princípios da probidade e boa-fé objetiva (art. 422 do Código Civil):
-
-**PARTE REVELADORA:** **{{PARTE_REVELADORA_RAZAO}}**, CNPJ **{{PARTE_REVELADORA_CNPJ}}**, {{PARTE_REVELADORA_ENDERECO}}, representada por **{{PARTE_REVELADORA_REPRESENTANTE}}**.
-
-**PARTE RECEPTORA:** **{{PARTE_RECEPTORA_RAZAO}}**, CPF/CNPJ **{{PARTE_RECEPTORA_DOC}}**, {{PARTE_RECEPTORA_ENDERECO}}, representada por **{{PARTE_RECEPTORA_REPRESENTANTE}}**.
-
-## CLÁUSULA PRIMEIRA — SIGILO, NÃO CIRCUNVENÇÃO E LGPD
-1.1. Todas as informações compartilhadas são estritamente confidenciais, vedado o contato direto sem anuência da **Business Brokers** e exigida a conformidade com a **LGPD (Lei nº 13.709/2018)**, inclusive descarte seguro de dados pessoais (art. 16).
-1.2. Vigência do sigilo por **{{PRAZO_SIGILO_ANOS}} anos**, com multa compensatória de **{{MULTA_PENAL_VALOR}}** (art. 416, parágrafo único, CC).
-
-## CLÁUSULA SEGUNDA — ASSINATURA DIGITAL D4SIGN E FORO
-2.1. Assinatura eletrônica válida via **D4Sign** (Lei nº 14.063/2020 e MP nº 2.200-2/2001). Foro de **{{FORO_CIDADE_UF}}**.
-
-{{FORO_CIDADE_UF}}, {{DATA_EXTENSO}}.`
+      stagesDone: {
+        1: true,
+        2: true,
+        3: false,
+        4: false,
+        5: false,
+        6: false,
+        7: false
       },
-      LOI_CARTA_INTENCOES: {
-        label: "Carta de Intenções / LOI (Negociação)",
-        etapa: "negociacao_loi",
-        icpObrigatorio: true,
-        titulo: "CARTA DE INTENÇÕES E PROPOSTA DE AQUISIÇÃO (LOI / MOU)",
-        variaveis: {
-          PROPONENTE_RAZAO: "Grupo Horizonte Participações S.A.",
-          PROPONENTE_CNPJ: "44.555.666/0001-77",
-          VENDEDORA_RAZAO: "Indústria Alfa Ltda.",
-          VENDEDORA_CNPJ: "11.222.333/0001-44",
-          ENTERPRISE_VALUE: "R$ 8.500.000,00",
-          FORMA_PAGAMENTO_RESUMO: "60% no Closing, 25% em parcelas e 15% em Escrow Account",
-          PRAZO_DUE_DILIGENCE_DIAS: "60",
-          FORO_CIDADE_UF: "Belo Horizonte/MG",
-          DATA_EXTENSO: "03 de dezembro de 2026"
-        },
-        markdown: `# CARTA DE INTENÇÕES E PROPOSTA DE AQUISIÇÃO (LOI / MOU)
-
-Proponente: **{{PROPONENTE_RAZAO}}** (CNPJ **{{PROPONENTE_CNPJ}}**) à Vendedora **{{VENDEDORA_RAZAO}}** (CNPJ **{{VENDEDORA_CNPJ}}**), com interveniência da **Business Brokers**.
-
-## CLÁUSULA PRIMEIRA — PREÇO INDICATIVO, DUE DILIGENCE E EXCLUSIVIDADE
-1.1. Valuation / Preço indicativo: **{{ENTERPRISE_VALUE}}**, sob estrutura: {{FORMA_PAGAMENTO_RESUMO}}.
-1.2. Prazo de *Due Diligence* e exclusividade (*No-Shop*): **{{PRAZO_DUE_DILIGENCE_DIAS}} dias corridos**, observando a **LGPD (Lei nº 13.709/2018)** e assinatura via **D4Sign + ICP-Brasil**.
-
-{{FORO_CIDADE_UF}}, {{DATA_EXTENSO}}.`
-      },
-      CCVQ_COMPRA_VENDA_QUOTAS: {
-        label: "Contrato Definitivo de Compra e Venda / CCVQ (Fechamento)",
-        etapa: "fechamento_definitivo",
-        icpObrigatorio: true,
-        titulo: "CONTRATO DEFINITIVO DE COMPRA E VENDA DE QUOTAS SOCIETÁRIAS (CCVQ)",
-        variaveis: {
-          VENDEDOR_NOME: "Carlos Eduardo Mendes",
-          VENDEDOR_DOC: "123.456.789-00",
-          COMPRADOR_RAZAO: "Grupo Horizonte Participações S.A.",
-          COMPRADOR_CNPJ: "44.555.666/0001-77",
-          SOCIEDADE_ALVO_RAZAO: "Indústria Alfa Ltda.",
-          SOCIEDADE_ALVO_CNPJ: "11.222.333/0001-44",
-          PRECO_AQUISICAO: "R$ 8.500.000,00",
-          VALOR_HOLDBACK_ESCROW: "R$ 1.275.000,00",
-          PRAZO_GARANTIA_ANOS: "5",
-          FORO_CIDADE_UF: "Belo Horizonte/MG",
-          DATA_EXTENSO: "03 de dezembro de 2026"
-        },
-        markdown: `# CONTRATO DEFINITIVO DE COMPRA E VENDA DE QUOTAS SOCIETÁRIAS (CCVQ)
-
-Vendedor: **{{VENDEDOR_NOME}}** ({{VENDEDOR_DOC}}), Comprador: **{{COMPRADOR_RAZAO}}** (CNPJ **{{COMPRADOR_CNPJ}}**), Sociedade Alvo: **{{SOCIEDADE_ALVO_RAZAO}}** (CNPJ **{{SOCIEDADE_ALVO_CNPJ}}**).
-
-## CLÁUSULA PRIMEIRA — PREÇO, GARANTIA (ESCROW), LGPD E NÃO CONCORRÊNCIA
-1.1. Preço total: **{{PRECO_AQUISICAO}}**, com retenção em garantia (*Escrow/Holdback*) de **{{VALOR_HOLDBACK_ESCROW}}** pelo prazo de **{{PRAZO_GARANTIA_ANOS}} anos** (CTN art. 133 e CLT art. 448-A).
-1.2. Obrigação de não concorrência por 5 anos (art. 1.147 CC), conformidade com a **LGPD (Lei nº 13.709/2018)** e assinatura qualificada **D4Sign + ICP-Brasil** no foro de **{{FORO_CIDADE_UF}}**.
-
-{{FORO_CIDADE_UF}}, {{DATA_EXTENSO}}.`
-      }
+      logs: [
+        { html: '<strong>[Sistema]</strong> Cockpit Admin sincronizado com a arquitetura do <strong>index.html</strong> (Base v1.0).', tag: 'v1.0' },
+        { html: '<strong>[Joaquim]</strong> Fila de revisão de NDA (<code>cockpit_aprovacoes</code> / <code>contratos_documentos</code>) habilitada.', tag: 'NDA' },
+        { html: '<strong>[Érico &rarr; Norman]</strong> Triagem contábil-fiscal do VDR e normalização de EBITDA prontas para revisão.', tag: 'Gate 2' },
+        { html: '<strong>[Consigliere]</strong> Co-Plano VDR/SOV/SPA estruturado aguardando validação do Admin.', tag: 'Gate 3' }
+      ]
     };
 
-    const INITIAL_INTERACTIONS = [
-      { id: "EVT-101", hora: "15:42", agente: "Ohana", lead: "Indústria Alfa Ltda.", resumo: "QSA conferido; flag 'exigir_procuracao_ou_socio' enviada ao Joaquim.", status: "Concluído" },
-      { id: "EVT-102", hora: "15:55", agente: "Joaquim", lead: "Indústria Alfa Ltda.", resumo: "Template de Mandato M&A gerado com Retainer Fee e abatimento de 50% no Success Fee.", status: "Revisão Humana" },
-      { id: "EVT-103", hora: "16:05", agente: "Harness CI", lead: "Repositório Global", resumo: "5 testes pytest aprovados (Cambria 11, margens 2,54/1,91 cm, auditoria e PDF).", status: "Aprovado" }
-    ];
+    let state = loadState();
+    let profilesCache = [];
+    let contratosCache = [];
+    let aprovacoesCache = [];
+    let currentEditingContrato = null;
 
-    function applyVarsToMarkdown(md, vars) {
-      let out = md;
-      Object.entries(vars).forEach(([k, v]) => {
-        out = out.split(`{{${k}}}`).join(v || `{{${k}}}`);
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialTabParam = urlParams.get('tab');
+    const targetUserIdParam = urlParams.get('user_id');
+    const targetComentarioIdParam = urlParams.get('comentario_id');
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(COCKPIT_STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            gates: { ...DEFAULT_STATE.gates, ...(parsed.gates || {}) },
+            stagesDone: { ...DEFAULT_STATE.stagesDone, ...(parsed.stagesDone || {}) },
+            logs: Array.isArray(parsed.logs) && parsed.logs.length ? parsed.logs : [...DEFAULT_STATE.logs]
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(COCKPIT_STATE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    const loginView = document.getElementById('adminLoginView');
+    const dashView = document.getElementById('cockpitDashboardView');
+    const loginForm = document.getElementById('adminLoginForm');
+    const loginError = document.getElementById('adminLoginError');
+    const toastBanner = document.getElementById('toastBanner');
+
+    function showToast(msg) {
+      toastBanner.textContent = msg;
+      toastBanner.style.display = 'block';
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastBanner.style.display = 'none';
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function switchTab(tabName) {
+      const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+      const targetPane = document.getElementById('tab-' + tabName);
+      if (!targetBtn || !targetPane) return;
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+      targetBtn.classList.add('active');
+      targetPane.classList.add('active');
+    }
+
+    function renderLogs() {
+      const list = document.getElementById('activityLogList');
+      list.innerHTML = '';
+      state.logs.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'log-entry';
+        row.innerHTML = `<span>${item.html}</span><span class="log-tag">${item.tag}</span>`;
+        list.appendChild(row);
       });
-      return out;
+      document.getElementById('kpiEventosSub').textContent = `Eventos logados: ${state.logs.length}`;
     }
 
-    function runJoaquimSecondAudit(text, docType, allowWarningOverride) {
-      const findings = [];
-      const pending = [...text.matchAll(/\{\{[A-Z0-9_]+\}\}/g)].map(m => m[0]);
-      if (pending.length > 0) {
-        findings.push({
-          severidade: "BLOQUEANTE",
-          lei: "Código Civil, art. 104",
-          mensagem: `Existem campos variáveis sem preenchimento: ${[...new Set(pending)].join(", ")}.`
-        });
-      }
-      if (!/13\.709|lgpd/i.test(text)) {
-        findings.push({
-          severidade: "ALERTA",
-          lei: "Lei nº 13.709/2018 (LGPD)",
-          mensagem: "Referência à LGPD / proteção de dados não localizada no texto editado."
-        });
-      }
-      if (!/d4sign|icp-brasil|14\.063/i.test(text)) {
-        findings.push({
-          severidade: "ALERTA",
-          lei: "MP 2.200-2/2001 & Lei 14.063/2020",
-          mensagem: "Cláusula de assinatura digital D4Sign + ICP-Brasil não identificada."
-        });
-      }
-      if (docType === "MANDATO_INTERMEDIACAO" && !text.includes("50%")) {
-        findings.push({
-          severidade: "ALERTA",
-          lei: "Política de Remuneração Business Brokers",
-          mensagem: "Abatimento de 50% do Retainer Fee no Success Fee não encontrado no texto."
-        });
-      }
-      if (/renúncia prévia a direitos trabalhistas|dispensa de boa-fé/i.test(text)) {
-        findings.push({
-          severidade: "BLOQUEANTE",
-          lei: "CLT art. 448-A & CC art. 422",
-          mensagem: "Cláusula com potencial nulidade legal detectada na edição manual."
-        });
-      }
-
-      const hasBlocking = findings.some(f => f.severidade === "BLOQUEANTE");
-      const approved = !hasBlocking && (findings.length === 0 || allowWarningOverride);
-
-      return {
-        approved,
-        status: approved ? "aprovado_definitivo" : "apontamento_juridico",
-        findings
-      };
+    function appendActivityLog(html, tag = 'Admin') {
+      state.logs.unshift({ html, tag });
+      saveState();
+      renderLogs();
     }
 
-    function CockpitApp() {
-      const [isAuthenticated, setIsAuthenticated] = useState(false);
-      const [adminEmail, setAdminEmail] = useState("admin@businessbrokers.com.br");
-      const [passcode, setPasscode] = useState(ADMIN_PASSCODE_DEMO);
-      const [loginError, setLoginError] = useState("");
+    function syncUI() {
+      document.getElementById('projectNameInput').value = state.projectName;
+      document.getElementById('headerProjectDisplay').textContent = state.projectName;
+      document.getElementById('joaquimProjectName').textContent = state.projectName;
+      document.getElementById('mesaProjectName').textContent = state.projectName;
 
-      const [activeTab, setActiveTab] = useState("contratos");
-      const [selectedDocType, setSelectedDocType] = useState("MANDATO_INTERMEDIACAO");
-      const [varsMap, setVarsMap] = useState(INITIAL_TEMPLATES.MANDATO_INTERMEDIACAO.variaveis);
-      const [editorText, setEditorText] = useState(INITIAL_TEMPLATES.MANDATO_INTERMEDIACAO.markdown);
-      const [auditResult, setAuditResult] = useState(null);
-      const [pdfReadyInfo, setPdfReadyInfo] = useState(null);
-      const [savedDrafts, setSavedDrafts] = useState([]);
-      const [draftsSource, setDraftsSource] = useState("local");
-      const [d4signPackage, setD4signPackage] = useState(null);
-      const [interactions, setInteractions] = useState(INITIAL_INTERACTIONS);
-      const [commandInput, setCommandInput] = useState("");
+      document.getElementById('metaRazaoSocial').textContent = state.leadRazaoSocial || state.projectName;
+      document.getElementById('metaCnpj').textContent = state.leadCnpj || '—';
+      document.getElementById('metaRepresentante').textContent = state.leadRepresentante || '—';
+      document.getElementById('metaVdrCount').textContent = `${state.leadVdrApprovedCount || 0}/4 aprovados`;
 
-      const handleLogin = (e) => {
-        e.preventDefault();
-        if (passcode.trim().length >= 4 && adminEmail.includes("@")) {
-          setIsAuthenticated(true);
-          setLoginError("");
+      const ndaBadge = document.getElementById('leadNdaBadge');
+      if (state.leadNdaAssinado) {
+        ndaBadge.textContent = 'NDA: Assinado Digitalmente ✓';
+        ndaBadge.style.color = '#34d399';
+      } else {
+        ndaBadge.textContent = 'NDA: Em Revisão / Pendente';
+        ndaBadge.style.color = '#fbbf24';
+      }
+
+      document.getElementById('headerVersionDisplay').textContent = state.baseVersion;
+      document.getElementById('metaBaseCongelada').textContent = state.baseVersion;
+      document.getElementById('metaRascunhoAtual').textContent = state.draftVersion;
+      document.getElementById('metaMotivo').textContent = state.versionReason;
+      document.getElementById('kpiVersaoAtual').textContent = state.draftVersion;
+      document.getElementById('kpiEstadoVersao').textContent = state.versionStatus;
+      document.getElementById('checkAlteracaoEssencial').checked = Boolean(state.isCritical);
+      document.getElementById('btnCongelarBase').textContent = `Congelar Base (${state.draftVersion})`;
+      document.getElementById('joaquimMandatoVer').textContent = state.baseVersion;
+
+      document.querySelectorAll('.stage-item[data-stage]').forEach((item) => {
+        const id = item.dataset.stage;
+        const pill = item.querySelector('.stage-pill');
+        const isDone = Boolean(state.stagesDone[id]);
+        if (isDone) {
+          pill.classList.add('done');
+          pill.textContent = id === '2' ? `Base ${state.baseVersion} Congelada` : `Gate ${id}: Concluído`;
         } else {
-          setLoginError("Informe um e-mail administrativo válido e a chave de acesso.");
+          pill.classList.remove('done');
+          pill.textContent = pill.dataset.default;
         }
-      };
+      });
 
-      const handleSelectTemplate = (docType) => {
-        const tpl = INITIAL_TEMPLATES[docType];
-        setSelectedDocType(docType);
-        setVarsMap({ ...tpl.variaveis });
-        setEditorText(tpl.markdown);
-        setAuditResult(null);
-        setPdfReadyInfo(null);
-      };
+      document.querySelectorAll('.gate-checkbox').forEach((cb) => {
+        const gid = cb.dataset.gateId;
+        cb.checked = Boolean(state.gates[gid]);
+      });
 
-      const handleApplyVariables = () => {
-        const updated = applyVarsToMarkdown(editorText, varsMap);
-        setEditorText(updated);
-        setAuditResult(null);
-        setPdfReadyInfo(null);
-        setInteractions(prev => [
-          { id: `EVT-${Date.now().toString().slice(-4)}`, hora: "Agora", agente: "Admin + Joaquim", lead: "Minuta em Edição", resumo: "Campos variáveis aplicados ao texto justificado da minuta.", status: "Em Revisão" },
-          ...prev
-        ]);
-      };
+      updateGateStatus();
+      renderLogs();
+    }
 
-      
-      const loadSavedDrafts = async () => {
-        try {
-          const resp = await fetch("http://127.0.0.1:8765/api/joaquim/rascunhos");
-          if (resp.ok) {
-            const data = await resp.json();
-            setDraftsSource(data.origem || "api");
-            setSavedDrafts(Array.isArray(data.rascunhos) ? data.rascunhos : []);
-          }
-        } catch (_) {}
-      };
+    function updateGateStatus() {
+      const gateCheckboxes = document.querySelectorAll('.gate-checkbox');
+      const total = gateCheckboxes.length;
+      const checked = Array.from(gateCheckboxes).filter((cb) => cb.checked).length;
+      const gateBanner = document.getElementById('gateStatusBanner');
+      const btnPublicar = document.getElementById('btnPublicarVitrine');
+      const marisBadge = document.getElementById('marisAgentBadge');
 
-      const handleReopenDraft = (draft) => {
-        const docKey = INITIAL_TEMPLATES[draft.tipo_documento] ? draft.tipo_documento : "MANDATO_INTERMEDIACAO";
-        setSelectedDocType(docKey);
-        if (draft.conteudo_markdown) {
-          setEditorText(draft.conteudo_markdown);
-        } else if (draft.docx_path) {
-          setEditorText(`# ${draft.titulo_documento || docKey}\n\nDocumento recuperado de: ${draft.docx_path}`);
+      if (state.vitrinePublished && checked === total) {
+        gateBanner.textContent = `Status Maris (Buy-Side): Projeto PUBLICADO na Vitrine (${total}/${total}). Varredura Buy-Side ativa.`;
+        gateBanner.classList.add('ready');
+        btnPublicar.classList.add('ready', 'published');
+        btnPublicar.textContent = 'Publicado na Vitrine • Maris Ativa';
+        document.getElementById('kpiVitrineStatus').textContent = 'PUBLICADO';
+        document.getElementById('kpiVitrineSub').textContent = 'Maris Liberada na Vitrine';
+        document.getElementById('kpiVitrineSub').className = 'kpi-sub emerald';
+        if (marisBadge) {
+          marisBadge.textContent = 'Ativa Buy-Side';
+          marisBadge.classList.remove('standby');
         }
-        setAuditResult(null);
-        setD4signPackage(null);
-        setInteractions(prev => [
-          {
-            id: `EVT-${Date.now().toString().slice(-4)}`,
-            hora: "Agora",
-            agente: "Joaquim (Rascunhos)",
-            lead: draft.titulo_documento || INITIAL_TEMPLATES[docKey].label,
-            resumo: `Rascunho reaberto no Cockpit (${draftsSource}).`,
-            status: draft.status_fluxo || "Reaberto"
-          },
-          ...prev
-        ]);
-      };
+        return;
+      }
 
-      const handlePrepareD4Sign = async () => {
-        if (!auditResult || !auditResult.approved) return;
-        const payload = {
-          tipo_documento: selectedDocType,
-          titulo_documento: INITIAL_TEMPLATES[selectedDocType].label,
-          pdf_path: pdfReadyInfo ? pdfReadyInfo.pdf_path : null,
-          exige_icp_brasil: INITIAL_TEMPLATES[selectedDocType].icpObrigatorio
-        };
-        try {
-          const resp = await fetch("http://127.0.0.1:8765/api/joaquim/preparar-d4sign", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+      state.vitrinePublished = false;
+      btnPublicar.classList.remove('published');
+
+      if (checked === total) {
+        gateBanner.textContent = `Status Maris (Buy-Side): Todos os ${total}/${total} itens do Release Gate concluídos. Pronto para publicar na Vitrine.`;
+        gateBanner.classList.add('ready');
+        btnPublicar.classList.add('ready');
+        btnPublicar.textContent = 'Publicar na Vitrine & Liberar Maris';
+        document.getElementById('kpiVitrineStatus').textContent = 'PRONTO P/ VITRINE';
+        document.getElementById('kpiVitrineSub').textContent = `Release Gate: Liberado (${checked}/${total})`;
+        document.getElementById('kpiVitrineSub').className = 'kpi-sub cyan';
+      } else {
+        gateBanner.textContent = `Status Maris (Buy-Side): Aguardando Vitrine Release Gate (${checked}/${total} itens prontos).`;
+        gateBanner.classList.remove('ready');
+        btnPublicar.classList.remove('ready');
+        btnPublicar.textContent = 'Publicar na Vitrine & Liberar Maris';
+        document.getElementById('kpiVitrineStatus').textContent = 'EM PREPARAÇÃO';
+        document.getElementById('kpiVitrineSub').textContent = `Release Gate: Pendente (${checked}/${total})`;
+        document.getElementById('kpiVitrineSub').className = 'kpi-sub gold';
+      }
+
+      if (marisBadge) {
+        marisBadge.textContent = 'Standby Gate';
+        marisBadge.classList.add('standby');
+      }
+    }
+
+    // ==================== SINCRONIZAÇÃO COM SUPABASE (PROFILES, CONTRATOS E APROVAÇÕES NDA) ====================
+    async function syncFromSupabase(silent = false) {
+      const syncBadge = document.getElementById('supabaseSyncBadge');
+      if (!supabaseClient) {
+        syncBadge.textContent = 'Supabase: Offline (Modo Local)';
+        syncBadge.classList.add('offline');
+        return;
+      }
+
+      try {
+        // 1. Buscar perfis Sell-Side
+        const { data: profiles, error: profErr } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!profErr && Array.isArray(profiles)) {
+          profilesCache = profiles;
+          populateLeadSelector(profiles);
+        }
+
+        // 2. Buscar contratos / NDAs
+        const { data: contratos, error: contErr } = await supabaseClient
+          .from('contratos_documentos')
+          .select('*')
+          .eq('tipo_contrato', 'NDA_CONFIDENCIALIDADE')
+          .order('created_at', { ascending: false });
+
+        if (!contErr && Array.isArray(contratos)) {
+          contratosCache = contratos;
+        }
+
+        // 3. Buscar fila cockpit_aprovacoes (caso a tabela exista)
+        const { data: aprovacoes, error: aprErr } = await supabaseClient
+          .from('cockpit_aprovacoes')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!aprErr && Array.isArray(aprovacoes)) {
+          aprovacoesCache = aprovacoes;
+        }
+
+        syncBadge.textContent = `Supabase: Online (${profilesCache.length} leads)`;
+        syncBadge.classList.remove('offline');
+
+        if (targetUserIdParam && !state.selectedUserId) {
+          applySelectedLead(targetUserIdParam);
+        } else if (state.selectedUserId) {
+          applySelectedLead(state.selectedUserId);
+        } else if (profilesCache.length > 0) {
+          applySelectedLead(profilesCache[0].id);
+        }
+
+        renderNdaApprovals();
+        if (!silent) showToast('Base sincronizada com o Supabase (index.html).');
+      } catch (err) {
+        syncBadge.textContent = 'Supabase: Modo Local';
+        syncBadge.classList.add('offline');
+        renderNdaApprovals();
+      }
+    }
+
+    function populateLeadSelector(profiles) {
+      const sel = document.getElementById('supabaseLeadSelect');
+      const currentVal = state.selectedUserId || targetUserIdParam || '';
+      sel.innerHTML = '<option value="">Projeto Horizonte (Simulação Local)</option>';
+
+      profiles.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        const nomeEmpresa = p.razao_social || p.nome || p.email || p.id;
+        const cnpj = p.cnpj ? ` • ${p.cnpj}` : '';
+        const ndaFlag = (p.nda_assinado && p.nda_hash) ? ' [NDA ✓]' : ' [NDA Pendente]';
+        opt.textContent = `${nomeEmpresa}${cnpj}${ndaFlag}`;
+        sel.appendChild(opt);
+      });
+
+      if (currentVal) {
+        sel.value = currentVal;
+      }
+    }
+
+    function applySelectedLead(userId) {
+      state.selectedUserId = userId || '';
+      const sel = document.getElementById('supabaseLeadSelect');
+      if (sel && sel.value !== state.selectedUserId) {
+        sel.value = state.selectedUserId;
+      }
+
+      const profile = profilesCache.find((p) => p.id === userId);
+      if (profile) {
+        const nomeEmpresa = profile.razao_social || profile.nome || 'Empresa Sell-Side';
+        state.projectName = profile.codinome_projeto || nomeEmpresa;
+        state.leadRazaoSocial = nomeEmpresa;
+        state.leadCnpj = profile.cnpj || '—';
+        state.leadRepresentante = profile.nome_representante || profile.nome || profile.email || '—';
+        const ndaEfetivo = Boolean(profile.nda_assinado && profile.nda_hash);
+        state.leadNdaAssinado = ndaEfetivo;
+
+        const vdrDocs = profile.vdr_documentos || {};
+        const approvedDocs = Object.values(vdrDocs).filter((d) => d && d.status === 'aprovado').length;
+        state.leadVdrApprovedCount = approvedDocs;
+
+        // Sincroniza travas do Release Gate automaticamente com dados reais do index.html (exige nda_assinado + nda_hash)
+        state.gates[1] = ndaEfetivo;
+        state.gates[2] = approvedDocs >= 4;
+        state.gates[6] = ndaEfetivo;
+        state.stagesDone[1] = Boolean(profile.cadastro_complementar && Object.keys(profile.cadastro_complementar).length > 0);
+        state.stagesDone[2] = ndaEfetivo;
+        state.stagesDone[3] = approvedDocs >= 4;
+      } else {
+        state.projectName = 'Projeto Horizonte';
+        state.leadRazaoSocial = 'Projeto Horizonte';
+        state.leadCnpj = '—';
+        state.leadRepresentante = '—';
+        state.leadNdaAssinado = false;
+        state.leadVdrApprovedCount = 0;
+      }
+
+      // Carrega contrato NDA correspondente no editor do Cockpit
+      const contrato = contratosCache.find((c) => c.user_id === userId) || contratosCache[0] || null;
+      currentEditingContrato = contrato;
+      const editor = document.getElementById('cockpitNdaMinutaEditor');
+      const statusLabel = document.getElementById('cockpitNdaDocStatus');
+
+      if (contrato) {
+        editor.value = contrato.minuta_texto || '';
+        statusLabel.textContent = `Documento ID: ${contrato.id} • Status atual: ${contrato.status_documento || 'aguardando_revisao'}`;
+      } else {
+        editor.value = '';
+        statusLabel.textContent = 'Nenhuma minuta de NDA gerada ainda para este lead.';
+      }
+
+      saveState();
+      syncUI();
+      renderNdaApprovals();
+    }
+
+    function renderNdaApprovals() {
+      const container = document.getElementById('aprovacoesNdaList');
+      const badge = document.getElementById('badgePendenciasNda');
+      const kpiPend = document.getElementById('kpiPendenciasNda');
+
+      // Consolida comentários tanto de contratos_documentos.comentarios_revisao quanto de cockpit_aprovacoes
+      const items = [];
+
+      contratosCache.forEach((doc) => {
+        if (state.selectedUserId && doc.user_id !== state.selectedUserId) return;
+        const lista = Array.isArray(doc.comentarios_revisao) ? doc.comentarios_revisao : [];
+        lista.forEach((c) => {
+          items.push({
+            source: 'contratos_documentos',
+            docId: doc.id,
+            userId: doc.user_id,
+            comentarioId: c.id,
+            empresa: c.empresa || doc.dados_variaveis?.PARTE_REVELADORA_RAZAO || 'Empresa Sell-Side',
+            autor: c.autor_nome || 'Representante Sell-Side',
+            trecho: c.trecho_selecionado || '',
+            comentario: c.comentario || '',
+            agentes: c.agentes_envolvidos || ['Joaquim (Agente Jurídico)'],
+            diagnostico: c.diagnostico_agentes || '',
+            statusDecisao: c.status_decisao || 'pendente_aprovacao_cockpit',
+            notaHumana: c.decisao_humana_nota || ''
           });
-          if (resp.ok) {
-            const pkg = await resp.json();
-            setD4signPackage(pkg);
+        });
+      });
+
+      // Fallback para itens isolados em cockpit_aprovacoes que não estejam em contratos_documentos
+      aprovacoesCache.forEach((apr) => {
+        if (state.selectedUserId && apr.user_id !== state.selectedUserId) return;
+        const alreadyExists = items.some((i) => i.comentarioId === apr.comentario_id);
+        if (!alreadyExists) {
+          items.push({
+            source: 'cockpit_aprovacoes',
+            aprRowId: apr.id,
+            docId: apr.contrato_id,
+            userId: apr.user_id,
+            comentarioId: apr.comentario_id || apr.id,
+            empresa: apr.empresa_razao_social || 'Empresa Sell-Side',
+            autor: 'Sell-Side',
+            trecho: apr.trecho_original || '',
+            comentario: apr.comentario_cliente || '',
+            agentes: apr.agentes_envolvidos || ['Joaquim (Agente Jurídico)'],
+            diagnostico: apr.diagnostico_agentes || '',
+            statusDecisao: apr.status === 'pendente_humano' ? 'pendente_aprovacao_cockpit' : apr.status,
+            notaHumana: ''
+          });
+        }
+      });
+
+      const pendentesCount = items.filter((i) => i.statusDecisao === 'pendente_aprovacao_cockpit').length;
+      kpiPend.textContent = String(pendentesCount);
+      if (pendentesCount > 0) {
+        badge.style.display = 'inline-block';
+        badge.textContent = String(pendentesCount);
+      } else {
+        badge.style.display = 'none';
+      }
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="log-entry">
+            <span>Nenhum comentário de cláusula do NDA pendente para o projeto selecionado. Quando um usuário clicar em <strong>"Adicionar Comentário"</strong> na aba NDA do <strong>index.html</strong>, a solicitação aparecerá aqui automaticamente.</span>
+            <span class="log-tag">Sincronizado</span>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      items.forEach((item) => {
+        const isHighlighted = targetComentarioIdParam && item.comentarioId === targetComentarioIdParam;
+        const card = document.createElement('div');
+        card.className = 'approval-card' + (isHighlighted ? ' highlighted' : '');
+        card.innerHTML = `
+          <div class="approval-header">
+            <div style="font-size:0.78rem; font-weight:700; color:#f8fafc;">
+              ${escapeHtml(item.empresa)} &bull; <span style="color:#2dd4bf;">${escapeHtml(item.comentarioId)}</span>
+              <span style="font-weight:400; color:#94a3b8;">(${escapeHtml(item.autor)})</span>
+            </div>
+            <span class="log-tag">${escapeHtml(item.statusDecisao)}</span>
+          </div>
+          <div class="approval-quote">"${escapeHtml(item.trecho)}"</div>
+          <div style="font-size:0.76rem; color:#f1f5f9;">
+            <strong>Solicitação do Sell-Side:</strong> ${escapeHtml(item.comentario)}
+          </div>
+          <div class="approval-diag">
+            <strong>Diagnóstico IA (${escapeHtml(item.agentes.join(', '))}):</strong> ${escapeHtml(item.diagnostico)}
+          </div>
+          <div class="field-mini">
+            <label>Parecer consolidado do Admin / Revisor Humano (exibido ao cliente no index.html):</label>
+            <input type="text" class="nota-decisao-input" value="${escapeHtml(item.notaHumana)}" placeholder="Ex.: Cláusula ajustada pontualmente para este projeto conforme parecer do Joaquim." />
+          </div>
+          <div class="consigliere-actions">
+            <button type="button" class="btn-cons-primary btn-decidir-nda" data-decisao="aprovado_pontual_lead">
+              Aprovar Pontual (Exclusivo deste Lead)
+            </button>
+            <button type="button" class="btn-cons-secondary btn-decidir-nda" data-decisao="aprovado_template_global">
+              Aprovar p/ Template Padrão
+            </button>
+            <button type="button" class="btn-cons-danger btn-decidir-nda" data-decisao="mantido_original">
+              Manter Cláusula Original
+            </button>
+          </div>
+        `;
+
+        card.querySelectorAll('.btn-decidir-nda').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const decisao = btn.dataset.decisao;
+            const notaInput = card.querySelector('.nota-decisao-input').value.trim();
+            await aplicarDecisaoComentarioNda(item, decisao, notaInput);
+          });
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    async function aplicarDecisaoComentarioNda(item, decisao, notaHumana) {
+      const notaFinal = notaHumana || (
+        decisao === 'aprovado_pontual_lead'
+          ? 'Alteração pontual aprovada pela mesa jurídica (Joaquim + Admin) exclusivamente para este projeto.'
+          : decisao === 'aprovado_template_global'
+            ? 'Sugestão incorporada ao texto deste instrumento e aprovada para a template padrão.'
+            : 'Após revisão da equipe jurídica e do Admin, a redação original da cláusula foi mantida.'
+      );
+
+      // Atualiza no cache local
+      const doc = contratosCache.find((d) => d.id === item.docId);
+      let updatedComentarios = [];
+      if (doc && Array.isArray(doc.comentarios_revisao)) {
+        updatedComentarios = doc.comentarios_revisao.map((c) => {
+          if (c.id === item.comentarioId) {
+            return {
+              ...c,
+              status_decisao: decisao,
+              tipo_aplicacao: decisao === 'aprovado_pontual_lead' ? 'pontual_lead' : decisao === 'aprovado_template_global' ? 'template_global' : 'mantido_original',
+              decisao_humana_nota: notaFinal,
+              decidido_em: new Date().toISOString()
+            };
+          }
+          return c;
+        });
+        doc.comentarios_revisao = updatedComentarios;
+      }
+
+      if (supabaseClient && doc) {
+        try {
+          await supabaseClient
+            .from('contratos_documentos')
+            .update({ comentarios_revisao: updatedComentarios })
+            .eq('id', doc.id);
+
+          await supabaseClient
+            .from('cockpit_aprovacoes')
+            .update({ status: decisao })
+            .eq('comentario_id', item.comentarioId);
+        } catch (err) {
+          console.warn('Aviso ao persistir decisão no Supabase:', err);
+        }
+      }
+
+      appendActivityLog(
+        `<strong>[Aprovação NDA]</strong> Comentário <strong>${escapeHtml(item.comentarioId)}</strong> (${escapeHtml(item.empresa)}) marcado como <strong>${escapeHtml(decisao)}</strong>.`,
+        'NDA'
+      );
+      renderNdaApprovals();
+      showToast(`Decisão "${decisao}" registrada para ${item.comentarioId}.`);
+    }
+
+    document.getElementById('btnReabrirNdaCockpit')?.addEventListener('click', async () => {
+      if (!state.selectedUserId && !currentEditingContrato) {
+        showToast('Selecione um lead Sell-Side primeiro.');
+        return;
+      }
+      if (supabaseClient) {
+        if (state.selectedUserId) {
+          await supabaseClient
+            .from('profiles')
+            .update({ nda_assinado: false, nda_hash: null, nda_assinado_at: null })
+            .eq('id', state.selectedUserId);
+        }
+        if (currentEditingContrato) {
+          await supabaseClient
+            .from('contratos_documentos')
+            .update({
+              status_documento: 'aguardando_revisao',
+              hash_assinatura: null,
+              assinado_em: null,
+              cockpit_aprovacao_pendente: false
+            })
+            .eq('id', currentEditingContrato.id);
+        }
+      }
+      state.leadNdaAssinado = false;
+      state.gates[1] = false;
+      state.gates[6] = false;
+      state.stagesDone[2] = false;
+      state.vitrinePublished = false;
+      saveState();
+      syncUI();
+      appendActivityLog(`<strong>[NDA Reaberto]</strong> Assinatura anterior de <strong>${escapeHtml(state.projectName)}</strong> invalidada; minuta reaberta para revisão no Cockpit.`, 'NDA');
+      await syncFromSupabase(true);
+      showToast('NDA reaberto para revisão no Cockpit!');
+    });
+
+    document.getElementById('btnLiberarVersaoDefinitiva').addEventListener('click', async () => {
+      const editorText = document.getElementById('cockpitNdaMinutaEditor').value.trim();
+      if (!editorText) {
+        showToast('Nenhuma minuta carregada no editor para liberar.');
+        return;
+      }
+
+      if (supabaseClient && currentEditingContrato) {
+        try {
+          const slugProjetoLiberacao = (state.projectName || 'projeto-sem-nome')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'projeto-sem-nome';
+        const caminhoPdfLiberacao = `projeto/${slugProjetoLiberacao}/biblioteca-pdf/`;
+
+        await supabaseClient
+          .from('contratos_documentos')
+          .update({
+            minuta_texto: editorText,
+            status_documento: 'versao_definitiva_liberada',
+            cockpit_aprovacao_pendente: false,
+            slug_projeto: slugProjetoLiberacao,
+            caminho_pdf_biblioteca: caminhoPdfLiberacao,
+            status_assinatura_d4sign: 'pendente'
+          })
+          .eq('id', currentEditingContrato.id);
+
+        currentEditingContrato.slug_projeto = slugProjetoLiberacao;
+        currentEditingContrato.caminho_pdf_biblioteca = caminhoPdfLiberacao;
+        currentEditingContrato.status_assinatura_d4sign = 'pendente';
+
+          currentEditingContrato.minuta_texto = editorText;
+          currentEditingContrato.status_documento = 'versao_definitiva_liberada';
+          document.getElementById('cockpitNdaDocStatus').textContent =
+            `Documento ID: ${currentEditingContrato.id} • Status atual: versao_definitiva_liberada`;
+        } catch (err) {
+          showToast(`Erro ao atualizar Supabase: ${err.message}`);
+          return;
+        }
+      }
+
+      appendActivityLog(
+        `<strong>[NDA Definitivo]</strong> Minuta consolidada de <strong>${escapeHtml(state.projectName)}</strong> liberada para assinatura digital no index.html.`,
+        'NDA'
+      );
+      showToast('Versão definitiva do NDA liberada para o cliente assinar no index.html!');
+    });
+
+    document.getElementById('btnAuditarMinutaCockpit').addEventListener('click', async () => {
+      const editorText = document.getElementById('cockpitNdaMinutaEditor').value.trim();
+      if (!editorText) {
+        showToast('Carregue ou cole uma minuta no editor antes de auditar.');
+        return;
+      }
+      if (window.BBBridge && typeof window.BBBridge.joaquimAuditarContrato === 'function') {
+        showToast('Enviando minuta para auditoria do Joaquim...');
+        const res = await window.BBBridge.joaquimAuditarContrato({
+          texto_contrato: editorText,
+          metadados: { tipo_contrato: 'NDA_CONFIDENCIALIDADE', origem: 'cockpit_admin' }
+        });
+        if (res?.ok) {
+          appendActivityLog(`<strong>[Joaquim Bridge]</strong> Auditoria jurídica concluída com sucesso para <strong>${escapeHtml(state.projectName)}</strong>.`, 'Joaquim');
+          showToast('Auditoria do Joaquim aprovada!');
+        } else {
+          showToast('Auditoria retornou apontamentos. Verifique o log.');
+        }
+      } else {
+        appendActivityLog(`<strong>[Joaquim]</strong> Revisão de consistência local registrada para <strong>${escapeHtml(state.projectName)}</strong>.`, 'Joaquim');
+        showToast('Revisão jurídica registrada (BBBridge offline).');
+      }
+    });
+
+    // ==================== EVENTOS DE UI E NAVEGAÇÃO ====================
+    function enterDashboard(email) {
+      document.getElementById('activeCredentialDisplay').textContent = email || 'admin@businessbrokers.com.br';
+      loginView.style.display = 'none';
+      dashView.style.display = 'flex';
+      syncUI();
+      if (initialTabParam) {
+        switchTab(initialTabParam);
+      }
+      syncFromSupabase(true);
+    }
+
+    function enterLogin() {
+      dashView.style.display = 'none';
+      loginView.style.display = 'flex';
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value.trim();
+      const key = document.getElementById('adminKey').value.trim();
+      loginError.style.display = 'none';
+
+      if (!email || !key) {
+        loginError.textContent = 'Informe o e-mail e a chave de acesso administrativa.';
+        loginError.style.display = 'block';
+        return;
+      }
+
+      sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({
+        email,
+        loggedAt: new Date().toISOString()
+      }));
+      enterDashboard(email);
+      showToast('Acesso ao Cockpit Admin liberado.');
+    });
+
+    document.getElementById('btnLogoutCockpit').addEventListener('click', () => {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      enterLogin();
+    });
+
+    document.getElementById('btnSincronizarSupabase').addEventListener('click', () => {
+      syncFromSupabase(false);
+    });
+
+    document.getElementById('btnRecarregarAprovacoes').addEventListener('click', () => {
+      syncFromSupabase(false);
+    });
+
+    document.getElementById('supabaseLeadSelect').addEventListener('change', (e) => {
+      applySelectedLead(e.target.value);
+    });
+
+    // Tabs navigation
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    // Interactive stage pills
+    document.querySelectorAll('.stage-item[data-stage]').forEach((item) => {
+      const id = item.dataset.stage;
+      const title = item.querySelector('.stage-title').textContent;
+      const pill = item.querySelector('.stage-pill');
+      pill.addEventListener('click', () => {
+        state.stagesDone[id] = !state.stagesDone[id];
+        saveState();
+        syncUI();
+        appendActivityLog(
+          `<strong>[Esteira]</strong> Etapa <strong>${escapeHtml(title)}</strong> marcada como <strong>${state.stagesDone[id] ? 'Concluída' : 'Em Curso'}</strong>.`,
+          `Etapa ${id}`
+        );
+      });
+    });
+
+    // Project Name update
+    document.getElementById('btnSalvarProjeto').addEventListener('click', async () => {
+      const val = document.getElementById('projectNameInput').value.trim() || 'Projeto Horizonte';
+      state.projectName = val;
+      saveState();
+      syncUI();
+
+      if (supabaseClient && state.selectedUserId) {
+        try {
+          await supabaseClient
+            .from('profiles')
+            .update({ codinome_projeto: val })
+            .eq('id', state.selectedUserId);
+        } catch (e) {}
+      }
+
+      appendActivityLog(`<strong>[Projeto]</strong> Nome interno atualizado para <strong>${escapeHtml(val)}</strong>.`, 'Projeto');
+      showToast(`Projeto "${val}" salvo para todos os agentes.`);
+    });
+
+    // Command strip
+    function submitAdminCommand() {
+      const input = document.getElementById('adminCommandInput');
+      const cmd = input.value.trim();
+      if (!cmd) {
+        showToast('Digite um comando para os agentes.');
+        return;
+      }
+      appendActivityLog(`<strong>[Comando Admin]</strong> "${escapeHtml(cmd)}" enviado à mesa de agentes (${escapeHtml(state.projectName)}).`, 'Comando');
+      input.value = '';
+      showToast('Comando registrado no log de governança.');
+    }
+
+    document.getElementById('btnEnviarComando').addEventListener('click', submitAdminCommand);
+    document.getElementById('adminCommandInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitAdminCommand();
+      }
+    });
+
+    // Vitrine Release Gate checklist
+    document.querySelectorAll('.gate-checkbox').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        state.gates[cb.dataset.gateId] = cb.checked;
+        if (!cb.checked) state.vitrinePublished = false;
+        saveState();
+        updateGateStatus();
+      });
+    });
+
+    document.getElementById('btnPublicarVitrine').addEventListener('click', () => {
+      const gateCheckboxes = document.querySelectorAll('.gate-checkbox');
+      const checked = Array.from(gateCheckboxes).filter((cb) => cb.checked).length;
+      if (checked < gateCheckboxes.length) {
+        showToast(`Existem ${gateCheckboxes.length - checked} trava(s) pendente(s) no Release Gate.`);
+        return;
+      }
+      state.vitrinePublished = true;
+      state.stagesDone['6'] = true;
+      saveState();
+      syncUI();
+      appendActivityLog(`<strong>[Vitrine Release Gate]</strong> <strong>${escapeHtml(state.projectName)}</strong> publicado na Vitrine e varredura Maris liberada.`, 'Vitrine');
+      showToast('Projeto publicado na Vitrine e Maris liberada!');
+    });
+
+    // Versão & Trava Anti-Retrabalho
+    document.getElementById('btnCongelarBase').addEventListener('click', () => {
+      const ver = document.getElementById('novaVersaoInput').value.trim() || state.draftVersion;
+      state.baseVersion = ver;
+      state.draftVersion = ver;
+      state.versionStatus = 'Estado: CONGELADA';
+      saveState();
+      syncUI();
+      appendActivityLog(`<strong>[Versão]</strong> Base <strong>${escapeHtml(ver)}</strong> congelada com trava anti-retrabalho.`, 'Versão');
+      showToast(`Base ${ver} congelada.`);
+    });
+
+    document.getElementById('btnAplicarRevisao').addEventListener('click', () => {
+      const novaVer = document.getElementById('novaVersaoInput').value.trim();
+      const motivo = document.getElementById('motivoVersaoInput').value.trim();
+      const essencial = document.getElementById('checkAlteracaoEssencial').checked;
+
+      if (novaVer) state.draftVersion = novaVer;
+      if (motivo) state.versionReason = motivo;
+      state.isCritical = essencial;
+      state.versionStatus = essencial ? 'Estado: REVISÃO CRÍTICA' : 'Estado: ATUALIZADO';
+      saveState();
+      syncUI();
+      appendActivityLog(
+        `<strong>[Revisão Sell-Side]</strong> Atualização aplicada${novaVer ? ` (<strong>${escapeHtml(novaVer)}</strong>)` : ''}${motivo ? ` — ${escapeHtml(motivo)}` : ''}${essencial ? ' [Essencial/Crítica]' : ''}.`,
+        'Revisão'
+      );
+      showToast('Atualização Sell-Side aplicada.');
+    });
+
+    // Consigliere actions
+    document.getElementById('btnAprovarRevisao').addEventListener('click', () => {
+      const inst = document.getElementById('consigliereInstrucao').value.trim();
+      document.getElementById('consigliereStatusBody').textContent =
+        `Base ${state.baseVersion} aprovada pelo Admin. Cenário alternativo hipotético gerado para maximização de valuation de ${state.projectName}.`;
+      appendActivityLog(
+        `<strong>[Consigliere]</strong> Revisão aprovada pelo Admin; cenário alternativo gerado e mesa de agentes liberada${inst ? ` (Instrução: ${escapeHtml(inst)})` : ''}.`,
+        'Consigliere'
+      );
+      showToast('Revisão aprovada e cenário alternativo gerado pelo Consigliere.');
+    });
+
+    document.getElementById('btnAjustarMesa').addEventListener('click', () => {
+      const inst = document.getElementById('consigliereInstrucao').value.trim();
+      appendActivityLog(
+        `<strong>[Consigliere]</strong> Ajuste de mesa solicitado pelo Admin${inst ? `: "${escapeHtml(inst)}"` : ''}.`,
+        'Mesa'
+      );
+      showToast('Ajuste de mesa registrado para o Consigliere.');
+    });
+
+    document.getElementById('btnRejeitarConsigliere').addEventListener('click', () => {
+      appendActivityLog('<strong>[Consigliere]</strong> Proposta/cenário alternativo rejeitado pelo Admin.', 'Bloqueio');
+      showToast('Parecer do Consigliere rejeitado.');
+    });
+
+    // Individual agent ping
+    document.querySelectorAll('.btn-agent-ping').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const agent = btn.dataset.agent;
+        appendActivityLog(`<strong>[Orquestração]</strong> Parecer/atualização solicitado diretamente ao agente <strong>${escapeHtml(agent)}</strong> (${escapeHtml(state.projectName)}).`, agent);
+        showToast(`Solicitação enviada para ${agent}.`);
+      });
+    });
+
+    // Joaquim DOCX/PDF Bridge trigger
+    document.querySelectorAll('[data-doc-tipo]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const tipoContrato = btn.dataset.docTipo;
+        const minuta = document.getElementById('cockpitNdaMinutaEditor').value.trim();
+        if (window.BBBridge && typeof window.BBBridge.joaquimGerarDocumentos === 'function' && minuta) {
+          const slugProjeto = (state.projectName || 'projeto-sem-nome')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'projeto-sem-nome';
+          const pastaBibliotecaPdf = `projeto/${slugProjeto}/biblioteca-pdf`;
+
+          showToast(`Gerando DOCX/PDF de ${tipoContrato} em ${pastaBibliotecaPdf}/...`);
+          const res = await window.BBBridge.joaquimGerarDocumentos({
+            tipo_contrato: tipoContrato,
+            texto_contrato: minuta,
+            metadados: {
+              tipo_contrato: tipoContrato,
+              projeto: state.projectName,
+              slug_projeto: slugProjeto,
+              caminho_pdf_biblioteca: `${pastaBibliotecaPdf}/`
+            },
+            gerar_pdf: true
+          });
+          if (res?.ok) {
+            appendActivityLog(`<strong>[Joaquim]</strong> Arquivos DOCX/PDF de <strong>${escapeHtml(tipoContrato)}</strong> gerados em <code>${escapeHtml(pastaBibliotecaPdf)}/</code>.`, 'DOCX/PDF');
+            showToast(`DOCX e PDF de ${tipoContrato} gerados em ${pastaBibliotecaPdf}!`);
+          } else {
+            showToast('Falha ao gerar DOCX/PDF via BBBridge.');
+          }
+        } else {
+          showToast('Conecte o BBBridge ou carregue uma minuta na aba Aprovações NDA para gerar DOCX/PDF.');
+        }
+      });
+    });
+
+    // Joaquim quick TXT export
+    document.querySelectorAll('[data-doc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const docName = btn.dataset.doc;
+        const content = [
+          `BUSINESS BROKERS BRASIL INTERMEDIAÇÃO DE NEGÓCIOS LTDA.`,
+          `CNPJ: 18.226.523/0001-16 | Foro: Caxias do Sul/RS`,
+          `Documento: ${docName}`,
+          `Projeto / Empresa: ${state.projectName} (${state.leadRazaoSocial} — CNPJ ${state.leadCnpj})`,
+          `Versão Base: ${state.baseVersion} (Rascunho: ${state.draftVersion})`,
+          `Responsável Jurídico: Agente Joaquim`,
+          `Data de Emissão: ${new Date().toLocaleString('pt-BR')}`,
+          `------------------------------------------------------------`,
+          `Este documento integra o pacote controlado da esteira Sell-Side`,
+          `e está sujeito às travas do Vitrine Release Gate e sigilo.`
+        ].join('\n');
+
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${docName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${state.baseVersion}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        appendActivityLog(`<strong>[Joaquim]</strong> Resumo <strong>${escapeHtml(docName)}</strong> (${escapeHtml(state.baseVersion)}) exportado.`, 'Documento');
+        showToast(`Arquivo "${docName}" baixado.`);
+      });
+    });
+
+    // Export JSON Snapshot
+    document.getElementById('btnExportarSnapshot').addEventListener('click', () => {
+      const snapshot = {
+        exportedAt: new Date().toISOString(),
+        ...state,
+        contratoAtivo: currentEditingContrato ? { id: currentEditingContrato.id, status: currentEditingContrato.status_documento } : null
+      };
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cockpit-snapshot-${state.projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${state.draftVersion}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Snapshot JSON do Cockpit exportado.');
+    });
+
+    // Reset local logs/state
+    document.getElementById('btnLimparLogs').addEventListener('click', () => {
+      localStorage.removeItem(COCKPIT_STATE_KEY);
+      state = loadState();
+      syncUI();
+      syncFromSupabase(true);
+      showToast('Estado local e logs restaurados para o padrão.');
+    });
+
+    // Boot state (suporta acesso direto via deep-link ?tab=aprovacoes do index.html ou sessão ativa)
+    (function boot() {
+      try {
+        const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.email) {
+            enterDashboard(parsed.email);
             return;
           }
-        } catch (_) {}
-        setD4signPackage({
-          status: "pronto_para_envio_d4sign",
-          provedor: "D4Sign",
-          modalidade_assinatura: payload.exige_icp_brasil
-            ? "ICP-Brasil (Assinatura Eletronica Qualificada)"
-            : "D4Sign Avancada (Trilha Auditavel + IP/Timestamp)",
-          fundamento_legal: "MP n. 2.200-2/2001, Lei n. 14.063/2020 e LGPD (Lei n. 13.709/2018)",
-          tipo_documento: selectedDocType,
-          titulo_documento: payload.titulo_documento,
-          pdf_path: payload.pdf_path,
-          signatarios: ["Contratante / Socio Administrador", "Business Brokers Assessoria Empresarial Ltda."]
-        });
-      };
-
-      const handleApproveWithAudit = (allowOverride = false) => {
-        const res = runJoaquimSecondAudit(editorText, selectedDocType, allowOverride);
-        setAuditResult(res);
-        if (!res.approved) {
-          setPdfReadyInfo(null);
         }
-        setInteractions(prev => [
-          {
-            id: `EVT-${Date.now().toString().slice(-4)}`,
-            hora: "Agora",
-            agente: "Joaquim (2ª Revisão)",
-            lead: INITIAL_TEMPLATES[selectedDocType].label,
-            resumo: res.approved
-              ? `Minuta aprovada definitivamente${allowOverride ? " com ressalva humana" : ""}. Pronta para gerar PDF.`
-              : `Joaquim apontou ${res.findings.length} item(ns) na revisão pós-edição.`,
-            status: res.approved ? "Aprovado" : "Apontamento"
-          },
-          ...prev
-        ]);
-      };
+      } catch (e) {}
 
-      const handleGeneratePdf = () => {
-        if (!auditResult || !auditResult.approved) return;
-        const payload = {
-          tipo_documento: selectedDocType,
-          status_fluxo: "aprovado_definitivo",
-          layout_docx: {
-            fonte: "Cambria 11pt",
-            alinhamento: "Justificado",
-            margens_cm: { superior: 2.54, inferior: 2.54, esquerda: 1.91, direita: 1.91 },
-            cabecalho_logo: "assets/logo BBB docs.png",
-            rodape: "Endereço Institucional Business Brokers + Numeração Dinâmica de Páginas"
-          },
-          assinatura_digital: INITIAL_TEMPLATES[selectedDocType].icpObrigatorio
-            ? "D4Sign + ICP-Brasil"
-            : "D4Sign (Assinatura Eletrônica)",
-          conteudo_aprovado: editorText
-        };
-        setPdfReadyInfo(payload);
-        setInteractions(prev => [
-          {
-            id: `EVT-${Date.now().toString().slice(-4)}`,
-            hora: "Agora",
-            agente: "Joaquim PDF Engine",
-            lead: INITIAL_TEMPLATES[selectedDocType].label,
-            resumo: "Pacote .DOCX aprovado convertido para PDF oficial pronto para D4Sign.",
-            status: "PDF Gerado"
-          },
-          ...prev
-        ]);
-      };
-
-      const handleRunCommand = (e) => {
-        e.preventDefault();
-        if (!commandInput.trim()) return;
-        setInteractions(prev => [
-          {
-            id: `CMD-${Date.now().toString().slice(-4)}`,
-            hora: "Agora",
-            agente: "Cockpit Command",
-            lead: "Operação Global",
-            resumo: `Comando emitido pelo Admin: "${commandInput.trim()}"`,
-            status: "Executado"
-          },
-          ...prev
-        ]);
-        setCommandInput("");
-      };
-
-      const renderedPreview = useMemo(() => editorText, [editorText]);
-
-      if (!isAuthenticated) {
-        return (
-          <div className="min-h-screen flex items-center justify-center p-6 bg-slate-950">
-            <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-xl p-8 shadow-2xl">
-              <div className="mb-6">
-                <span className="text-xs uppercase tracking-widest text-teal-400 font-semibold">
-                  Business Brokers • Acesso Restrito
-                </span>
-                <h1 className="text-2xl font-bold text-white mt-1">Cockpit Administrativo</h1>
-                <p className="text-sm text-slate-400 mt-1">
-                  Orquestração central de leads, agentes IA, revisões jurídicas e emissão de documentos.
-                </p>
-              </div>
-
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase text-slate-400 mb-1">
-                    E-mail do Administrador
-                  </label>
-                  <input
-                    type="email"
-                    value={adminEmail}
-                    onChange={(e) => setAdminEmail(e.target.value)}
-                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-400"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase text-slate-400 mb-1">
-                    Chave de Acesso Admin
-                  </label>
-                  <input
-                    type="password"
-                    value={passcode}
-                    onChange={(e) => setPasscode(e.target.value)}
-                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-400"
-                  />
-                </div>
-                {loginError && (
-                  <p className="text-xs text-rose-400 bg-rose-950/50 border border-rose-800 rounded p-2">
-                    {loginError}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  className="w-full py-2.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition"
-                >
-                  Entrar no Cockpit Admin
-                </button>
-              </form>
-            </div>
-          </div>
-        );
+      if (initialTabParam === 'aprovacoes' && (targetUserIdParam || targetComentarioIdParam)) {
+        enterDashboard('admin@businessbrokers.com.br');
+        return;
       }
 
-      return (
-        <div className="min-h-screen flex flex-col">
-          {/* Topbar do Cockpit */}
-          <header className="bg-slate-900 border-b border-slate-800 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <img
-                src="assets/logo BBB.png"
-                alt="Business Brokers"
-                className="h-8 w-auto object-contain bg-white/95 rounded px-1.5 py-0.5"
-                onError={(e) => { e.currentTarget.style.display = "none"; }}
-              />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-white text-sm tracking-wide">BUSINESS BROKERS COCKPIT</span>
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 font-medium">
-                    ADMIN ATIVO
-                  </span>
-                </div>
-                <p className="text-xs text-slate-400">{adminEmail}</p>
-              </div>
-            </div>
-
-            <nav className="flex items-center gap-2">
-              {[
-                { id: "visao", label: "Visão Geral & Pendências" },
-                { id: "contratos", label: "Joaquim • Contratos & PDF" },
-                { id: "interacoes", label: "Atividades & Comandos" }
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                    activeTab === tab.id
-                      ? "bg-teal-500 text-slate-950"
-                      : "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-              <button
-                onClick={() => setIsAuthenticated(false)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-950 border border-slate-700 text-slate-400 hover:text-white"
-              >
-                Sair
-              </button>
-            </nav>
-          </header>
-
-          {/* Barra de Comandos Rápidos do Admin */}
-          <form onSubmit={handleRunCommand} className="bg-slate-900/60 border-b border-slate-800 px-6 py-2.5 flex items-center gap-3">
-            <span className="text-xs font-mono text-teal-400 uppercase shrink-0">Comando Admin &gt;</span>
-            <input
-              type="text"
-              value={commandInput}
-              onChange={(e) => setCommandInput(e.target.value)}
-              placeholder="Ex.: auditar QSA do lead Alfa, gerar minuta de Mandato, verificar status D4Sign..."
-              className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-teal-500"
-            />
-            <button
-              type="submit"
-              className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700"
-            >
-              Enviar Comando
-            </button>
-          </form>
-
-          <main className="flex-1 p-6 max-w-7xl w-full mx-auto space-y-6">
-            {/* KPIs do Negócio */}
-            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                <span className="text-xs text-slate-400 uppercase">Agentes Ativos</span>
-                <p className="text-2xl font-bold text-white mt-1">6 Agentes</p>
-                <span className="text-xs text-teal-400">Ohana • Joaquim • Érico • Norman • Verônica • Rafaela</span>
-              </div>
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                <span className="text-xs text-slate-400 uppercase">Padrão Word / PDF</span>
-                <p className="text-2xl font-bold text-white mt-1">Cambria 11</p>
-                <span className="text-xs text-slate-400">Margens 2,54 / 1,91 cm • Logo Docs</span>
-              </div>
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                <span className="text-xs text-slate-400 uppercase">Assinatura Digital</span>
-                <p className="text-2xl font-bold text-white mt-1">D4Sign + ICP</p>
-                <span className="text-xs text-slate-400">Lei 14.063/2020 &amp; LGPD 13.709</span>
-              </div>
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                <span className="text-xs text-slate-400 uppercase">Eventos Registrados</span>
-                <p className="text-2xl font-bold text-white mt-1">{interactions.length}</p>
-                <span className="text-xs text-amber-400">Revisões, flags e comandos em tempo real</span>
-              </div>
-          {/* Governan?a Integrada: Ohana, Joaquim e ?rico + Base Cont?bil/Tribut?ria/ANBIMA */}
-          <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-2">
-            <div className="text-xs font-semibold text-teal-300 uppercase">
-              Equipe Integrada (Ohana ? Joaquim ? ?rico)
-            </div>
-            <p className="text-xs text-slate-300">
-              Ohana (Comercial), ?rico (Passos 1?2: DRE, balancete, extrato PJ, CNDs e Reforma Tribut?ria)
-              e Joaquim (Jur?dico M&amp;A, minutas e D4Sign/ICP-Brasil) compartilham a base
-              CFC/CPC/IBRACON/IFRS/US GAAP e trilha ANBIMA (CPA-10 a CGE).
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    const r = await fetch("http://127.0.0.1:8765/api/agentes/contexto");
-                    const j = await r.json();
-                    setAuditLog((prev) => [
-                      {
-                        id: `EVT-${Date.now().toString().slice(-4)}`,
-                        hora: "Agora",
-                        agente: "Ohana ? Joaquim ? ?rico",
-                        lead: "Base Coletiva",
-                        resumo: `Contexto carregado (${Object.keys(j.agentes || {}).join(", ")})`,
-                        status: "Sincronizado",
-                      },
-                      ...prev,
-                    ]);
-                  } catch (_e) {
-                    setAuditLog((prev) => [
-                      {
-                        id: `EVT-${Date.now().toString().slice(-4)}`,
-                        hora: "Agora",
-                        agente: "?rico",
-                        lead: "Base Coletiva",
-                        resumo: "Bridge 8765 offline; base local em meu-agente-harness/knowledge.",
-                        status: "Aviso",
-                      },
-                      ...prev,
-                    ]);
-                  }
-                }}
-                className="px-3 py-1.5 rounded-lg bg-teal-600/20 border border-teal-500/40 text-teal-200 text-xs"
-              >
-                Sincronizar Base Ohana / Joaquim / ?rico
-              </button>
-            </div>
-          </div>
-
-            </section>
-
-            {/* ABA PRINCIPAL: ESTÚDIO JURÍDICO DO JOAQUIM */}
-            {activeTab === "contratos" && (
-              <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                {/* Coluna Esquerda: Seleção de Modelo + Variáveis */}
-                <div className="lg:col-span-4 space-y-4">
-                  <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-                    <h2 className="text-sm font-bold text-white uppercase tracking-wider">
-                      1. Instrumento Jurídico (Joaquim)
-                    </h2>
-                    <div className="space-y-2">
-                      {Object.entries(INITIAL_TEMPLATES).map(([key, tpl]) => (
-                        <button
-                          key={key}
-                          onClick={() => handleSelectTemplate(key)}
-                          className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-medium border transition ${
-                            selectedDocType === key
-                              ? "bg-teal-500/15 border-teal-400 text-teal-200"
-                              : "bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700"
-                          }`}
-                        >
-                          {tpl.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-sm font-bold text-white uppercase tracking-wider">
-                        2. Campos Variáveis
-                      </h2>
-                      <button
-                        onClick={handleApplyVariables}
-                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-teal-300 border border-slate-700"
-                      >
-                        Aplicar no Texto
-                      </button>
-                    </div>
-                    <div className="max-h-96 overflow-y-auto space-y-2.5 pr-1">
-                      {Object.entries(varsMap).map(([fieldKey, fieldVal]) => (
-                        <div key={fieldKey}>
-                          <label className="block text-[10px] font-mono text-slate-400 mb-0.5">
-                            {fieldKey}
-                          </label>
-                          <input
-                            type="text"
-                            value={fieldVal}
-                            onChange={(e) => setVarsMap(prev => ({ ...prev, [fieldKey]: e.target.value }))}
-                            className="w-full rounded bg-slate-950 border border-slate-800 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-teal-400"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Coluna Direita: Editor Justificado + 2ª Auditoria do Joaquim + Emissão de PDF */}
-                <div className="lg:col-span-8 space-y-4">
-                  <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h2 className="text-base font-bold text-white">
-                          3. Edição em Tela &amp; Validação Humana da Minuta
-                        </h2>
-                        <p className="text-xs text-slate-400">
-                          Edite cláusulas livremente. Ao clicar em <strong>Aprovar Minuta</strong>, o Joaquim executa a 2ª revisão legal/regulatória.
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => handleApproveWithAudit(false)}
-                          className="px-4 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs transition"
-                        >
-                          Aprovar Minuta (2ª Revisão Joaquim)
-                        </button>
-                        <button
-                          onClick={handleGeneratePdf}
-                          disabled={!auditResult || !auditResult.approved}
-                          className={`px-4 py-2 rounded-lg font-bold text-xs transition ${
-                            auditResult && auditResult.approved
-                              ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950"
-                              : "bg-slate-800 text-slate-500 cursor-not-allowed"
-                          }`}
-                        >
-                          Gerar PDF Oficial
-                        </button>
-                      </div>
-                    </div>
-
-                    <textarea
-                      rows={14}
-                      value={editorText}
-                      onChange={(e) => {
-                        setEditorText(e.target.value);
-                        setAuditResult(null);
-                        setPdfReadyInfo(null);
-                      }}
-                      style={{ textAlign: "justify" }}
-                      className="w-full rounded-lg bg-slate-950 border border-slate-700 p-4 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-teal-400"
-                    />
-
-                    {/* Retorno da 2ª Revisão Jurídica do Joaquim */}
-                    {auditResult && (
-                      <div
-                        className={`rounded-xl border p-4 space-y-3 ${
-                          auditResult.approved
-                            ? "bg-emerald-950/30 border-emerald-700/60"
-                            : "bg-amber-950/30 border-amber-600/60"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold uppercase tracking-wider text-white">
-                            Parecer da 2ª Revisão do Joaquim: {auditResult.status}
-                          </span>
-                          {!auditResult.approved &&
-                            !auditResult.findings.some(f => f.severidade === "BLOQUEANTE") && (
-                              <button
-                                onClick={() => handleApproveWithAudit(true)}
-                                className="px-3 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px]"
-                              >
-                                Validar com Ressalva Humana
-                              </button>
-                            )}
-                        </div>
-
-                        {auditResult.findings.length === 0 ? (
-                          <p className="text-xs text-emerald-300">
-                            Nenhum conflito legal, LGPD ou de assinatura digital detectado. Documento liberado para emissão de PDF.
-                          </p>
-                        ) : (
-                          <ul className="space-y-2">
-                            {auditResult.findings.map((item, idx) => (
-                              <li key={idx} className="text-xs bg-slate-950/70 border border-slate-800 rounded-lg p-2.5">
-                                <span className="font-bold text-amber-300">[{item.severidade}]</span>{" "}
-                                <span className="text-slate-400">({item.lei})</span> —{" "}
-                                <span className="text-slate-200">{item.mensagem}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Confirmação de PDF Gerado */}
-                    {pdfReadyInfo && (
-                      <div className="rounded-xl border border-emerald-500/50 bg-slate-950 p-4 space-y-2">
-                        <p className="text-xs font-bold text-emerald-400 uppercase">
-                          PDF Oficial Liberado a partir do .DOCX Aprovado
-                        </p>
-                        <p className="text-xs text-slate-300">
-                          Layout: <strong>{pdfReadyInfo.layout_docx.fonte}</strong>, texto justificado, margens moderadas (2,54 cm / 1,91 cm), cabeçalho <strong>{pdfReadyInfo.layout_docx.cabecalho_logo}</strong> e assinatura via <strong>{pdfReadyInfo.assinatura_digital}</strong>.
-                        </p>
-                      
-                        <button
-                          type="button"
-                          onClick={handlePrepareD4Sign}
-                          className="mt-2 px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-bold hover:bg-amber-500/30"
-                        >
-                          Preparar Envio D4Sign + ICP-Brasil
-                        </button>
-                        {d4signPackage && (
-                          <div className="mt-2 p-2.5 rounded-lg bg-slate-900 border border-amber-500/30 text-xs text-slate-200 space-y-1">
-                            <p className="font-bold text-amber-300">{d4signPackage.modalidade_assinatura}</p>
-                            <p className="text-[11px] text-slate-400">{d4signPackage.fundamento_legal}</p>
-                            <p className="text-[11px] text-slate-300">Signatarios: {(d4signPackage.signatarios || []).join(" | ")}</p>
-                          </div>
-                        )}
-</div>
-                    )}
-
-                    <div className="rounded-xl border border-slate-800 bg-slate-950 p-4 space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <p className="text-xs font-bold text-white uppercase">
-                            Rascunhos &amp; Minutas Guardadas (contract_drafts)
-                          </p>
-                          <p className="text-[11px] text-slate-400">
-                            Origem atual: <strong className="text-teal-300">{draftsSource}</strong>
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={loadSavedDrafts}
-                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white"
-                        >
-                          Atualizar Lista
-                        </button>
-                      </div>
-                      {savedDrafts.length === 0 ? (
-                        <p className="text-xs text-slate-400">
-                          Clique em &ldquo;Atualizar Lista&rdquo; para carregar minutas do Supabase ou ficheiros em output_contratos/.
-                        </p>
-                      ) : (
-                        <div className="divide-y divide-slate-800 max-h-48 overflow-y-auto">
-                          {savedDrafts.map((d) => (
-                            <div key={d.id || d.titulo_documento} className="py-2 flex items-center justify-between gap-2 text-xs">
-                              <div className="min-w-0">
-                                <p className="font-semibold text-slate-200 truncate">{d.titulo_documento || d.tipo_documento}</p>
-                                <p className="text-[11px] text-slate-400">{d.tipo_documento} ? {d.status_fluxo || "rascunho"}</p>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => handleReopenDraft(d)}
-                                className="px-2.5 py-1 rounded bg-teal-600/20 border border-teal-500/40 text-teal-300 font-semibold shrink-0 hover:bg-teal-600/30"
-                              >
-                                Reabrir
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                  </div>
-
-                  {/* Pré-visualização Formatada em Cambria 11 Justificado */}
-                  <div className="bg-white text-slate-900 rounded-xl p-6 shadow-lg border border-slate-200">
-                    <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
-                      <img
-                        src="assets/logo BBB docs.png"
-                        alt="Business Brokers Docs"
-                        className="h-7 w-auto object-contain"
-                        onError={(e) => { e.currentTarget.style.display = "none"; }}
-                      />
-                      <span className="text-[11px] text-slate-500">
-                        Pré-visualização • Cambria 11pt • Justificado
-                      </span>
-                    </div>
-                    <div className="doc-preview-cambria whitespace-pre-line">
-                      {renderedPreview}
-                    </div>
-                  </div>
-                </div>
-              </section>
-            )}
-
-            {/* ABAS: VISÃO GERAL E ATIVIDADES / INTERAÇÕES */}
-            {(activeTab === "visao" || activeTab === "interacoes") && (
-              <section className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-                <h2 className="text-sm font-bold text-white uppercase tracking-wider">
-                  Linha do Tempo: Leads, Agentes, Edições e Comandos do Admin
-                </h2>
-                <div className="divide-y divide-slate-800">
-                  <div className="mb-3 bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-2"><div className="text-xs font-semibold text-teal-300 uppercase">Equipe Integrada (Ohana &bull; Joaquim &bull; &Eacute;rico &bull; Norman &bull; Vanessa)</div><p className="text-xs text-slate-300">Ohana (Comercial), &Eacute;rico (Passos 1-2: DRE, balancete, extrato PJ, CNDs e Reforma Tribut&aacute;ria CBS/IBS) e Joaquim (Jur&iacute;dico M&amp;A e D4Sign/ICP-Brasil) compartilham a base CFC/CPC/IBRACON/IFRS/US GAAP e trilha ANBIMA (CPA-10 a CGE).</p><button type="button" onClick={async () => {try { const r = await fetch("http://127.0.0.1:8765/api/agentes/contexto"); const j = await r.json(); setInteractions((prev) => [{ id: `EVT-${Date.now().toString().slice(-4)}`, hora: "Agora", agente: "Ohana &bull; Joaquim &bull; &Eacute;rico", lead: "Base Coletiva", resumo: `Contexto carregado (${Object.keys(j.agentes || {}).join(", ")})`, status: "Sincronizado" }, ...prev]); } catch (_e) { setInteractions((prev) => [{ id: `EVT-${Date.now().toString().slice(-4)}`, hora: "Agora", agente: "&Eacute;rico", lead: "Base Coletiva", resumo: "Bridge 8765 offline; base local em meu-agente-harness/knowledge.", status: "Aviso" }, ...prev]); } }} className="px-3 py-1 rounded-lg bg-teal-600/20 border border-teal-500/40 text-teal-200 text-xs">Sincronizar Base Ohana / Joaquim / &Eacute;rico / Norman / Vanessa</button></div>{interactions.map(evt => (
-                    <div key={evt.id} className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-slate-500">{evt.hora}</span>
-                          <span className="font-bold text-teal-300">{evt.agente}</span>
-                          <span className="text-slate-400">• {evt.lead}</span>
-                        </div>
-                        <p className="text-slate-200">{evt.resumo}</p>
-                      </div>
-                      <span className="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 font-semibold">
-                        {evt.status}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-          <section className="mt-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><label htmlFor="nome-projeto-sellside" className="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">NOME DO PROJETO (Uso Interno &amp; Conhecimento de Todos os Agentes)</label><div className="flex flex-wrap gap-2"><input id="nome-projeto-sellside" type="text" placeholder="Ex.: Projeto Horizonte" className="flex-1 min-w-[220px] rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-100" /><button type="button" onClick={() => fetch("/api/projeto/nomear", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({nome_projeto: document.getElementById("nome-projeto-sellside")?.value || ""})})} className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-xs font-bold text-slate-950">Salvar Nome do Projeto</button></div></section>
-<div className="mt-4 text-xs text-slate-400">Rafaela: Teaser em PPTX edit?vel e exporta??o em PDF com SWOT.</div>
-<section id="consigliere-card" className="mt-6 rounded-2xl border-2 border-amber-400/60 bg-slate-900 p-5 shadow-xl"><div className="flex flex-wrap items-center justify-between gap-2 mb-2"><h2 className="text-base font-bold text-amber-300">Consigliere &bull; Co-Piloto VDR/LOI/SPA, Filtro Final &amp; Cen&aacute;rio Alternativo</h2><span className="text-[11px] font-semibold uppercase tracking-wider text-amber-200 bg-amber-500/20 px-2.5 py-0.5 rounded-full">Tempo Real</span></div><p id="consigliere-observacao" className="text-xs text-slate-200 mb-3">Observa&ccedil;&atilde;o em tempo real: revis&atilde;o de VDR/DD/LOI/SPA, concis&atilde;o geral e cen&aacute;rio alternativo legal/cont&aacute;bil para elevar o valor do projeto.</p><input id="consigliere-ajuste-input" type="text" placeholder="Ajustar conselho ou instru&ccedil;&atilde;o para a mesa de agentes..." className="w-full mb-3 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-100" /><div className="flex flex-wrap gap-2"><button type="button" onClick={() => fetch("/api/consigliere/acao-conselho", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({acao: "aceitar", observacao_ajustada: document.getElementById("consigliere-ajuste-input")?.value || ""})})} className="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-xs font-bold text-slate-950">Aceitar &amp; Convocar Mesa de Agentes</button><button type="button" onClick={() => fetch("/api/consigliere/acao-conselho", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({acao: "ajustar", observacao_ajustada: document.getElementById("consigliere-ajuste-input")?.value || ""})})} className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-xs font-bold text-slate-950">Ajustar Conselho</button><button type="button" onClick={() => fetch("/api/consigliere/acao-conselho", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({acao: "rejeitar"})})} className="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-xs font-bold text-white">Rejeitar Conselho</button></div></section>
-</main>
-        </div>
-      );
-    }
-
-    ReactDOM.createRoot(document.getElementById("cockpit-root")).render(<CockpitApp />);
+      enterLogin();
+    })();
   </script>
+  <script src="cockpit_api_connector.js"></script>
 </body>
 </html>
