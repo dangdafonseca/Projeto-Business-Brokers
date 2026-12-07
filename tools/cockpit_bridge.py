@@ -441,7 +441,11 @@ class CockpitBridgeHandler(BaseHTTPRequestHandler):
         data = json.loads(raw_body)
 
         from tools.joaquim_bridge_routes import handle_joaquim_post
-        _jq_post = handle_joaquim_post(self.path, data if isinstance(data, dict) else {})
+        try:
+            _jq_post = handle_joaquim_post(self.path, data if isinstance(data, dict) else {})
+        except Exception as exc:
+            self._send_json(500, {"erro": str(exc), "rota": self.path})
+            return
         if _jq_post is not None:
             self._send_json(_jq_post[0], _jq_post[1])
             return

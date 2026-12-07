@@ -1,3 +1,8 @@
+import json
+import os
+import base64
+import urllib.request
+import urllib.error
 from pathlib import Path
 import re
 
@@ -144,7 +149,17 @@ def handle_joaquim_post(path: str, payload: dict):
         metadados = payload.get("metadados") or {}
         gerar_pdf = bool(payload.get("gerar_pdf", True))
 
-        out_dir = ROOT_DIR / "out_contratos"
+        raw_slug = str(metadados.get("slug_projeto") or metadados.get("projeto") or "projeto-sell-side")
+    slug_limpo = re.sub(r"[^a-z0-9-]+", "-", raw_slug.lower()).strip("-") or "projeto-sell-side"
+    out_dir = ROOT_DIR / "projeto" / slug_limpo / "biblioteca-pdf"
+    if bool(metadados.get("apenas_criar_pasta")):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        return 200, {
+            "status": "ok",
+            "slug_projeto": slug_limpo,
+            "caminho_pdf_biblioteca": f"projeto/{slug_limpo}/biblioteca-pdf/",
+            "pasta_criada": out_dir.exists(),
+        }
         out_dir.mkdir(parents=True, exist_ok=True)
         base_name = re.sub(r"[^A-Za-z0-9_-]+", "_", tipo).strip("_") or "contrato"
         docx_path = out_dir / f"{base_name}.docx"
