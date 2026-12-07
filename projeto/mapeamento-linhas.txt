@@ -1,4 +1,4 @@
-﻿C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1251: const CNAES_BUSINESS_BROKERS = {
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1251: const CNAES_BUSINESS_BROKERS = {
 C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1252: principal: '7490-1/04',
 C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1265: PRAZO_SIGILO_MESES: '24',
 C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\index.html:1266: PRAZO_SIGILO_ANOS: '2',
@@ -118,7 +118,7 @@ C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brok
 C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1496: <!-- TAB 4: JOAQUIM • CONTRATOS DOCX/PDF -->
 C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1497: <div id="tab-joaquim" class="tab-pane">
 C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1499: <div class="panel-title">JOAQUIM &bull; CONTRATOS, NDA_CONFIDENCIALIDADE &amp; EXPORTAÇÃO DOCX/PDF</div>
-C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1500: <div class="panel-desc">Gestão documental jurídica e geração integrada com <code>BBBridge</code> / <code>out_contratos/</code> para <strong id="joaquimProjectName">Projeto Horizonte</strong>.</div>
+C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1500: <div class="panel-desc">Gestão documental jurídica e geração integrada com <code>BBBridge</code> / <code>out_contratos/</code> para <strong id="joaquimProjectName">Projeto Sell-Side</strong>.</div>
 C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1508: <button type="button" class="doc-action-btn" data-doc-tipo="NDA_CONFIDENCIALIDADE">Gerar DOCX/PDF (Joaquim)</button>
 C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1510: <span class="stage-pill done" id="joaquimNdaStatusPill">Validado Gate 1</span>
 C:\Users\danil\OneDrive\Área de Trabalho\business-brokers\Projeto-Business-Brokers-git\cockpit.html:1517: <div class="stage-agents">Responsável: Joaquim + Ohana &bull; Versão: <span id="joaquimMandatoVer">v1.0</span> &bull; Crédito 50% Retainer</div>

@@ -3,7 +3,7 @@
     "cenario": "Vitrine ativa com 1 projeto pronto e match buy-side com abordagem an?nima",
     "saida_esperada": {
       "etapa_fluxo": "Etapa 5 - Vitrine Privada & Closing",
-      "nome_projeto": "Projeto Horizonte",
+      "nome_projeto": "Projeto Sell-Side",
       "governanca_vitrine_24h": {
         "prioridade_sell_side_primeiro": true,
         "vitrine_negocios_prontos": 1,
@@ -33,7 +33,7 @@
       "abordagens_anonimas": [
         {
           "comprador_perfil": "Grupo Estrat?gico Regional de Servi?os B2B",
-          "assunto_anonimo": "Oportunidade Confidencial de Aquisi??o ? Projeto Horizonte",
+          "assunto_anonimo": "Oportunidade Confidencial de Aquisi??o ? Projeto Sell-Side",
           "mensagem_inicial_anonima": "Ol?, mapeamos sua tese de expans?o em servi?os B2B e identificamos uma opera??o estruturada com hist?rico auditado e forte componente recorrente. Caso fa?a sentido avaliar sob NDA, compartilhamos o resumo an?nimo inicial."
         }
       ],
@@ -43,7 +43,7 @@
           "joaquim",
           "ohana"
         ],
-        "resumo_executivo_cockpit": "Maris mapeou leads buy-side (Score 91,5) e preparou abordagem an?nima para Projeto Horizonte."
+        "resumo_executivo_cockpit": "Maris mapeou leads buy-side (Score 91,5) e preparou abordagem an?nima para Projeto Sell-Side."
       }
     }
   }

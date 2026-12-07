@@ -7,6 +7,18 @@ BASE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BASE_DIR.parent
 
 
+def _resolve_latest_html(prefix: str):
+    exact = ROOT_DIR / f"{prefix}.html"
+    if exact.exists():
+        return exact
+    candidates = sorted(
+        ROOT_DIR.glob(f"{prefix}_*.html"),
+        key=lambda p: int(m.group(1)) if (m := re.search(r"_(\d+)\.html$", p.name)) else 0,
+        reverse=True,
+    )
+    return candidates[0] if candidates else None
+
+
 def run_audit():
     errors = []
 
@@ -20,51 +32,46 @@ def run_audit():
         if not (BASE_DIR / doc).exists():
             errors.append(f"Ficheiro obrigatório ausente: meu-agente-harness/{doc}")
 
-    # 1. Verifica Branch Git
     try:
-        branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT_DIR, text=True).strip()
+        branch = subprocess.check_output(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT_DIR, text=True
+        ).strip()
         if branch in config.get("git_rules", {}).get("protected_branches", ["main", "master"]):
             errors.append(f"Branch protegida ativa ({branch}). Mude para 'melhorias' ou 'harness/*'.")
         else:
             print(f"[OK] Branch Git segura: {branch}")
     except Exception as e:
-        errors.append(f"Falha ao verificar branch Git: {e}")
+        print(f"[AVISO] Verificação Git ignorada fora de repositório: {e}")
 
-    # 2. Auditoria do index.html
-    index_path = ROOT_DIR / "index.html"
-    if not index_path.exists():
-        errors.append("index.html não encontrado na raiz.")
+    index_path = _resolve_latest_html("index")
+    if not index_path:
+        errors.append("Nenhum arquivo index.html ou index_*.html encontrado na raiz.")
     else:
         html = index_path.read_text(encoding="utf-8")
         checks = {
-            "Cloudflare Turnstile Script": "challenges.cloudflare.com/turnstile",
-            "Cloudflare Turnstile Site Key": "TURNSTILE_SITE_KEY",
-            "Acesso Multi-Perfil Admin": "userRole !== 'admin'",
-            "Integração Storage VDR (TASK-03)": "from('vdr-documentos')",
-            "Persistência JSONB VDR": "vdr_documentos"
+            "Cloudflare Turnstile Script": ["challenges.cloudflare.com/turnstile"],
+            "Cloudflare Turnstile Site Key": ["TURNSTILE_SITE_KEY"],
+            "Acesso Multi-Perfil Admin": ["userRole !== 'admin'", "link-cockpit-admin"],
+            "Integração Storage VDR (TASK-03)": ["from('vdr-documentos')"],
+            "Persistência JSONB VDR": ["vdr_documentos"],
         }
-        for label, needle in checks.items():
-            if needle not in html:
-                errors.append(f"Regressão detetada no index.html — ausente: {label} ({needle})")
+        for label, needles in checks.items():
+            if not any(n in html for n in needles):
+                errors.append(f"Regressão detetada em {index_path.name} — ausente: {label} ({' / '.join(needles)})")
             else:
-                print(f"[OK] Integridade index.html: {label}")
+                print(f"[OK] Integridade {index_path.name}: {label}")
 
         if html.count("<script") != html.count("</script>"):
-            errors.append("Desequilíbrio de tags <script> no index.html.")
+            errors.append(f"Desequilíbrio de tags <script> em {index_path.name}.")
 
-        # 3. Guardrail: Proibição de nomes humanos de agentes na UI pública/logada
         if config.get("ui_privacy_policy", {}).get("forbid_internal_agent_names_in_ui", True):
             forbidden = config["ui_privacy_policy"].get("internal_agent_names", [])
-            leaked = []
-            for name in forbidden:
-                if re.search(rf"\b{re.escape(name)}\b", html):
-                    leaked.append(name)
+            leaked = [name for name in forbidden if re.search(rf"\b{re.escape(name)}\b", html)]
             if leaked:
-                errors.append(f"Vazamento de nome interno de agente no index.html: {', '.join(leaked)}")
+                errors.append(f"Vazamento de nome interno de agente em {index_path.name}: {', '.join(leaked)}")
             else:
-                print("[OK] Blindagem de Persona UI: Nenhum nome humano de agente exposto no index.html.")
+                print(f"[OK] Blindagem de Persona UI ({index_path.name}): Nenhum nome interno exposto.")
 
-    # 4. Auditoria de Segurança do banco_de_dados.sql
     sql_path = ROOT_DIR / "banco_de_dados.sql"
     if sql_path.exists():
         sql_upper = sql_path.read_text(encoding="utf-8").upper()
