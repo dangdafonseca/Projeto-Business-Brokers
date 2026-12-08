@@ -1,0 +1,8 @@
+﻿
+# Segredos e caches locais
+.env
+meu-agente-harness/.env
+__pycache__/
+*.pyc
+.pytest_cache/
+index.html.bak*
