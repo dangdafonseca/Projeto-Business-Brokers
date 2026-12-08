@@ -1,0 +1,13 @@
+﻿{
+    "modules":  [
+                    "contas_a_pagar",
+                    "contas_a_receber",
+                    "regua_cobranca_alertas_diarios",
+                    "conciliacao_bancaria",
+                    "dossie_fechamento_contabil"
+                ],
+    "agent":  "AUGUSTO",
+    "role":  "Agente Financeiro \u0026 Controladoria Interna BBB",
+    "email":  "financeiro@businessbrokers.com.br",
+    "tab":  "Administracao BBB"
+}

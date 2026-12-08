@@ -1,0 +1,81 @@
+﻿{
+    "agents":  [
+                   {
+                       "tab":  "Projetos",
+                       "agent":  "OHANA",
+                       "dir":  "ohana",
+                       "email":  "comercial@businessbrokers.com.br",
+                       "role":  "Agente Comercial, de Onboarding \u0026 Curadoria",
+                       "order":  1
+                   },
+                   {
+                       "tab":  "Projetos",
+                       "agent":  "ERICO",
+                       "dir":  "erico",
+                       "email":  "contabilidade@businessbrokers.com.br",
+                       "role":  "Agente Contábil \u0026 Controladoria",
+                       "order":  2
+                   },
+                   {
+                       "tab":  "Projetos",
+                       "agent":  "NORMAN",
+                       "dir":  "norman",
+                       "email":  "normalizacao@businessbrokers.com.br",
+                       "role":  "Agente de Normalização de EBITDA",
+                       "order":  3
+                   },
+                   {
+                       "tab":  "Projetos",
+                       "agent":  "VANESSA",
+                       "dir":  "vanessa",
+                       "email":  "valuation@businessbrokers.com.br",
+                       "role":  "Agente de Valuation \u0026 Modelagem Financeira",
+                       "order":  4
+                   },
+                   {
+                       "tab":  "Projetos",
+                       "agent":  "RAFAELA",
+                       "dir":  "rafaela",
+                       "email":  "copywriter@businessbrokers.com.br",
+                       "role":  "Agente Redator de Teaser Cego \u0026 Infomemo",
+                       "order":  5
+                   },
+                   {
+                       "tab":  "Projetos",
+                       "agent":  "JOAQUIM",
+                       "dir":  "joaquim",
+                       "email":  "juridico@businessbrokers.com.br",
+                       "role":  "Agente Jurídico, Compliance, LGPD \u0026 Gestão de Contratos",
+                       "order":  6
+                   },
+                   {
+                       "tab":  "Projetos",
+                       "agent":  "MARIS",
+                       "dir":  "maris",
+                       "email":  "matchmaker@businessbrokers.com.br",
+                       "role":  "Agente Matchmaker \u0026 Inteligência Buy-Side",
+                       "order":  7
+                   },
+                   {
+                       "tab":  "Projetos",
+                       "agent":  "CONSIGLIERE",
+                       "dir":  "consigliere",
+                       "email":  "mea@businessbrokers.com.br",
+                       "role":  "Agente Conselheiro de M\u0026A \u0026 Deal Closing / VDR",
+                       "order":  8
+                   },
+                   {
+                       "tab":  "Administracao BBB",
+                       "agent":  "AUGUSTO",
+                       "dir":  "augusto",
+                       "email":  "financeiro@businessbrokers.com.br",
+                       "role":  "Agente Financeiro \u0026 Controladoria Interna BBB",
+                       "order":  9
+                   }
+               ],
+    "human_governance":  {
+                             "email":  "danilo@businessbrokers.com.br",
+                             "name":  "Danilo",
+                             "role":  "CEO e CAIO da BBB"
+                         }
+}

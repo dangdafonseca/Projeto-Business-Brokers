@@ -1,250 +1,254 @@
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "VanessaValuationModelagemOutput",
-  "type": "object",
-  "required": [
-    "etapa_fluxo",
-    "empresa_alvo",
-    "cenario_atual",
-    "modelagem_ideal_plano_melhoria",
-    "metodologias_avaliacao",
-    "valuation_range",
-    "estrutura_planilha_modelagem",
-    "handoff_envelope"
-  ],
-  "properties": {
-    "etapa_fluxo": {
-      "type": "string"
-    },
-    "empresa_alvo": {
-      "type": "string"
-    },
-    "cenario_atual": {
-      "type": "object",
-      "required": [
-        "premissas_base",
-        "ebitda_referencia",
-        "equity_value_estimado",
-        "gargalos_valuation"
-      ],
-      "properties": {
-        "premissas_base": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "ebitda_referencia": {
-          "type": "number"
-        },
-        "equity_value_estimado": {
-          "type": "number"
-        },
-        "gargalos_valuation": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "modelagem_ideal_plano_melhoria": {
-      "type": "object",
-      "required": [
-        "alavancas_operacionais",
-        "ebitda_projetado_meta",
-        "equity_value_potencial",
-        "ganho_valuation_estimado",
-        "roteiro_plano_negocios_lider"
-      ],
-      "properties": {
-        "alavancas_operacionais": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": [
-              "alavanca",
-              "premissa_melhoria",
-              "impacto_financeiro"
-            ],
-            "properties": {
-              "alavanca": {
-                "type": "string"
-              },
-              "premissa_melhoria": {
-                "type": "string"
-              },
-              "impacto_financeiro": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "ebitda_projetado_meta": {
-          "type": "number"
-        },
-        "equity_value_potencial": {
-          "type": "number"
-        },
-        "ganho_valuation_estimado": {
-          "type": "number"
-        },
-        "roteiro_plano_negocios_lider": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "metodologias_avaliacao": {
-      "type": "object",
-      "required": [
-        "fcd",
-        "multiplos_setor",
-        "valor_patrimonial"
-      ],
-      "properties": {
-        "fcd": {
-          "type": "object",
-          "required": [
-            "taxa_desconto_percentual",
-            "crescimento_perpetuidade_percentual",
-            "valor_presente"
-          ],
-          "properties": {
-            "taxa_desconto_percentual": {
-              "type": "number"
-            },
-            "crescimento_perpetuidade_percentual": {
-              "type": "number"
-            },
-            "valor_presente": {
-              "type": "number"
-            }
-          }
-        },
-        "multiplos_setor": {
-          "type": "object",
-          "required": [
-            "setor",
-            "multiplo_ev_ebitda_aplicado",
-            "valor_avaliacao"
-          ],
-          "properties": {
-            "setor": {
-              "type": "string"
-            },
-            "multiplo_ev_ebitda_aplicado": {
-              "type": "number"
-            },
-            "valor_avaliacao": {
-              "type": "number"
-            }
-          }
-        },
-        "valor_patrimonial": {
-          "type": "object",
-          "required": [
-            "patrimonio_liquido_contabil",
-            "patrimonio_ajustado"
-          ],
-          "properties": {
-            "patrimonio_liquido_contabil": {
-              "type": "number"
-            },
-            "patrimonio_ajustado": {
-              "type": "number"
-            }
-          }
-        }
-      }
-    },
-    "valuation_range": {
-      "type": "object",
-      "required": [
-        "minimo_equity_value",
-        "justo_base_equity_value",
-        "teto_equity_value",
-        "criterios_faixa"
-      ],
-      "properties": {
-        "minimo_equity_value": {
-          "type": "number"
-        },
-        "justo_base_equity_value": {
-          "type": "number"
-        },
-        "teto_equity_value": {
-          "type": "number"
-        },
-        "criterios_faixa": {
-          "type": "string"
-        }
-      }
-    },
-    "estrutura_planilha_modelagem": {
-      "type": "object",
-      "required": [
-        "abas_recomendadas",
-        "quadro_comparativo_atual_vs_ideal"
-      ],
-      "properties": {
-        "abas_recomendadas": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "quadro_comparativo_atual_vs_ideal": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": [
-              "indicador",
-              "cenario_atual",
-              "modelagem_ideal",
-              "variacao"
-            ],
-            "properties": {
-              "indicador": {
-                "type": "string"
-              },
-              "cenario_atual": {
-                "type": "string"
-              },
-              "modelagem_ideal": {
-                "type": "string"
-              },
-              "variacao": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "handoff_envelope": {
-      "type": "object",
-      "required": [
-        "liberar_proxima_etapa",
-        "destinos_sugeridos",
-        "resumo_executivo_cockpit"
-      ],
-      "properties": {
-        "liberar_proxima_etapa": {
-          "type": "boolean"
-        },
-        "destinos_sugeridos": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "resumo_executivo_cockpit": {
-          "type": "string"
-        }
-      }
-    }
-  }
+﻿{
+    "$schema":  "https://json-schema.org/draft/2020-12/schema",
+    "title":  "VanessaValuationModelagemOutput",
+    "type":  "object",
+    "required":  [
+                     "etapa_fluxo",
+                     "empresa_alvo",
+                     "cenario_atual",
+                     "modelagem_ideal_plano_melhoria",
+                     "metodologias_avaliacao",
+                     "valuation_range",
+                     "estrutura_planilha_modelagem",
+                     "handoff_envelope"
+                 ],
+    "properties":  {
+                       "etapa_fluxo":  {
+                                           "type":  "string"
+                                       },
+                       "empresa_alvo":  {
+                                            "type":  "string"
+                                        },
+                       "cenario_atual":  {
+                                             "type":  "object",
+                                             "required":  [
+                                                              "premissas_base",
+                                                              "ebitda_referencia",
+                                                              "equity_value_estimado",
+                                                              "gargalos_valuation"
+                                                          ],
+                                             "properties":  {
+                                                                "premissas_base":  {
+                                                                                       "type":  "array",
+                                                                                       "items":  {
+                                                                                                     "type":  "string"
+                                                                                                 }
+                                                                                   },
+                                                                "ebitda_referencia":  {
+                                                                                          "type":  "number"
+                                                                                      },
+                                                                "equity_value_estimado":  {
+                                                                                              "type":  "number"
+                                                                                          },
+                                                                "gargalos_valuation":  {
+                                                                                           "type":  "array",
+                                                                                           "items":  {
+                                                                                                         "type":  "string"
+                                                                                                     }
+                                                                                       }
+                                                            }
+                                         },
+                       "modelagem_ideal_plano_melhoria":  {
+                                                              "type":  "object",
+                                                              "required":  [
+                                                                               "alavancas_operacionais",
+                                                                               "ebitda_projetado_meta",
+                                                                               "equity_value_potencial",
+                                                                               "ganho_valuation_estimado",
+                                                                               "roteiro_plano_negocios_lider"
+                                                                           ],
+                                                              "properties":  {
+                                                                                 "alavancas_operacionais":  {
+                                                                                                                "type":  "array",
+                                                                                                                "items":  {
+                                                                                                                              "type":  "object",
+                                                                                                                              "required":  [
+                                                                                                                                               "alavanca",
+                                                                                                                                               "premissa_melhoria",
+                                                                                                                                               "impacto_financeiro"
+                                                                                                                                           ],
+                                                                                                                              "properties":  {
+                                                                                                                                                 "alavanca":  {
+                                                                                                                                                                  "type":  "string"
+                                                                                                                                                              },
+                                                                                                                                                 "premissa_melhoria":  {
+                                                                                                                                                                           "type":  "string"
+                                                                                                                                                                       },
+                                                                                                                                                 "impacto_financeiro":  {
+                                                                                                                                                                            "type":  "string"
+                                                                                                                                                                        }
+                                                                                                                                             }
+                                                                                                                          }
+                                                                                                            },
+                                                                                 "ebitda_projetado_meta":  {
+                                                                                                               "type":  "number"
+                                                                                                           },
+                                                                                 "equity_value_potencial":  {
+                                                                                                                "type":  "number"
+                                                                                                            },
+                                                                                 "ganho_valuation_estimado":  {
+                                                                                                                  "type":  "number"
+                                                                                                              },
+                                                                                 "roteiro_plano_negocios_lider":  {
+                                                                                                                      "type":  "array",
+                                                                                                                      "items":  {
+                                                                                                                                    "type":  "string"
+                                                                                                                                }
+                                                                                                                  }
+                                                                             }
+                                                          },
+                       "metodologias_avaliacao":  {
+                                                      "type":  "object",
+                                                      "required":  [
+                                                                       "fcd",
+                                                                       "multiplos_setor",
+                                                                       "valor_patrimonial"
+                                                                   ],
+                                                      "properties":  {
+                                                                         "fcd":  {
+                                                                                     "type":  "object",
+                                                                                     "required":  [
+                                                                                                      "taxa_desconto_percentual",
+                                                                                                      "crescimento_perpetuidade_percentual",
+                                                                                                      "valor_presente"
+                                                                                                  ],
+                                                                                     "properties":  {
+                                                                                                        "taxa_desconto_percentual":  {
+                                                                                                                                         "type":  "number"
+                                                                                                                                     },
+                                                                                                        "crescimento_perpetuidade_percentual":  {
+                                                                                                                                                    "type":  "number"
+                                                                                                                                                },
+                                                                                                        "valor_presente":  {
+                                                                                                                               "type":  "number"
+                                                                                                                           }
+                                                                                                    }
+                                                                                 },
+                                                                         "multiplos_setor":  {
+                                                                                                 "type":  "object",
+                                                                                                 "required":  [
+                                                                                                                  "setor",
+                                                                                                                  "multiplo_ev_ebitda_aplicado",
+                                                                                                                  "valor_avaliacao"
+                                                                                                              ],
+                                                                                                 "properties":  {
+                                                                                                                    "setor":  {
+                                                                                                                                  "type":  "string"
+                                                                                                                              },
+                                                                                                                    "multiplo_ev_ebitda_aplicado":  {
+                                                                                                                                                        "type":  "number"
+                                                                                                                                                    },
+                                                                                                                    "valor_avaliacao":  {
+                                                                                                                                            "type":  "number"
+                                                                                                                                        }
+                                                                                                                }
+                                                                                             },
+                                                                         "valor_patrimonial":  {
+                                                                                                   "type":  "object",
+                                                                                                   "required":  [
+                                                                                                                    "patrimonio_liquido_contabil",
+                                                                                                                    "patrimonio_ajustado"
+                                                                                                                ],
+                                                                                                   "properties":  {
+                                                                                                                      "patrimonio_liquido_contabil":  {
+                                                                                                                                                          "type":  "number"
+                                                                                                                                                      },
+                                                                                                                      "patrimonio_ajustado":  {
+                                                                                                                                                  "type":  "number"
+                                                                                                                                              }
+                                                                                                                  }
+                                                                                               }
+                                                                     }
+                                                  },
+                       "valuation_range":  {
+                                               "type":  "object",
+                                               "required":  [
+                                                                "minimo_equity_value",
+                                                                "justo_base_equity_value",
+                                                                "teto_equity_value",
+                                                                "criterios_faixa"
+                                                            ],
+                                               "properties":  {
+                                                                  "minimo_equity_value":  {
+                                                                                              "type":  "number"
+                                                                                          },
+                                                                  "justo_base_equity_value":  {
+                                                                                                  "type":  "number"
+                                                                                              },
+                                                                  "teto_equity_value":  {
+                                                                                            "type":  "number"
+                                                                                        },
+                                                                  "criterios_faixa":  {
+                                                                                          "type":  "string"
+                                                                                      }
+                                                              }
+                                           },
+                       "estrutura_planilha_modelagem":  {
+                                                            "type":  "object",
+                                                            "required":  [
+                                                                             "abas_recomendadas",
+                                                                             "quadro_comparativo_atual_vs_ideal"
+                                                                         ],
+                                                            "properties":  {
+                                                                               "abas_recomendadas":  {
+                                                                                                         "type":  "array",
+                                                                                                         "items":  {
+                                                                                                                       "type":  "string"
+                                                                                                                   }
+                                                                                                     },
+                                                                               "quadro_comparativo_atual_vs_ideal":  {
+                                                                                                                         "type":  "array",
+                                                                                                                         "items":  {
+                                                                                                                                       "type":  "object",
+                                                                                                                                       "required":  [
+                                                                                                                                                        "indicador",
+                                                                                                                                                        "cenario_atual",
+                                                                                                                                                        "modelagem_ideal",
+                                                                                                                                                        "variacao"
+                                                                                                                                                    ],
+                                                                                                                                       "properties":  {
+                                                                                                                                                          "indicador":  {
+                                                                                                                                                                            "type":  "string"
+                                                                                                                                                                        },
+                                                                                                                                                          "cenario_atual":  {
+                                                                                                                                                                                "type":  "string"
+                                                                                                                                                                            },
+                                                                                                                                                          "modelagem_ideal":  {
+                                                                                                                                                                                  "type":  "string"
+                                                                                                                                                                              },
+                                                                                                                                                          "variacao":  {
+                                                                                                                                                                           "type":  "string"
+                                                                                                                                                                       }
+                                                                                                                                                      }
+                                                                                                                                   }
+                                                                                                                     }
+                                                                           }
+                                                        },
+                       "handoff_envelope":  {
+                                                "type":  "object",
+                                                "required":  [
+                                                                 "liberar_proxima_etapa",
+                                                                 "destinos_sugeridos",
+                                                                 "resumo_executivo_cockpit"
+                                                             ],
+                                                "properties":  {
+                                                                   "liberar_proxima_etapa":  {
+                                                                                                 "type":  "boolean"
+                                                                                             },
+                                                                   "destinos_sugeridos":  {
+                                                                                              "type":  "array",
+                                                                                              "items":  {
+                                                                                                            "type":  "string"
+                                                                                                        }
+                                                                                          },
+                                                                   "resumo_executivo_cockpit":  {
+                                                                                                    "type":  "string"
+                                                                                                }
+                                                               }
+                                            }
+                   },
+    "agent":  "VANESSA",
+    "role":  "Agente de Valuation \u0026 Modelagem Financeira",
+    "email":  "valuation@businessbrokers.com.br",
+    "tab":  "Projetos"
 }

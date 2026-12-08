@@ -1,144 +1,148 @@
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "MarisMatchmakerBuySideOutput",
-  "type": "object",
-  "required": [
-    "etapa_fluxo",
-    "nome_projeto",
-    "governanca_vitrine_24h",
-    "fontes_e_sinais_prospeccao",
-    "matches_compradores",
-    "abordagens_anonimas",
-    "handoff_envelope"
-  ],
-  "properties": {
-    "etapa_fluxo": {
-      "type": "string"
-    },
-    "nome_projeto": {
-      "type": "string"
-    },
-    "governanca_vitrine_24h": {
-      "type": "object",
-      "required": [
-        "prioridade_sell_side_primeiro",
-        "vitrine_negocios_prontos",
-        "prospecao_buy_side_ativa",
-        "varredura_24h_sell_side_ohana",
-        "varredura_24h_buy_side_maris",
-        "motivo_status"
-      ],
-      "properties": {
-        "prioridade_sell_side_primeiro": {
-          "type": "boolean"
-        },
-        "vitrine_negocios_prontos": {
-          "type": "integer"
-        },
-        "prospecao_buy_side_ativa": {
-          "type": "boolean"
-        },
-        "varredura_24h_sell_side_ohana": {
-          "type": "boolean"
-        },
-        "varredura_24h_buy_side_maris": {
-          "type": "boolean"
-        },
-        "motivo_status": {
-          "type": "string"
-        }
-      }
-    },
-    "fontes_e_sinais_prospeccao": {
-      "type": "object",
-      "required": [
-        "portais_e_canais_venda",
-        "sinais_criativos_nao_obvios"
-      ],
-      "properties": {
-        "portais_e_canais_venda": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "sinais_criativos_nao_obvios": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "matches_compradores": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "comprador_perfil",
-          "tipo_comprador",
-          "match_score",
-          "justificativa_tese"
-        ],
-        "properties": {
-          "comprador_perfil": {
-            "type": "string"
-          },
-          "tipo_comprador": {
-            "type": "string"
-          },
-          "match_score": {
-            "type": "number"
-          },
-          "justificativa_tese": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "abordagens_anonimas": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "comprador_perfil",
-          "assunto_anonimo",
-          "mensagem_inicial_anonima"
-        ],
-        "properties": {
-          "comprador_perfil": {
-            "type": "string"
-          },
-          "assunto_anonimo": {
-            "type": "string"
-          },
-          "mensagem_inicial_anonima": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "handoff_envelope": {
-      "type": "object",
-      "required": [
-        "liberar_proxima_etapa",
-        "destinos_sugeridos",
-        "resumo_executivo_cockpit"
-      ],
-      "properties": {
-        "liberar_proxima_etapa": {
-          "type": "boolean"
-        },
-        "destinos_sugeridos": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "resumo_executivo_cockpit": {
-          "type": "string"
-        }
-      }
-    }
-  }
+﻿{
+    "$schema":  "https://json-schema.org/draft/2020-12/schema",
+    "title":  "MarisMatchmakerBuySideOutput",
+    "type":  "object",
+    "required":  [
+                     "etapa_fluxo",
+                     "nome_projeto",
+                     "governanca_vitrine_24h",
+                     "fontes_e_sinais_prospeccao",
+                     "matches_compradores",
+                     "abordagens_anonimas",
+                     "handoff_envelope"
+                 ],
+    "properties":  {
+                       "etapa_fluxo":  {
+                                           "type":  "string"
+                                       },
+                       "nome_projeto":  {
+                                            "type":  "string"
+                                        },
+                       "governanca_vitrine_24h":  {
+                                                      "type":  "object",
+                                                      "required":  [
+                                                                       "prioridade_sell_side_primeiro",
+                                                                       "vitrine_negocios_prontos",
+                                                                       "prospecao_buy_side_ativa",
+                                                                       "varredura_24h_sell_side_ohana",
+                                                                       "varredura_24h_buy_side_maris",
+                                                                       "motivo_status"
+                                                                   ],
+                                                      "properties":  {
+                                                                         "prioridade_sell_side_primeiro":  {
+                                                                                                               "type":  "boolean"
+                                                                                                           },
+                                                                         "vitrine_negocios_prontos":  {
+                                                                                                          "type":  "integer"
+                                                                                                      },
+                                                                         "prospecao_buy_side_ativa":  {
+                                                                                                          "type":  "boolean"
+                                                                                                      },
+                                                                         "varredura_24h_sell_side_ohana":  {
+                                                                                                               "type":  "boolean"
+                                                                                                           },
+                                                                         "varredura_24h_buy_side_maris":  {
+                                                                                                              "type":  "boolean"
+                                                                                                          },
+                                                                         "motivo_status":  {
+                                                                                               "type":  "string"
+                                                                                           }
+                                                                     }
+                                                  },
+                       "fontes_e_sinais_prospeccao":  {
+                                                          "type":  "object",
+                                                          "required":  [
+                                                                           "portais_e_canais_venda",
+                                                                           "sinais_criativos_nao_obvios"
+                                                                       ],
+                                                          "properties":  {
+                                                                             "portais_e_canais_venda":  {
+                                                                                                            "type":  "array",
+                                                                                                            "items":  {
+                                                                                                                          "type":  "string"
+                                                                                                                      }
+                                                                                                        },
+                                                                             "sinais_criativos_nao_obvios":  {
+                                                                                                                 "type":  "array",
+                                                                                                                 "items":  {
+                                                                                                                               "type":  "string"
+                                                                                                                           }
+                                                                                                             }
+                                                                         }
+                                                      },
+                       "matches_compradores":  {
+                                                   "type":  "array",
+                                                   "items":  {
+                                                                 "type":  "object",
+                                                                 "required":  [
+                                                                                  "comprador_perfil",
+                                                                                  "tipo_comprador",
+                                                                                  "match_score",
+                                                                                  "justificativa_tese"
+                                                                              ],
+                                                                 "properties":  {
+                                                                                    "comprador_perfil":  {
+                                                                                                             "type":  "string"
+                                                                                                         },
+                                                                                    "tipo_comprador":  {
+                                                                                                           "type":  "string"
+                                                                                                       },
+                                                                                    "match_score":  {
+                                                                                                        "type":  "number"
+                                                                                                    },
+                                                                                    "justificativa_tese":  {
+                                                                                                               "type":  "string"
+                                                                                                           }
+                                                                                }
+                                                             }
+                                               },
+                       "abordagens_anonimas":  {
+                                                   "type":  "array",
+                                                   "items":  {
+                                                                 "type":  "object",
+                                                                 "required":  [
+                                                                                  "comprador_perfil",
+                                                                                  "assunto_anonimo",
+                                                                                  "mensagem_inicial_anonima"
+                                                                              ],
+                                                                 "properties":  {
+                                                                                    "comprador_perfil":  {
+                                                                                                             "type":  "string"
+                                                                                                         },
+                                                                                    "assunto_anonimo":  {
+                                                                                                            "type":  "string"
+                                                                                                        },
+                                                                                    "mensagem_inicial_anonima":  {
+                                                                                                                     "type":  "string"
+                                                                                                                 }
+                                                                                }
+                                                             }
+                                               },
+                       "handoff_envelope":  {
+                                                "type":  "object",
+                                                "required":  [
+                                                                 "liberar_proxima_etapa",
+                                                                 "destinos_sugeridos",
+                                                                 "resumo_executivo_cockpit"
+                                                             ],
+                                                "properties":  {
+                                                                   "liberar_proxima_etapa":  {
+                                                                                                 "type":  "boolean"
+                                                                                             },
+                                                                   "destinos_sugeridos":  {
+                                                                                              "type":  "array",
+                                                                                              "items":  {
+                                                                                                            "type":  "string"
+                                                                                                        }
+                                                                                          },
+                                                                   "resumo_executivo_cockpit":  {
+                                                                                                    "type":  "string"
+                                                                                                }
+                                                               }
+                                            }
+                   },
+    "agent":  "MARIS",
+    "role":  "Agente Matchmaker \u0026 Inteligência Buy-Side",
+    "email":  "matchmaker@businessbrokers.com.br",
+    "tab":  "Projetos"
 }
