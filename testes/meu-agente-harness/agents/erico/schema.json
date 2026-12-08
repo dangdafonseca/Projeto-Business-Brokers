@@ -1,219 +1,223 @@
 ﻿{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "EricoAuditoriaContabilOutput",
-  "type": "object",
-  "required": [
-    "etapa_atuacao",
-    "resumo_auditoria",
-    "conciliacao_faturamento_bancaria",
-    "analise_cnds_e_regularidade",
-    "inconsistencias_fiscais_e_reforma",
-    "base_contabil_auditada",
-    "handoff_envelope"
-  ],
-  "properties": {
-    "etapa_atuacao": {
-      "type": "string",
-      "enum": [
-        "PASSO_1",
-        "PASSO_2",
-        "PASSOS_1_E_2"
-      ]
-    },
-    "resumo_auditoria": {
-      "type": "object",
-      "required": [
-        "status_parecer",
-        "documentos_analisados",
-        "pendencias_documentais"
-      ],
-      "properties": {
-        "status_parecer": {
-          "type": "string",
-          "enum": [
-            "APTO_COM_RESSALVAS",
-            "PENDENTE_DOCUMENTACAO",
-            "RISCO_RELEVANTE"
-          ]
-        },
-        "documentos_analisados": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "pendencias_documentais": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "conciliacao_faturamento_bancaria": {
-      "type": "object",
-      "required": [
-        "faturamento_declarado_referencia",
-        "movimentacao_bancaria_pj_referencia",
-        "divergencia_identificada",
-        "pontos_conciliacao"
-      ],
-      "properties": {
-        "faturamento_declarado_referencia": {
-          "type": "string"
-        },
-        "movimentacao_bancaria_pj_referencia": {
-          "type": "string"
-        },
-        "divergencia_identificada": {
-          "type": "boolean"
-        },
-        "pontos_conciliacao": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": [
-              "item",
-              "diagnostico",
-              "acao_recomendada"
-            ],
-            "properties": {
-              "item": {
-                "type": "string"
-              },
-              "diagnostico": {
-                "type": "string"
-              },
-              "acao_recomendada": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "analise_cnds_e_regularidade": {
-      "type": "object",
-      "required": [
-        "status_regularidade",
-        "certidoes_verificadas",
-        "alertas"
-      ],
-      "properties": {
-        "status_regularidade": {
-          "type": "string",
-          "enum": [
-            "REGULAR",
-            "CPEN_OU_PARCELAMENTO",
-            "IRREGULAR_OU_INCOMPLETO"
-          ]
-        },
-        "certidoes_verificadas": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "alertas": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "inconsistencias_fiscais_e_reforma": {
-      "type": "object",
-      "required": [
-        "regime_tributario_observado",
-        "achados_fiscais",
-        "impactos_reforma_tributaria"
-      ],
-      "properties": {
-        "regime_tributario_observado": {
-          "type": "string"
-        },
-        "achados_fiscais": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": [
-              "severidade",
-              "descricao",
-              "referencia_normativa"
-            ],
-            "properties": {
-              "severidade": {
-                "type": "string",
-                "enum": [
-                  "BAIXA",
-                  "MEDIA",
-                  "ALTA"
-                ]
-              },
-              "descricao": {
-                "type": "string"
-              },
-              "referencia_normativa": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "impactos_reforma_tributaria": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "base_contabil_auditada": {
-      "type": "object",
-      "required": [
-        "pronta_para_avanco",
-        "premissas_chave",
-        "ajustes_sugeridos"
-      ],
-      "properties": {
-        "pronta_para_avanco": {
-          "type": "boolean"
-        },
-        "premissas_chave": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "ajustes_sugeridos": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "handoff_envelope": {
-      "type": "object",
-      "required": [
-        "liberar_proxima_etapa",
-        "destinos_sugeridos",
-        "resumo_executivo_cockpit"
-      ],
-      "properties": {
-        "liberar_proxima_etapa": {
-          "type": "boolean"
-        },
-        "destinos_sugeridos": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "resumo_executivo_cockpit": {
-          "type": "string"
-        }
-      }
-    }
-  }
+    "$schema":  "https://json-schema.org/draft/2020-12/schema",
+    "title":  "EricoAuditoriaContabilOutput",
+    "type":  "object",
+    "required":  [
+                     "etapa_atuacao",
+                     "resumo_auditoria",
+                     "conciliacao_faturamento_bancaria",
+                     "analise_cnds_e_regularidade",
+                     "inconsistencias_fiscais_e_reforma",
+                     "base_contabil_auditada",
+                     "handoff_envelope"
+                 ],
+    "properties":  {
+                       "etapa_atuacao":  {
+                                             "type":  "string",
+                                             "enum":  [
+                                                          "PASSO_1",
+                                                          "PASSO_2",
+                                                          "PASSOS_1_E_2"
+                                                      ]
+                                         },
+                       "resumo_auditoria":  {
+                                                "type":  "object",
+                                                "required":  [
+                                                                 "status_parecer",
+                                                                 "documentos_analisados",
+                                                                 "pendencias_documentais"
+                                                             ],
+                                                "properties":  {
+                                                                   "status_parecer":  {
+                                                                                          "type":  "string",
+                                                                                          "enum":  [
+                                                                                                       "APTO_COM_RESSALVAS",
+                                                                                                       "PENDENTE_DOCUMENTACAO",
+                                                                                                       "RISCO_RELEVANTE"
+                                                                                                   ]
+                                                                                      },
+                                                                   "documentos_analisados":  {
+                                                                                                 "type":  "array",
+                                                                                                 "items":  {
+                                                                                                               "type":  "string"
+                                                                                                           }
+                                                                                             },
+                                                                   "pendencias_documentais":  {
+                                                                                                  "type":  "array",
+                                                                                                  "items":  {
+                                                                                                                "type":  "string"
+                                                                                                            }
+                                                                                              }
+                                                               }
+                                            },
+                       "conciliacao_faturamento_bancaria":  {
+                                                                "type":  "object",
+                                                                "required":  [
+                                                                                 "faturamento_declarado_referencia",
+                                                                                 "movimentacao_bancaria_pj_referencia",
+                                                                                 "divergencia_identificada",
+                                                                                 "pontos_conciliacao"
+                                                                             ],
+                                                                "properties":  {
+                                                                                   "faturamento_declarado_referencia":  {
+                                                                                                                            "type":  "string"
+                                                                                                                        },
+                                                                                   "movimentacao_bancaria_pj_referencia":  {
+                                                                                                                               "type":  "string"
+                                                                                                                           },
+                                                                                   "divergencia_identificada":  {
+                                                                                                                    "type":  "boolean"
+                                                                                                                },
+                                                                                   "pontos_conciliacao":  {
+                                                                                                              "type":  "array",
+                                                                                                              "items":  {
+                                                                                                                            "type":  "object",
+                                                                                                                            "required":  [
+                                                                                                                                             "item",
+                                                                                                                                             "diagnostico",
+                                                                                                                                             "acao_recomendada"
+                                                                                                                                         ],
+                                                                                                                            "properties":  {
+                                                                                                                                               "item":  {
+                                                                                                                                                            "type":  "string"
+                                                                                                                                                        },
+                                                                                                                                               "diagnostico":  {
+                                                                                                                                                                   "type":  "string"
+                                                                                                                                                               },
+                                                                                                                                               "acao_recomendada":  {
+                                                                                                                                                                        "type":  "string"
+                                                                                                                                                                    }
+                                                                                                                                           }
+                                                                                                                        }
+                                                                                                          }
+                                                                               }
+                                                            },
+                       "analise_cnds_e_regularidade":  {
+                                                           "type":  "object",
+                                                           "required":  [
+                                                                            "status_regularidade",
+                                                                            "certidoes_verificadas",
+                                                                            "alertas"
+                                                                        ],
+                                                           "properties":  {
+                                                                              "status_regularidade":  {
+                                                                                                          "type":  "string",
+                                                                                                          "enum":  [
+                                                                                                                       "REGULAR",
+                                                                                                                       "CPEN_OU_PARCELAMENTO",
+                                                                                                                       "IRREGULAR_OU_INCOMPLETO"
+                                                                                                                   ]
+                                                                                                      },
+                                                                              "certidoes_verificadas":  {
+                                                                                                            "type":  "array",
+                                                                                                            "items":  {
+                                                                                                                          "type":  "string"
+                                                                                                                      }
+                                                                                                        },
+                                                                              "alertas":  {
+                                                                                              "type":  "array",
+                                                                                              "items":  {
+                                                                                                            "type":  "string"
+                                                                                                        }
+                                                                                          }
+                                                                          }
+                                                       },
+                       "inconsistencias_fiscais_e_reforma":  {
+                                                                 "type":  "object",
+                                                                 "required":  [
+                                                                                  "regime_tributario_observado",
+                                                                                  "achados_fiscais",
+                                                                                  "impactos_reforma_tributaria"
+                                                                              ],
+                                                                 "properties":  {
+                                                                                    "regime_tributario_observado":  {
+                                                                                                                        "type":  "string"
+                                                                                                                    },
+                                                                                    "achados_fiscais":  {
+                                                                                                            "type":  "array",
+                                                                                                            "items":  {
+                                                                                                                          "type":  "object",
+                                                                                                                          "required":  [
+                                                                                                                                           "severidade",
+                                                                                                                                           "descricao",
+                                                                                                                                           "referencia_normativa"
+                                                                                                                                       ],
+                                                                                                                          "properties":  {
+                                                                                                                                             "severidade":  {
+                                                                                                                                                                "type":  "string",
+                                                                                                                                                                "enum":  [
+                                                                                                                                                                             "BAIXA",
+                                                                                                                                                                             "MEDIA",
+                                                                                                                                                                             "ALTA"
+                                                                                                                                                                         ]
+                                                                                                                                                            },
+                                                                                                                                             "descricao":  {
+                                                                                                                                                               "type":  "string"
+                                                                                                                                                           },
+                                                                                                                                             "referencia_normativa":  {
+                                                                                                                                                                          "type":  "string"
+                                                                                                                                                                      }
+                                                                                                                                         }
+                                                                                                                      }
+                                                                                                        },
+                                                                                    "impactos_reforma_tributaria":  {
+                                                                                                                        "type":  "array",
+                                                                                                                        "items":  {
+                                                                                                                                      "type":  "string"
+                                                                                                                                  }
+                                                                                                                    }
+                                                                                }
+                                                             },
+                       "base_contabil_auditada":  {
+                                                      "type":  "object",
+                                                      "required":  [
+                                                                       "pronta_para_avanco",
+                                                                       "premissas_chave",
+                                                                       "ajustes_sugeridos"
+                                                                   ],
+                                                      "properties":  {
+                                                                         "pronta_para_avanco":  {
+                                                                                                    "type":  "boolean"
+                                                                                                },
+                                                                         "premissas_chave":  {
+                                                                                                 "type":  "array",
+                                                                                                 "items":  {
+                                                                                                               "type":  "string"
+                                                                                                           }
+                                                                                             },
+                                                                         "ajustes_sugeridos":  {
+                                                                                                   "type":  "array",
+                                                                                                   "items":  {
+                                                                                                                 "type":  "string"
+                                                                                                             }
+                                                                                               }
+                                                                     }
+                                                  },
+                       "handoff_envelope":  {
+                                                "type":  "object",
+                                                "required":  [
+                                                                 "liberar_proxima_etapa",
+                                                                 "destinos_sugeridos",
+                                                                 "resumo_executivo_cockpit"
+                                                             ],
+                                                "properties":  {
+                                                                   "liberar_proxima_etapa":  {
+                                                                                                 "type":  "boolean"
+                                                                                             },
+                                                                   "destinos_sugeridos":  {
+                                                                                              "type":  "array",
+                                                                                              "items":  {
+                                                                                                            "type":  "string"
+                                                                                                        }
+                                                                                          },
+                                                                   "resumo_executivo_cockpit":  {
+                                                                                                    "type":  "string"
+                                                                                                }
+                                                               }
+                                            }
+                   },
+    "agent":  "ERICO",
+    "role":  "Agente Contábil \u0026 Controladoria",
+    "email":  "contabilidade@businessbrokers.com.br",
+    "tab":  "Projetos"
 }

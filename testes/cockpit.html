@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -1151,7 +1151,22 @@
 
     <div class="cockpit-container">
       <!-- Abas principais (incluindo tab=aprovacoes vinda do index.html) -->
-      <nav class="tabs-bar" aria-label="Seções do Cockpit">
+      <!-- Seletor Principal de Domínio Pós-Login: Projetos vs. Administração BBB -->
+<div class="domain-switcher" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" id="btnDomainProjetos" class="tab-btn active" style="border-color:#2dd4bf;">
+      Projetos &bull; Esteira M&amp;A (8 Agentes)
+    </button>
+    <button type="button" id="btnDomainAdminBBB" class="tab-btn" style="border-color:#f59e0b;color:#fcd34d;">
+      Administra&ccedil;&atilde;o BBB &bull; Financeiro &amp; Controladoria (AUGUSTO)
+    </button>
+  </div>
+  <div id="ambienteAtivoBadge" style="font-size:0.74rem;color:#94a3b8;">
+    Ambiente: <strong style="color:#5eead4;">https://www.businessbrokers.com.br/testes/</strong>
+  </div>
+</div>
+
+<nav class="tabs-bar" id="projetosTabsBar" aria-label="Seções do Cockpit">
         <button type="button" class="tab-btn active" data-tab="esteira">Esteira Sell-Side &amp; Vitrine Gate</button>
         <button type="button" class="tab-btn" data-tab="aprovacoes">
           Aprovações NDA &amp; Cláusulas
@@ -1160,6 +1175,7 @@
         <button type="button" class="tab-btn" data-tab="mesa">Mesa Multiagente (8 Agentes)</button>
         <button type="button" class="tab-btn" data-tab="joaquim">Joaquim &bull; Contratos DOCX/PDF</button>
         <button type="button" class="tab-btn" data-tab="atividades">Atividades &amp; Comandos</button>
+      <button type="button" class="tab-btn" data-tab="administracao-bbb" style="border-color:rgba(245,158,11,0.45);color:#fcd34d;">Administra&ccedil;&atilde;o BBB (Augusto)</button>
       </nav>
 
       <!-- KPIs -->
@@ -1543,7 +1559,105 @@
             <span>ATIVIDADES &amp; LOG DE COMANDOS DO ADMIN</span>
             <button type="button" id="btnLimparLogs" class="doc-action-btn">Resetar Histórico Local</button>
           </div>
-          <div id="activityLogList"></div>
+          <div id="activityLogList">
+  <!-- TAB 6: ADMINISTRAÇÃO BBB • AGENTE AUGUSTO (USO INTERNO EXCLUSIVO) -->
+  <div id="tab-administracao-bbb" class="tab-pane">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding:16px;border-radius:12px;background:linear-gradient(135deg,rgba(30,41,59,0.92),rgba(15,23,42,0.96));border:1px solid rgba(245,158,11,0.35);">
+      <div>
+        <div class="panel-title" style="color:#fcd34d;">ADMINISTRA&Ccedil;&Atilde;O BBB &bull; AGENTE AUGUSTO (FINANCEIRO &amp; CONTROLADORIA INTERNA)</div>
+        <div class="panel-desc">Gest&atilde;o financeira interna da Business Brokers Brasil (<code>financeiro@businessbrokers.com.br</code>). Isolado dos clientes finais de M&amp;A.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="btnAugustoAtualizar" class="doc-action-btn">Atualizar Painel Financeiro</button>
+        <button type="button" id="btnAugustoReguaDiaria" class="btn-cons-secondary" style="border-color:#f59e0b;color:#fcd34d;">Rodar Alertas &amp; R&eacute;gua Di&aacute;ria</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-bottom:18px;">
+      <div class="kpi-card">
+        <div class="kpi-label">CONTAS A RECEBER (ABERTO)</div>
+        <div class="kpi-value" id="augKpiReceber">R$ 0,00</div>
+        <div class="kpi-sub cyan" id="augKpiReceberSub">0 t&iacute;tulos pendentes</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">CONTAS A PAGAR (ABERTO)</div>
+        <div class="kpi-value" id="augKpiPagar">R$ 0,00</div>
+        <div class="kpi-sub gold" id="augKpiPagarSub">0 compromissos pendentes</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ALERTAS &amp; VENCIDOS</div>
+        <div class="kpi-value" id="augKpiAlertas">0</div>
+        <div class="kpi-sub" id="augKpiAlertasSub">R&eacute;gua D-3 / D0 / D+3 / D+7</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">CONCILIA&Ccedil;&Atilde;O BANC&Aacute;RIA</div>
+        <div class="kpi-value" id="augKpiConciliacao">0 pend.</div>
+        <div class="kpi-sub cyan" id="augKpiFechamentoSub">Dossi&ecirc; mensal: Aberto</div>
+      </div>
+    </div>
+
+    <div style="padding:16px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.18);margin-bottom:18px;">
+      <div class="panel-title" style="margin-bottom:10px;">NOVO LAN&Ccedil;AMENTO INTERNO (CONTAS A PAGAR / CONTAS A RECEBER)</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+        <select id="augTipo" class="project-select">
+          <option value="receber">Conta a Receber (+)</option>
+          <option value="pagar">Conta a Pagar (-)</option>
+        </select>
+        <select id="augCategoria" class="project-select">
+          <option value="retainer">Retainer / Mensalidade M&amp;A</option>
+          <option value="success_fee">Success Fee / Comiss&atilde;o</option>
+          <option value="api_ia">APIs &amp; Tokens de IA</option>
+          <option value="infra_nuvem">Infraestrutura &amp; Nuvem</option>
+          <option value="fixa">Despesa Fixa Operacional</option>
+          <option value="variavel">Despesa Vari&aacute;vel</option>
+          <option value="honorario_parceiro">Honor&aacute;rio / Repasse Parceiro</option>
+        </select>
+        <input type="text" id="augContraparte" class="project-input" placeholder="Cliente / Fornecedor / Parceiro" />
+        <input type="text" id="augDescricao" class="project-input" placeholder="Descri&ccedil;&atilde;o do lan&ccedil;amento" />
+        <input type="number" step="0.01" id="augValor" class="project-input" placeholder="Valor (R$)" />
+        <input type="date" id="augVencimento" class="project-input" />
+        <button type="button" id="btnAugustoSalvarLancamento" class="doc-action-btn">Registrar Lan&ccedil;amento</button>
+      </div>
+    </div>
+
+    <div style="padding:16px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.18);margin-bottom:18px;overflow-x:auto;">
+      <div class="panel-title" style="margin-bottom:10px;">FLUXO DE CONTAS A PAGAR, CONTAS A RECEBER &amp; R&Eacute;GUA DE COBRAN&Ccedil;A</div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.82rem;text-align:left;">
+        <thead>
+          <tr style="border-bottom:1px solid rgba(148,163,184,0.25);color:#94a3b8;">
+            <th style="padding:8px;">Tipo</th>
+            <th style="padding:8px;">Contraparte</th>
+            <th style="padding:8px;">Descri&ccedil;&atilde;o</th>
+            <th style="padding:8px;">Vencimento</th>
+            <th style="padding:8px;">Valor</th>
+            <th style="padding:8px;">Status / R&eacute;gua</th>
+            <th style="padding:8px;">A&ccedil;&otilde;es</th>
+          </tr>
+        </thead>
+        <tbody id="augLancamentosTbody">
+          <tr><td colspan="7" style="padding:12px;color:#94a3b8;">Clique em "Atualizar Painel Financeiro" para carregar os lan&ccedil;amentos do Supabase.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+      <div style="padding:16px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.18);">
+        <div class="panel-title" style="margin-bottom:8px;">CONCILIA&Ccedil;&Atilde;O BANC&Aacute;RIA</div>
+        <div class="panel-desc" style="margin-bottom:10px;">Confer&ecirc;ncia autom&aacute;tica entre lan&ccedil;amentos liquidados e movimenta&ccedil;&otilde;es banc&aacute;rias.</div>
+        <div id="augConciliacaoResumo" style="font-size:0.82rem;color:#cbd5e1;">Nenhuma pend&ecirc;ncia de extrato carregada.</div>
+      </div>
+      <div style="padding:16px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.18);">
+        <div class="panel-title" style="margin-bottom:8px;">DOSSI&Ecirc; DE FECHAMENTO CONT&Aacute;BIL</div>
+        <div class="panel-desc" style="margin-bottom:10px;">Consolida&ccedil;&atilde;o mensal de receitas, despesas e comprovantes para envio &agrave; contabilidade.</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="month" id="augCompetenciaMes" class="project-input" style="max-width:170px;" />
+          <button type="button" id="btnAugustoGerarDossie" class="btn-cons-secondary">Consolidar Dossi&ecirc; do M&ecirc;s</button>
+        </div>
+        <div id="augDossieResumo" style="margin-top:10px;font-size:0.82rem;color:#cbd5e1;">Selecione a compet&ecirc;ncia para consolidar o fechamento.</div>
+      </div>
+    </div>
+  </div>
+</div>
         </div>
       </div>
     </div>
@@ -2555,7 +2669,211 @@
       enterLogin();
     })();
   </script>
-  <script src="cockpit_api_connector.js"></script>
+  <script>
+(function initAdministracaoBBBAugusto() {
+  const btnDomProj = document.getElementById('btnDomainProjetos');
+  const btnDomAdmin = document.getElementById('btnDomainAdminBBB');
+  const projetosBar = document.getElementById('projetosTabsBar');
+  const projectSelectorBar = document.querySelector('.project-bar');
+
+  function setDomainMode(mode) {
+    if (mode === 'admin') {
+      btnDomAdmin && btnDomAdmin.classList.add('active');
+      btnDomProj && btnDomProj.classList.remove('active');
+      if (projetosBar) projetosBar.style.display = 'none';
+      if (projectSelectorBar) projectSelectorBar.style.display = 'none';
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      const adminPane = document.getElementById('tab-administracao-bbb');
+      if (adminPane) adminPane.classList.add('active');
+      carregarFinanceiroAugusto();
+    } else {
+      btnDomProj && btnDomProj.classList.add('active');
+      btnDomAdmin && btnDomAdmin.classList.remove('active');
+      if (projetosBar) projetosBar.style.display = '';
+      if (projectSelectorBar) projectSelectorBar.style.display = '';
+      const adminPane = document.getElementById('tab-administracao-bbb');
+      if (adminPane) adminPane.classList.remove('active');
+      const firstProjPane = document.getElementById('tab-esteira');
+      if (firstProjPane && !document.querySelector('.tab-pane.active')) {
+        firstProjPane.classList.add('active');
+      }
+    }
+  }
+
+  btnDomProj && btnDomProj.addEventListener('click', () => setDomainMode('projetos'));
+  btnDomAdmin && btnDomAdmin.addEventListener('click', () => setDomainMode('admin'));
+
+  const monthInput = document.getElementById('augCompetenciaMes');
+  if (monthInput && !monthInput.value) {
+    monthInput.value = new Date().toISOString().slice(0, 7);
+  }
+
+  function formatBRL(v) {
+    return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function calcularEtapaRegua(vencimentoStr, status) {
+    if (status === 'liquidado' || status === 'cancelado') return 'Liquidado';
+    const hoje = new Date(); hoje.setHours(0,0,0,0);
+    const venc = new Date(vencimentoStr + 'T00:00:00');
+    const diffDias = Math.round((venc - hoje) / 86400000);
+    if (diffDias < 0) return diffDias <= -7 ? 'D+7 Escalonamento' : 'D+3 Cobrança Ativa';
+    if (diffDias === 0) return 'D0 Vence Hoje';
+    if (diffDias <= 3) return 'D-3 Lembrete Preventivo';
+    return 'No Prazo';
+  }
+
+  async function carregarAmbientePublico() {
+    if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+    try {
+      const { data } = await supabaseClient
+        .from('app_ambiente_config')
+        .select('base_url, bridge_url')
+        .eq('ambiente', 'testes_publico')
+        .maybeSingle();
+      if (data && data.base_url) {
+        const badge = document.getElementById('ambienteAtivoBadge');
+        if (badge) {
+          badge.innerHTML = Ambiente: <strong style="color:#5eead4;">/</strong>;
+        }
+        window.BBB_BASE_URL = data.base_url;
+        if (data.bridge_url) window.BBB_BRIDGE_URL = data.bridge_url;
+      }
+    } catch (e) {}
+  }
+
+  async function carregarFinanceiroAugusto() {
+    if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+    const { data, error } = await supabaseClient
+      .from('bbb_financeiro_lancamentos')
+      .select('*')
+      .order('data_vencimento', { ascending: true });
+
+    const tbody = document.getElementById('augLancamentosTbody');
+    if (error) {
+      if (tbody) tbody.innerHTML = <tr><td colspan="7" style="padding:12px;color:#fca5a5;">Erro ao carregar lançamentos: </td></tr>;
+      return;
+    }
+
+    const rows = data || [];
+    let totalReceber = 0, qtdReceber = 0, totalPagar = 0, qtdPagar = 0, alertas = 0;
+
+    rows.forEach(r => {
+      const regua = calcularEtapaRegua(r.data_vencimento, r.status);
+      if (r.status !== 'liquidado' && r.status !== 'cancelado') {
+        if (r.tipo === 'receber') { totalReceber += Number(r.valor || 0); qtdReceber++; }
+        if (r.tipo === 'pagar') { totalPagar += Number(r.valor || 0); qtdPagar++; }
+        if (regua !== 'No Prazo') alertas++;
+      }
+    });
+
+    const elRec = document.getElementById('augKpiReceber');
+    const elRecSub = document.getElementById('augKpiReceberSub');
+    const elPag = document.getElementById('augKpiPagar');
+    const elPagSub = document.getElementById('augKpiPagarSub');
+    const elAl = document.getElementById('augKpiAlertas');
+    if (elRec) elRec.textContent = formatBRL(totalReceber);
+    if (elRecSub) elRecSub.textContent = ${qtdReceber} título(s) em aberto;
+    if (elPag) elPag.textContent = formatBRL(totalPagar);
+    if (elPagSub) elPagSub.textContent = ${qtdPagar} compromisso(s) em aberto;
+    if (elAl) elAl.textContent = String(alertas);
+
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="padding:12px;color:#94a3b8;">Nenhum lançamento registrado ainda na Administração BBB.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const regua = calcularEtapaRegua(r.data_vencimento, r.status);
+      const corTipo = r.tipo === 'receber' ? '#5eead4' : '#fca5a5';
+      const labelTipo = r.tipo === 'receber' ? 'RECEBER' : 'PAGAR';
+      const btnLiquidar = r.status !== 'liquidado'
+        ? <button type="button" data-aug-liquidar="" style="padding:4px 8px;border-radius:6px;border:1px solid #2dd4bf;background:transparent;color:#5eead4;cursor:pointer;">Liquidar</button>
+        : '<span style="color:#94a3b8;">Baixado</span>';
+      return <tr style="border-bottom:1px solid rgba(148,163,184,0.12);">
+        <td style="padding:8px;font-weight:700;color:;"></td>
+        <td style="padding:8px;"></td>
+        <td style="padding:8px;"></td>
+        <td style="padding:8px;"></td>
+        <td style="padding:8px;font-weight:600;"></td>
+        <td style="padding:8px;"> &bull; <strong></strong></td>
+        <td style="padding:8px;"></td>
+      </tr>;
+    }).join('');
+
+    tbody.querySelectorAll('[data-aug-liquidar]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-aug-liquidar');
+        const hoje = new Date().toISOString().slice(0, 10);
+        await supabaseClient
+          .from('bbb_financeiro_lancamentos')
+          .update({ status: 'liquidado', data_liquidacao: hoje, atualizado_em: new Date().toISOString() })
+          .eq('id', id);
+        carregarFinanceiroAugusto();
+      });
+    });
+  }
+
+  document.getElementById('btnAugustoSalvarLancamento')?.addEventListener('click', async () => {
+    if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+    const tipo = document.getElementById('augTipo').value;
+    const categoria = document.getElementById('augCategoria').value;
+    const contraparte = document.getElementById('augContraparte').value.trim();
+    const descricao = document.getElementById('augDescricao').value.trim();
+    const valor = parseFloat(document.getElementById('augValor').value || '0');
+    const data_vencimento = document.getElementById('augVencimento').value;
+    if (!contraparte || !descricao || !valor || !data_vencimento) {
+      alert('Preencha contraparte, descrição, valor e vencimento.');
+      return;
+    }
+    const { error } = await supabaseClient.from('bbb_financeiro_lancamentos').insert([{
+      tipo, categoria, contraparte, descricao, valor, data_vencimento,
+      regua_cobranca_etapa: calcularEtapaRegua(data_vencimento, 'pendente')
+    }]);
+    if (error) { alert('Erro ao salvar lançamento: ' + error.message); return; }
+    document.getElementById('augContraparte').value = '';
+    document.getElementById('augDescricao').value = '';
+    document.getElementById('augValor').value = '';
+    carregarFinanceiroAugusto();
+  });
+
+  document.getElementById('btnAugustoAtualizar')?.addEventListener('click', carregarFinanceiroAugusto);
+  document.getElementById('btnAugustoReguaDiaria')?.addEventListener('click', async () => {
+    await carregarFinanceiroAugusto();
+    alert('AUGUSTO: Régua diária de cobrança e alertas de vencimento atualizados.');
+  });
+
+  document.getElementById('btnAugustoGerarDossie')?.addEventListener('click', async () => {
+    if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+    const comp = document.getElementById('augCompetenciaMes').value;
+    if (!comp) return;
+    const { data } = await supabaseClient
+      .from('bbb_financeiro_lancamentos')
+      .select('tipo, valor, status, data_vencimento')
+      .like('data_vencimento', ${comp}%);
+    const lista = data || [];
+    const rec = lista.filter(x => x.tipo === 'receber' && x.status === 'liquidado').reduce((s, x) => s + Number(x.valor || 0), 0);
+    const desp = lista.filter(x => x.tipo === 'pagar' && x.status === 'liquidado').reduce((s, x) => s + Number(x.valor || 0), 0);
+    const saldo = rec - desp;
+    await supabaseClient.from('bbb_fechamento_contabil').upsert([{
+      competencia_mes: comp,
+      total_receitas_liquidadas: rec,
+      total_despesas_liquidadas: desp,
+      resultado_caixa: saldo,
+      status_dossie: 'em_revisao',
+      atualizado_em: new Date().toISOString()
+    }]);
+    const el = document.getElementById('augDossieResumo');
+    if (el) {
+      el.innerHTML = Compet&ecirc;ncia <strong></strong> consolidada &bull; Receitas: <strong></strong> | Despesas: <strong></strong> | Resultado: <strong></strong>;
+    }
+  });
+
+  carregarAmbientePublico();
+})();
+</script>
+<script src="cockpit_api_connector.js"></script>
 <script>
 (async function initEmpresasSupabaseCockpit() {
   const inputProjeto = document.getElementById('projectNameInput');

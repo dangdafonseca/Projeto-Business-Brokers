@@ -1,0 +1,10 @@
+﻿[
+  {
+    "modulo": "contas_a_receber",
+    "descricao": "Alerta diário de parcelas a vencer em 3 dias e cobrança preventiva de honorário/fee."
+  },
+  {
+    "modulo": "conciliacao_bancaria",
+    "descricao": "Conferência de lançamentos pendentes no extrato e preparação do dossiê mensal."
+  }
+]
