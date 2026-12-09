@@ -1268,18 +1268,7 @@
         </div>
       </div>
 
-<nav class="tabs-bar" id="projetosTabsBar" aria-label="Seções do Cockpit">
-        <button type="button" class="tab-btn active" data-tab="esteira">Esteira Sell-Side &amp; Vitrine Gate</button>
-        <button type="button" class="tab-btn" data-tab="aprovacoes">
-          Aprovações NDA &amp; Cláusulas
-          <span id="badgePendenciasNda" class="tab-badge" style="display:none;">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="mesa">Mesa Multiagente (8 Agentes)</button>
-        <button type="button" class="tab-btn" data-tab="joaquim">Joaquim &bull; Contratos DOCX/PDF</button>
-        <button type="button" class="tab-btn" data-tab="atividades">Atividades &amp; Comandos</button>
-      </nav>
-
-      <div id="projetoWorkspaceContainer" style="display:none !important;">
+<div id="projetoWorkspaceContainer" style="display:none !important;">
 <nav class="tabs-bar" id="projetoSubTabsBar" aria-label="Secoes do Projeto Selecionado" style="margin-bottom:14px;">
   <button type="button" class="tab-btn active" data-tab="esteira">Esteira Sell-Side &amp; Vitrine Gate</button>
   <button type="button" class="tab-btn" data-tab="aprovacoes">
@@ -1287,7 +1276,7 @@
     <span id="badgePendenciasNda" class="tab-badge" style="display:none;">0</span>
   </button>
   <button type="button" class="tab-btn" data-tab="mesa">Mesa Multiagente (8 Agentes)</button>
-  <button type="button" class="tab-btn" data-tab="joaquim">Joaquim &bull; Contratos DOCX/PDF</button>
+  <button type="button" class="tab-btn" data-tab="joaquim">Contratos DOCX/PDF</button>
   <button type="button" class="tab-btn" data-tab="atividades">Atividades &amp; Comandos</button>
 </nav>
 <!-- KPIs -->
@@ -1621,7 +1610,7 @@
         </div>
       </div>
 
-      <!-- TAB 4: JOAQUIM • CONTRATOS DOCX/PDF -->
+      <!-- TAB 4: CONTRATOS DOCX/PDF -->
       <div id="tab-joaquim" class="tab-pane">
         <div class="panel">
           <div class="panel-title">JOAQUIM &bull; CONTRATOS, NDA_CONFIDENCIALIDADE &amp; EXPORTAÇÃO DOCX/PDF</div>
@@ -2895,7 +2884,7 @@
       btnDomProj && btnDomProj.classList.remove('active');
       if (projetosBar) projetosBar.style.display = 'none';
       if (projectSelectorBar) projectSelectorBar.style.display = 'none';
-      if (ws) ws.style.setProperty('display', 'none', 'important');
+      if (ws) ws.style.display = 'none';
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       if (adminPane) adminPane.classList.add('active');
       if (typeof carregarFinanceiroAugusto === 'function') carregarFinanceiroAugusto();
@@ -3249,6 +3238,98 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
     joaquimAuditarContrato: async (payload) => await callBridge("/api/joaquim/auditar", payload),
     joaquimGerarDocumentos: async (payload) => await callBridge("/api/joaquim/gerar-documentos", payload)
   };
+})();
+</script>
+<script>
+(function () {
+  function activateSubTab(tabKey) {
+    if (!tabKey) return;
+    document.querySelectorAll('#projetoSubTabsBar .tab-btn[data-tab]').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-tab') === tabKey);
+    });
+    document.querySelectorAll('.tab-pane').forEach((pane) => {
+      pane.classList.remove('active');
+      pane.style.display = 'none';
+    });
+    const targetPane = document.getElementById('tab-' + tabKey);
+    if (targetPane) {
+      targetPane.classList.add('active');
+      targetPane.style.display = 'block';
+    }
+  }
+
+  function setMainDomain(domain) {
+    const btnProj = document.getElementById('btnDomainProjetos');
+    const btnAdmin = document.getElementById('btnDomainAdminBBB');
+    const toolbar = document.getElementById('projetoToolbarCard');
+    const subTabs = document.getElementById('projetoSubTabsBar');
+    const ws = document.getElementById('projetoWorkspaceContainer');
+    const adminPane = document.getElementById('tab-administracao-bbb');
+    const leadSelect = document.getElementById('supabaseLeadSelect');
+
+    const isAdmin = domain === 'admin';
+    if (btnProj) {
+      btnProj.classList.toggle('active', !isAdmin);
+      btnProj.setAttribute('aria-selected', String(!isAdmin));
+    }
+    if (btnAdmin) {
+      btnAdmin.classList.toggle('active', isAdmin);
+      btnAdmin.setAttribute('aria-selected', String(isAdmin));
+    }
+
+    document.querySelectorAll('.tab-pane').forEach((p) => {
+      p.classList.remove('active');
+      p.style.display = 'none';
+    });
+
+    if (isAdmin) {
+      if (toolbar) toolbar.style.display = 'none';
+      if (subTabs) subTabs.style.display = 'none';
+      if (ws) ws.style.display = 'none';
+      if (adminPane) {
+        adminPane.classList.add('active');
+        adminPane.style.display = 'block';
+      }
+    } else {
+      if (toolbar) toolbar.style.display = '';
+      const hasLead = Boolean(leadSelect && leadSelect.value);
+      if (ws) ws.style.display = hasLead ? 'block' : 'none';
+      if (subTabs) subTabs.style.display = hasLead ? 'flex' : 'none';
+      if (hasLead) {
+        const activeBtn = document.querySelector('#projetoSubTabsBar .tab-btn.active');
+        activateSubTab((activeBtn && activeBtn.getAttribute('data-tab')) || 'esteira');
+      }
+    }
+  }
+
+  document.addEventListener('click', (ev) => {
+    const subBtn = ev.target.closest('#projetoSubTabsBar .tab-btn[data-tab]');
+    if (subBtn) {
+      ev.preventDefault();
+      activateSubTab(subBtn.getAttribute('data-tab'));
+      return;
+    }
+    if (ev.target.closest('#btnDomainProjetos')) {
+      ev.preventDefault();
+      setMainDomain('projetos');
+      return;
+    }
+    if (ev.target.closest('#btnDomainAdminBBB')) {
+      ev.preventDefault();
+      setMainDomain('admin');
+    }
+  });
+
+  document.addEventListener('change', (ev) => {
+    if (ev.target && ev.target.id === 'supabaseLeadSelect') {
+      const ws = document.getElementById('projetoWorkspaceContainer');
+      const subTabs = document.getElementById('projetoSubTabsBar');
+      const hasVal = Boolean(ev.target.value);
+      if (ws) ws.style.display = hasVal ? 'block' : 'none';
+      if (subTabs) subTabs.style.display = hasVal ? 'flex' : 'none';
+      if (hasVal) activateSubTab('esteira');
+    }
+  });
 })();
 </script>
 </body>
