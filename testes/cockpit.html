@@ -1668,7 +1668,7 @@
   <script>
     // ==================== CONFIGURAÇÃO SUPABASE (MESMA INSTÂNCIA DO INDEX.HTML) ====================
     const SUPABASE_URL = "https://eabubgdkmrgbwxiaktfo.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhYnViZ2RrbXJnYnd4aWFrdGZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NzM5MDQsImV4cCI6MjEwODI0OTkwNH0.QSvvLJA7yxI-oLva9ypM6n-Ejc5HHCcLE6If46MY";
+    const SUPABASE_ANON_KEY = "sb_publishable_gPLSJ83YV-P6d5DpBX9HOQ_zb0y6OLN";
     const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     const ADMIN_SESSION_KEY = 'bbb_cockpit_admin_auth_v1';
@@ -2981,7 +2981,7 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
   } catch (err) {
     selectEmpresa.innerHTML = '<option value="">Erro ao carregar empresas do Supabase</option>';
   }
-};
+  };
   window.initEmpresasSupabaseCockpit();
 </script>
 <script>
