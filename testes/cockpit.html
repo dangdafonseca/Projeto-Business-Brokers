@@ -2390,10 +2390,46 @@
         currentEditingContrato.caminho_pdf_biblioteca = caminhoPdfLiberacao;
         currentEditingContrato.status_assinatura_d4sign = 'pendente';
 
-          currentEditingContrato.minuta_texto = editorText;
-          currentEditingContrato.status_documento = 'versao_definitiva_liberada';
+                  currentEditingContrato.minuta_texto = editorText;
+        currentEditingContrato.status_documento = 'versao_definitiva_liberada';
+
+        // Dispara envio automatico do NDA para a D4Sign via Edge Function segura
+        let emailCliente = '';
+        const targetUserId = currentEditingContrato.user_id || currentEditingContrato.profile_id || state.selectedUserId;
+        if (targetUserId) {
+          const { data: profData } = await supabaseClient
+            .from('profiles')
+            .select('email')
+            .eq('id', targetUserId)
+            .maybeSingle();
+          emailCliente = (profData?.email || '').trim();
+        }
+
+        const nomeArquivoNda = `NDA_${slugProjetoLiberacao}_${String(currentEditingContrato.id).slice(0, 8)}.txt`;
+        const { data: d4Res, error: d4Err } = await supabaseClient.functions.invoke('d4sign-nda', {
+          body: {
+            contrato_id: currentEditingContrato.id,
+            nome_arquivo: nomeArquivoNda,
+            texto_minuta: editorText,
+            signatario_cliente_email: emailCliente,
+            signatario_bbb_email: 'danilo@businessbrokers.com.br'
+          }
+        });
+
+        if (d4Err || !d4Res?.ok) {
+          const errDetail = d4Err?.message || d4Res?.error || 'Falha na comunicacao com D4Sign';
           document.getElementById('cockpitNdaDocStatus').textContent =
-            `Documento ID: ${currentEditingContrato.id} • Status atual: versao_definitiva_liberada`;
+            `Documento ID: ${currentEditingContrato.id} • Liberado (D4Sign pendente: ${errDetail})`;
+          appendActivityLog(`<strong>[D4Sign Alerta]</strong> NDA liberado no portal, mas o envio D4Sign retornou: <code>${escapeHtml(errDetail)}</code>.`, 'NDA');
+          showToast(`NDA liberado, mas houve aviso na D4Sign: ${errDetail}`);
+        } else {
+          currentEditingContrato.status_assinatura_d4sign = 'enviado_d4sign';
+          currentEditingContrato.d4sign_document_uuid = d4Res.d4sign_document_uuid;
+          document.getElementById('cockpitNdaDocStatus').textContent =
+            `Documento ID: ${currentEditingContrato.id} • Enviado D4Sign (${d4Res.d4sign_document_uuid})`;
+          appendActivityLog(`<strong>[D4Sign Enviado]</strong> NDA de <strong>${escapeHtml(state.projectName)}</strong> enviado para assinatura digital (UUID: <code>${escapeHtml(d4Res.d4sign_document_uuid)}</code>).`, 'NDA');
+          showToast('NDA definitivo liberado e enviado para assinatura na D4Sign!');
+        }
         } catch (err) {
           showToast(`Erro ao atualizar Supabase: ${err.message}`);
           return;
