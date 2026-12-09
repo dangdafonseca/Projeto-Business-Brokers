@@ -2883,7 +2883,7 @@
   const selectEmpresa = container.querySelector('select') || document.querySelector('select[id*="empresa" i], select[id*="lead" i], select[id*="projeto" i]');
   if (!selectEmpresa) return;
 
-  const client = window.supabaseClient || window.supabase;
+  const client = (typeof supabaseClient !== 'undefined' && supabaseClient) || window.supabaseClient || window.supabase;
   if (!client || typeof client.from !== 'function') return;
 
   const aplicarEmpresaNoProjeto = (emp) => {
