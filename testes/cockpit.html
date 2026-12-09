@@ -1104,6 +1104,74 @@
   }
   .login-card input::placeholder { color: rgba(203, 213, 225, 0.38); opacity: 1; }
 </style>
+<style id="cockpit-clean-layout">
+  .top-bar {
+    min-height: 76px;
+    padding: 14px 24px;
+    align-items: center;
+  }
+  .top-bar-left .mini-grid {
+    width: 22px;
+    height: 22px;
+  }
+  .top-bar-left .mini-brand {
+    font-size: 1.15rem;
+    line-height: 1.05;
+  }
+  .cockpit-main-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    padding-bottom: 8px;
+  }
+  .cockpit-main-tab {
+    appearance: none;
+    background: rgba(15, 23, 42, 0.55);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-bottom: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    padding: 10px 18px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  .cockpit-main-tab.active {
+    background: rgba(20, 184, 166, 0.14);
+    color: #f8fafc;
+    border-color: rgba(45, 212, 191, 0.45);
+    border-bottom-color: #2dd4bf;
+  }
+  .projeto-toolbar-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .projeto-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .projeto-inline-cmd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+  }
+</style>
 </head>
 <body>
 
@@ -1164,9 +1232,6 @@
         <div class="mini-brand">business<br />brokers</div>
       </div>
       <div class="top-bar-right">
-        <span id="supabaseSyncBadge" class="sync-badge">Supabase: Conectando...</span>
-        <button type="button" id="btnSincronizarSupabase" class="btn-exportar-estado">Sincronizar Base</button>
-        <button type="button" id="btnExportarSnapshot" class="btn-exportar-estado">Exportar Snapshot JSON</button>
         <button type="button" id="btnLogoutCockpit" class="btn-sair">Sair</button>
       </div>
     </header>
@@ -1189,19 +1254,20 @@
     <div class="cockpit-container">
       <!-- Abas principais (incluindo tab=aprovacoes vinda do index.html) -->
       <!-- Seletor Principal de Domínio Pós-Login: Projetos vs. Administração BBB -->
-<div class="domain-switcher" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);">
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <button type="button" id="btnDomainProjetos" class="tab-btn active" style="border-color:#2dd4bf;">
-      Projetos &bull; Esteira M&amp;A (8 Agentes)
-    </button>
-    <button type="button" id="btnDomainAdminBBB" class="tab-btn" style="border-color:#f59e0b;color:#fcd34d;">
-      Administra&ccedil;&atilde;o BBB &bull; Financeiro &amp; Controladoria (AUGUSTO)
-    </button>
-  </div>
-  <div id="ambienteAtivoBadge" style="font-size:0.74rem;color:#94a3b8;">
-    Ambiente: <strong style="color:#5eead4;">https://www.businessbrokers.com.br/testes/</strong>
-  </div>
-</div>
+      <div class="cockpit-main-tabs" role="tablist" aria-label="Áreas do Cockpit">
+        <button type="button" id="btnDomainProjetos" class="cockpit-main-tab active" role="tab" aria-selected="true">PROJETOS</button>
+        <button type="button" id="btnDomainAdminBBB" class="cockpit-main-tab" role="tab" aria-selected="false">ADMINISTRAÇÃO BBB</button>
+      </div>
+      <div id="projetoToolbarCard" class="projeto-toolbar-card">
+        <div class="projeto-toolbar-actions">
+          <span id="supabaseSyncBadge" class="sync-badge">Supabase: Conectando...</span>
+          <button type="button" id="btnSincronizarSupabase" class="btn-exportar-estado">Sincronizar Base</button>
+          <button type="button" id="btnExportarSnapshot" class="btn-exportar-estado">Exportar Snapshot JSON</button>
+        </div>
+        <div id="ambienteAtivoBadge" style="font-size:0.76rem;color:#94a3b8;">
+          Ambiente: <strong style="color:#5eead4;">https://www.businessbrokers.com.br/testes/</strong>
+        </div>
+      </div>
 
 <nav class="tabs-bar" id="projetosTabsBar" aria-label="Seções do Cockpit">
         <button type="button" class="tab-btn active" data-tab="esteira">Esteira Sell-Side &amp; Vitrine Gate</button>
