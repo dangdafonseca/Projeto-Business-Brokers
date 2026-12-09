@@ -1110,7 +1110,7 @@
           />
         </div>
 
-        <div id="cockpitTurnstileWidget" style="margin: 12px 0; min-height: 65px;"></div>
+        <div id="cockpitTurnstileWidget" style="margin: 14px auto; width: 100%; min-height: 65px; display: flex; justify-content: center; align-items: center; background: transparent; border-radius: 8px;"></div>
           <button type="submit" id="btnAcessarCockpit" class="btn-acessar">
           Acessar Cockpit
         </button>
@@ -2919,7 +2919,7 @@ function renderCockpitTurnstile() {
   const container = document.getElementById("cockpitTurnstileWidget");
   if (!container || !window.turnstile) return;
   cockpitTurnstileToken = "";
-  container.innerHTML = "";
+  container.innerHTML = ""; container.style.background = "transparent";
   try {
     cockpitTurnstileWidgetId = window.turnstile.render(container, {
       sitekey: COCKPIT_TURNSTILE_SITE_KEY,
