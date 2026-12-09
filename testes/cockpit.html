@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Supabase JS CDN (alinhado com index.html) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
     :root {
       --bg-deep: #032624;
@@ -1109,7 +1110,8 @@
           />
         </div>
 
-        <button type="submit" id="btnAcessarCockpit" class="btn-acessar">
+        <div id="cockpitTurnstileWidget" style="margin: 12px 0; min-height: 65px;"></div>
+          <button type="submit" id="btnAcessarCockpit" class="btn-acessar">
           Acessar Cockpit
         </button>
       </form>
@@ -2333,6 +2335,7 @@
     }
 
     function enterLogin() {
+      setTimeout(renderCockpitTurnstile, 150);
       dashView.style.display = 'none';
       loginView.style.display = 'flex';
     }
@@ -2351,7 +2354,9 @@
 
       if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth) {
         try {
-          const { error: authErr } = await supabaseClient.auth.signInWithPassword({ email, password: key });
+          const token = cockpitTurnstileToken || (window.turnstile && cockpitTurnstileWidgetId !== null ? window.turnstile.getResponse(cockpitTurnstileWidgetId) : "");
+          const { error: authErr } = await supabaseClient.auth.signInWithPassword({ email, password: key, options: token ? { captchaToken: token } : undefined });
+          resetCockpitTurnstile();
           if (authErr) console.warn('Supabase Auth login aviso:', authErr.message);
         } catch (authEx) {
           console.warn('Supabase Auth excecao:', authEx);
@@ -2906,6 +2911,38 @@
 })();
 </script>
 <script>
+const COCKPIT_TURNSTILE_SITE_KEY = "0x4AAAAAAGbTkTQepLIQc-GN";
+let cockpitTurnstileToken = "";
+let cockpitTurnstileWidgetId = null;
+
+function renderCockpitTurnstile() {
+  const container = document.getElementById("cockpitTurnstileWidget");
+  if (!container || !window.turnstile) return;
+  cockpitTurnstileToken = "";
+  container.innerHTML = "";
+  try {
+    cockpitTurnstileWidgetId = window.turnstile.render(container, {
+      sitekey: COCKPIT_TURNSTILE_SITE_KEY,
+      callback: (token) => { cockpitTurnstileToken = token || ""; },
+      "expired-callback": () => { cockpitTurnstileToken = ""; },
+      "error-callback": () => { cockpitTurnstileToken = ""; }
+    });
+  } catch (e) {
+    console.warn("Turnstile render aviso:", e);
+  }
+}
+
+function resetCockpitTurnstile() {
+  cockpitTurnstileToken = "";
+  if (window.turnstile && cockpitTurnstileWidgetId !== null) {
+    try { window.turnstile.reset(cockpitTurnstileWidgetId); } catch (e) {}
+  } else {
+    renderCockpitTurnstile();
+  }
+}
+
+setTimeout(renderCockpitTurnstile, 300);
+
 window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit() {
   const inputProjeto = document.getElementById('projectNameInput');
   if (!inputProjeto) return;
