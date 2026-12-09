@@ -2386,21 +2386,29 @@
       }
 
       if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth) {
-        try {
-          const token = cockpitTurnstileToken || (window.turnstile && cockpitTurnstileWidgetId !== null ? window.turnstile.getResponse(cockpitTurnstileWidgetId) : "");
-          const { error: authErr } = await supabaseClient.auth.signInWithPassword({ email, password: key, options: token ? { captchaToken: token } : undefined });
-          resetCockpitTurnstile();
-          if (authErr) console.warn('Supabase Auth login aviso:', authErr.message);
-        } catch (authEx) {
-          console.warn('Supabase Auth excecao:', authEx);
-        }
+    try {
+      const token = cockpitTurnstileToken || (window.turnstile && cockpitTurnstileWidgetId !== null ? window.turnstile.getResponse(cockpitTurnstileWidgetId) : "");
+      const { data: authData, error: authErr } = await supabaseClient.auth.signInWithPassword({ email, password: key, options: token ? { captchaToken: token } : undefined });
+      resetCockpitTurnstile();
+      if (authErr || !authData?.session) {
+        loginError.textContent = 'Falha na autenticação Supabase: ' + (authErr ? authErr.message : 'Sessão JWT não emitida.');
+        loginError.style.display = 'block';
+        return;
       }
+    } catch (authEx) {
+      resetCockpitTurnstile();
+      loginError.textContent = 'Erro de ligação ao Supabase Auth: ' + (authEx?.message || authEx);
+      loginError.style.display = 'block';
+      return;
+    }
+  }
 
       sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({
         email,
         loggedAt: new Date().toISOString()
       }));
       enterDashboard(email);
+  if (typeof syncFromSupabase === 'function') syncFromSupabase(true);
       if (typeof window.initEmpresasSupabaseCockpit === 'function') {
         window.initEmpresasSupabaseCockpit(); if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === "function") { supabaseClient.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
       }
