@@ -1949,8 +1949,7 @@
         // 1. Buscar perfis Sell-Side
         const { data: profiles, error: profErr } = await supabaseClient
           .from('profiles')
-          .select('*')
-          .order('created_at', { ascending: false });
+          .select('*');
 
         if (!profErr && Array.isArray(profiles)) {
           profilesCache = profiles;
@@ -2403,7 +2402,7 @@
       }));
       enterDashboard(email);
       if (typeof window.initEmpresasSupabaseCockpit === 'function') {
-        window.initEmpresasSupabaseCockpit(); if (client && client.auth && typeof client.auth.onAuthStateChange === "function") { client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
+        window.initEmpresasSupabaseCockpit(); if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === "function") { supabaseClient.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
       }
       showToast('Acesso ao Cockpit Admin liberado.');
     });
@@ -2415,7 +2414,7 @@
 
     document.getElementById('btnSincronizarSupabase').addEventListener('click', () => {
       syncFromSupabase(false);
-      if (typeof window.initEmpresasSupabaseCockpit === 'function') window.initEmpresasSupabaseCockpit(); if (client && client.auth && typeof client.auth.onAuthStateChange === "function") { client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
+      if (typeof window.initEmpresasSupabaseCockpit === 'function') window.initEmpresasSupabaseCockpit(); if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === "function") { supabaseClient.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
     });
 
     document.getElementById('btnRecarregarAprovacoes').addEventListener('click', () => {
@@ -2728,7 +2727,7 @@
             }));
             enterDashboard(sbEmail);
             if (typeof window.initEmpresasSupabaseCockpit === 'function') {
-              window.initEmpresasSupabaseCockpit(); if (client && client.auth && typeof client.auth.onAuthStateChange === "function") { client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
+              window.initEmpresasSupabaseCockpit(); if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === "function") { supabaseClient.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
             }
           } else {
             enterLogin();
@@ -3053,7 +3052,7 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
     selectEmpresa.innerHTML = '<option value="">Erro ao carregar empresas do Supabase</option>';
   }
   };
-  window.initEmpresasSupabaseCockpit(); if (client && client.auth && typeof client.auth.onAuthStateChange === "function") { client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
+  window.initEmpresasSupabaseCockpit(); if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === "function") { supabaseClient.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
 </script>
 <script>
 (function () {
