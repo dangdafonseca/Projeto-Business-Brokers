@@ -1067,7 +1067,8 @@
       display: none;
       z-index: 999;
     }
-  </style>
+    .login-card input::placeholder { color: rgba(203, 213, 225, 0.38); opacity: 1; }
+</style>
 <style id="cockpit-login-turnstile-width">
   #loginForm .login-field {
     width: 300px;
@@ -1101,6 +1102,7 @@
     margin-left: auto;
     margin-right: auto;
   }
+  .login-card input::placeholder { color: rgba(203, 213, 225, 0.38); opacity: 1; }
 </style>
 </head>
 <body>
@@ -1124,7 +1126,7 @@
           <label for="adminEmail">E-mail</label>
           <input
             type="email"
-            id="adminEmail"
+            id="adminEmail" placeholder="E-mail"
             name="adminEmail"
             required
             autocomplete="email"
@@ -1170,8 +1172,7 @@
     </header>
 
     <div class="session-strip">
-      <div>Credencial ativa: <strong id="activeCredentialDisplay">admin@businessbrokers.com.br</strong></div>
-      <div>Projeto: <strong id="headerProjectDisplay">Projeto Sell-Side</strong> &bull; Base: <strong id="headerVersionDisplay">v1.0</strong></div>
+      <div>Credencial ativa: <strong id="activeCredentialDisplay">—</strong></div>
     </div>
 
     <div class="command-strip">
@@ -1836,7 +1837,7 @@
 
     function syncUI() {
       document.getElementById('projectNameInput').value = state.projectName;
-      document.getElementById('headerProjectDisplay').textContent = state.projectName;
+      if (document.getElementById('headerProjectDisplay')) document.getElementById('headerProjectDisplay').textContent = state.projectName;
       document.getElementById('joaquimProjectName').textContent = state.projectName;
       document.getElementById('mesaProjectName').textContent = state.projectName;
 
@@ -1854,7 +1855,7 @@
         ndaBadge.style.color = '#fbbf24';
       }
 
-      document.getElementById('headerVersionDisplay').textContent = state.baseVersion;
+      if (document.getElementById('headerVersionDisplay')) document.getElementById('headerVersionDisplay').textContent = state.baseVersion;
       document.getElementById('metaBaseCongelada').textContent = state.baseVersion;
       document.getElementById('metaRascunhoAtual').textContent = state.draftVersion;
       document.getElementById('metaMotivo').textContent = state.versionReason;
@@ -2766,29 +2767,42 @@
   const projetosBar = document.getElementById('projetosTabsBar');
   const projectSelectorBar = document.querySelector('.project-bar');
 
+  function syncProjetoWorkspaceVisibility() {
+    const sel = document.getElementById('supabaseLeadSelect');
+    const ws = document.getElementById('projetoWorkspaceContainer');
+    const esteiraPane = document.getElementById('tab-esteira');
+    const hasSelectedProject = Boolean(sel && sel.value && String(sel.value).trim() !== '');
+    if (ws) ws.style.display = hasSelectedProject ? '' : 'none';
+    if (esteiraPane) esteiraPane.classList.toggle('active', hasSelectedProject);
+  }
+
   function setDomainMode(mode) {
+    const adminPane = document.getElementById('tab-administracao-bbb');
+    const ws = document.getElementById('projetoWorkspaceContainer');
     if (mode === 'admin') {
       btnDomAdmin && btnDomAdmin.classList.add('active');
       btnDomProj && btnDomProj.classList.remove('active');
       if (projetosBar) projetosBar.style.display = 'none';
       if (projectSelectorBar) projectSelectorBar.style.display = 'none';
+      if (ws) ws.style.display = 'none';
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      const adminPane = document.getElementById('tab-administracao-bbb');
       if (adminPane) adminPane.classList.add('active');
-      carregarFinanceiroAugusto();
+      if (typeof carregarFinanceiroAugusto === 'function') carregarFinanceiroAugusto();
     } else {
       btnDomProj && btnDomProj.classList.add('active');
       btnDomAdmin && btnDomAdmin.classList.remove('active');
-      if (projetosBar) projetosBar.style.display = '';
+      if (projetosBar) projetosBar.style.display = 'none';
       if (projectSelectorBar) projectSelectorBar.style.display = '';
-      const adminPane = document.getElementById('tab-administracao-bbb');
       if (adminPane) adminPane.classList.remove('active');
-      const firstProjPane = document.getElementById('tab-esteira');
-      if (firstProjPane && !document.querySelector('.tab-pane.active')) {
-        firstProjPane.classList.add('active');
-      }
+      syncProjetoWorkspaceVisibility();
     }
   }
+
+  document.addEventListener('change', (ev) => {
+    if (ev.target && ev.target.id === 'supabaseLeadSelect') {
+      syncProjetoWorkspaceVisibility();
+    }
+  });
 
   btnDomProj && btnDomProj.addEventListener('click', () => setDomainMode('projetos'));
   btnDomAdmin && btnDomAdmin.addEventListener('click', () => setDomainMode('admin'));
