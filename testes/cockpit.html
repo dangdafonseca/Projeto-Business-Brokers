@@ -2322,7 +2322,7 @@
 
     // ==================== EVENTOS DE UI E NAVEGAÇÃO ====================
     function enterDashboard(email) {
-      document.getElementById('activeCredentialDisplay').textContent = email || 'admin@businessbrokers.com.br';
+      document.getElementById('activeCredentialDisplay').textContent = email || 'danilo@businessbrokers.com.br';
       loginView.style.display = 'none';
       dashView.style.display = 'flex';
       syncUI();
@@ -2337,7 +2337,7 @@
       loginView.style.display = 'flex';
     }
 
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('adminEmail').value.trim();
       const key = document.getElementById('adminKey').value.trim();
@@ -2349,11 +2349,23 @@
         return;
       }
 
+      if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth) {
+        try {
+          const { error: authErr } = await supabaseClient.auth.signInWithPassword({ email, password: key });
+          if (authErr) console.warn('Supabase Auth login aviso:', authErr.message);
+        } catch (authEx) {
+          console.warn('Supabase Auth excecao:', authEx);
+        }
+      }
+
       sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({
         email,
         loggedAt: new Date().toISOString()
       }));
       enterDashboard(email);
+      if (typeof window.initEmpresasSupabaseCockpit === 'function') {
+        window.initEmpresasSupabaseCockpit();
+      }
       showToast('Acesso ao Cockpit Admin liberado.');
     });
 
@@ -2364,6 +2376,7 @@
 
     document.getElementById('btnSincronizarSupabase').addEventListener('click', () => {
       syncFromSupabase(false);
+      if (typeof window.initEmpresasSupabaseCockpit === 'function') window.initEmpresasSupabaseCockpit();
     });
 
     document.getElementById('btnRecarregarAprovacoes').addEventListener('click', () => {
@@ -2662,7 +2675,26 @@
       } catch (e) {}
 
       if (initialTabParam === 'aprovacoes' && (targetUserIdParam || targetComentarioIdParam)) {
-        enterDashboard('admin@businessbrokers.com.br');
+        enterDashboard('danilo@businessbrokers.com.br');
+        return;
+      }
+
+      if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth) {
+        supabaseClient.auth.getSession().then(({ data }) => {
+          const sbEmail = data?.session?.user?.email;
+          if (sbEmail) {
+            sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({
+              email: sbEmail,
+              loggedAt: new Date().toISOString()
+            }));
+            enterDashboard(sbEmail);
+            if (typeof window.initEmpresasSupabaseCockpit === 'function') {
+              window.initEmpresasSupabaseCockpit();
+            }
+          } else {
+            enterLogin();
+          }
+        }).catch(() => enterLogin());
         return;
       }
 
@@ -2873,9 +2905,8 @@
   carregarAmbientePublico();
 })();
 </script>
-<script src="cockpit_api_connector.js"></script>
 <script>
-(async function initEmpresasSupabaseCockpit() {
+window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit() {
   const inputProjeto = document.getElementById('projectNameInput');
   if (!inputProjeto) return;
 
@@ -2950,7 +2981,8 @@
   } catch (err) {
     selectEmpresa.innerHTML = '<option value="">Erro ao carregar empresas do Supabase</option>';
   }
-})();
+};
+  window.initEmpresasSupabaseCockpit();
 </script>
 <script>
 (function () {
