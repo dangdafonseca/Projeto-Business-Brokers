@@ -1194,12 +1194,11 @@
           <label for="adminEmail">E-mail</label>
           <input
             type="email"
-            id="adminEmail" placeholder="E-mail"
+            id="adminEmail"
             name="adminEmail"
             required
             autocomplete="email"
-            value="admin@businessbrokers.com.br"
-          />
+          /> data-lpignore="true"
         </div>
 
         <div class="login-field">
@@ -1278,7 +1277,6 @@
         <button type="button" class="tab-btn" data-tab="mesa">Mesa Multiagente (8 Agentes)</button>
         <button type="button" class="tab-btn" data-tab="joaquim">Joaquim &bull; Contratos DOCX/PDF</button>
         <button type="button" class="tab-btn" data-tab="atividades">Atividades &amp; Comandos</button>
-      <button type="button" class="tab-btn" data-tab="administracao-bbb" style="border-color:rgba(245,158,11,0.45);color:#fcd34d;">Administra&ccedil;&atilde;o BBB (Augusto)</button>
       </nav>
 
       <!-- KPIs -->
@@ -2838,7 +2836,7 @@
     const ws = document.getElementById('projetoWorkspaceContainer');
     const esteiraPane = document.getElementById('tab-esteira');
     const hasSelectedProject = Boolean(sel && sel.value && String(sel.value).trim() !== '');
-    if (ws) ws.style.display = hasSelectedProject ? '' : 'none';
+    if (ws) ws.style.setProperty('display', hasSelectedProject ? '' : 'none', 'important');
     if (esteiraPane) esteiraPane.classList.toggle('active', hasSelectedProject);
   }
 
@@ -2850,7 +2848,7 @@
       btnDomProj && btnDomProj.classList.remove('active');
       if (projetosBar) projetosBar.style.display = 'none';
       if (projectSelectorBar) projectSelectorBar.style.display = 'none';
-      if (ws) ws.style.display = 'none';
+      if (ws) ws.style.setProperty('display', 'none', 'important');
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       if (adminPane) adminPane.classList.add('active');
       if (typeof carregarFinanceiroAugusto === 'function') carregarFinanceiroAugusto();
