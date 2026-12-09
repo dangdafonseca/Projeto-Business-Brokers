@@ -2403,7 +2403,7 @@
       }));
       enterDashboard(email);
       if (typeof window.initEmpresasSupabaseCockpit === 'function') {
-        window.initEmpresasSupabaseCockpit();
+        window.initEmpresasSupabaseCockpit(); if (client && client.auth && typeof client.auth.onAuthStateChange === "function") { client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
       }
       showToast('Acesso ao Cockpit Admin liberado.');
     });
@@ -2415,7 +2415,7 @@
 
     document.getElementById('btnSincronizarSupabase').addEventListener('click', () => {
       syncFromSupabase(false);
-      if (typeof window.initEmpresasSupabaseCockpit === 'function') window.initEmpresasSupabaseCockpit();
+      if (typeof window.initEmpresasSupabaseCockpit === 'function') window.initEmpresasSupabaseCockpit(); if (client && client.auth && typeof client.auth.onAuthStateChange === "function") { client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
     });
 
     document.getElementById('btnRecarregarAprovacoes').addEventListener('click', () => {
@@ -2728,7 +2728,7 @@
             }));
             enterDashboard(sbEmail);
             if (typeof window.initEmpresasSupabaseCockpit === 'function') {
-              window.initEmpresasSupabaseCockpit();
+              window.initEmpresasSupabaseCockpit(); if (client && client.auth && typeof client.auth.onAuthStateChange === "function") { client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
             }
           } else {
             enterLogin();
@@ -2846,7 +2846,7 @@
     if (elRec) elRec.textContent = formatBRL(totalReceber);
     if (elRecSub) elRecSub.textContent = ${qtdReceber} título(s) em aberto;
     if (elPag) elPag.textContent = formatBRL(totalPagar);
-    if (elPagSub) elPagSub.textContent = ${qtdPagar} compromisso(s) em aberto;
+    if (elPagSub) elPagSub.textContent = `${qtdPagar} compromisso(s) em aberto`;
     if (elAl) elAl.textContent = String(alertas);
 
     if (!tbody) return;
@@ -3016,7 +3016,7 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
       const { data, error } = await client.from(tabela).select('*').limit(100);
       if (!error && Array.isArray(data) && data.length > 0) {
         const filtrados = tabela === 'profiles'
-          ? data.filter(r => r.razao_social || r.nome_fantasia || r.cnpj || r.codinome_projeto)
+          ? data.filter(r => r.razao_social || r.nome_fantasia || r.empresa || r.cnpj || r.codinome_projeto || r.full_name)
           : data;
         if (filtrados.length > 0) {
           registros = filtrados;
@@ -3053,7 +3053,7 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
     selectEmpresa.innerHTML = '<option value="">Erro ao carregar empresas do Supabase</option>';
   }
   };
-  window.initEmpresasSupabaseCockpit();
+  window.initEmpresasSupabaseCockpit(); if (client && client.auth && typeof client.auth.onAuthStateChange === "function") { client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") window.initEmpresasSupabaseCockpit(); }); }
 </script>
 <script>
 (function () {
