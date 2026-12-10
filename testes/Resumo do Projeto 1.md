@@ -1,4 +1,4 @@
-A seguir um resumo do modelo de negócio conforme elaborado até agora. Vamos aprimorar o modelo, o site e as áreas logadas, além das documentações a serem assinadas digitalmente (smart-contracts).
+﻿A seguir um resumo do modelo de negócio conforme elaborado até agora. Vamos aprimorar o modelo, o site e as áreas logadas, além das documentações a serem assinadas digitalmente (smart-contracts).
 Modelo de Negócio e Proposta de Valor (Business Brokers Brasil)
 A Business Brokers Brasil (BBB) opera como uma boutique digital de Fusões e Aquisições (M&A) 100% AI-Native com supervisão humana (Human-in-the-Loop), focada em democratizar e acelerar operações de compra, venda e capitalização de PMEs no Brasil. O modelo combina a velocidade de agentes autônomos de Inteligência Artificial — reduzindo o ciclo de diagnóstico, Valuation e Infomemo (CIM) de cerca de 30 dias para menos de 48 horas — com a validação técnica de contadores (CRC), advogados (OAB) e Advisors M&A.
 Pilares de Atuação
@@ -32,7 +32,7 @@ Ficou estabelecido como diretriz de produto que os nomes humanos dos agentes sã
 OHANA / Onboarding & Curadoria / Valida CNPJ na Receita Federal, audita a narrativa do Histórico (500–3.000 caracteres e preservação de anonimato), verifica formatos/peso do Mosaico de Imagens (mín. 5, máx. 20) e checa coerência entre equipe e folha salarial.
 ERICO / Triagem Contábil / Executa OCR/parsing nos Passos 1 e 2 sobre DREs, balancetes, extratos PJ e CNDs; valida tipologia e CNPJ do arquivo, recusa documentos incorretos e concilia receita declarada com movimentação bancária.
 NORMAN / Normalização de EBITDA / Mapeia despesas não operacionais/pessoais dos sócios e eventos não recorrentes na base auditada, calculando o EBITDA Ajustado/Normalizado com notas explicativas.
-VERÔNICA / Valuation & Modelagem / Aplica metodologias de avaliação (Fluxo de Caixa Descontado, múltiplos setoriais e valor patrimonial) na Etapa 3 para definir o Valuation Range do negócio.
+VANESSA / Valuation & Modelagem / Aplica metodologias de avaliação (Fluxo de Caixa Descontado, múltiplos setoriais e valor patrimonial) na Etapa 3 para definir o Valuation Range do negócio.
 RAFAELA / Redator de Teaser & CIM / Sintetiza os dados financeiros e operacionais para gerar automaticamente o Teaser Cego (anônimo) e o Memorando de Informações (Infomemo/CIM) completo.
 JOAQUIM / Jurídico, LGPD & Contratos / Registra logs de consentimento LGPD (IP/timestamp) e gerencia assinaturas em duas camadas via D4Sign/Clicksign: Assinatura Eletrônica Simples no NDA (Passo 1, foro Caxias do Sul/RS) e Certificado Digital ICP-Brasil no Mandato de Intermediação (Passo 4).
 MARIS / Matchmaker Buy-Side / Cruza teses de investimento de compradores na Etapa 5, calcula o Match Score e conduz abordagens iniciais anônimas.

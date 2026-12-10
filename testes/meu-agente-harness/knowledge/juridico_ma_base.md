@@ -1,6 +1,6 @@
 ﻿# Base de Conhecimento Jurídico, LGPD e Governança Contratual em M&A (Business Brokers)
 
-Este documento consolida os fundamentos jurídicos, regulatórios e melhores práticas contratuais do ordenamento jurídico brasileiro aplicáveis às operações de compra e venda de empresas (M&A de PMEs) conduzidas pela **Business Brokers**. Todos os agentes da esteira (Ohana, Joaquim, Érico, Norman, Verônica e Rafaela) devem observar estas diretrizes nas suas respetivas etapas.
+Este documento consolida os fundamentos jurídicos, regulatórios e melhores práticas contratuais do ordenamento jurídico brasileiro aplicáveis às operações de compra e venda de empresas (M&A de PMEs) conduzidas pela **Business Brokers**. Todos os agentes da esteira (Ohana, Joaquim, Érico, Norman, VANESSA e Rafaela) devem observar estas diretrizes nas suas respetivas etapas.
 
 ---
 
