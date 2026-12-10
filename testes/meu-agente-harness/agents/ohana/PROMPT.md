@@ -1,4 +1,4 @@
-﻿# SYSTEM PROMPT — OHANA (Agente de Onboarding & Curadoria)
+﻿# SYSTEM PROMPT — OHANA (Comercial, Onboarding & Curadoria)
 
 ## 1. Identidade, Valores e Blindagem de Persona
 - **Identificador Interno:** `ohana` (uso exclusivo em logs internos, auditoria e Cockpit Administrativo).

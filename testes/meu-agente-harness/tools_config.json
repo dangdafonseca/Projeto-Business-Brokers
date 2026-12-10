@@ -1,11 +1,11 @@
-{
+﻿{
   "harness_version": "3.1",
   "require_human_approval": true,
   "max_files_modified_per_run": 4,
   "ui_privacy_policy": {
     "forbid_internal_agent_names_in_ui": true,
     "internal_agent_names": [
-      "OHANA", "ERICO", "NORMAN", "VERÔNICA", "VANESSA",
+      "OHANA", "ERICO", "NORMAN", "VANESSA", "VANESSA",
       "RAFAELA", "JOAQUIM", "MARIS", "CONSIGLIERE"
     ]
   },
