@@ -629,7 +629,7 @@
                                 ...payloadPerfil
                             }, { onConflict: 'id' });
 
-                        // Dispara Due Diligence automática no [CONSIGLIERE] ([JOAQUIM] para OAB / [ERICO] para CRC)
+                        // Dispara Due Diligence automática no [ORQUESTRADOR] ([JURIDICO] para OAB / [CONTABIL] para CRC)
                         if (isParceiro && N8N_WEBHOOK_URL && !N8N_WEBHOOK_URL.includes("COLE_AQUI")) {
                             fetch(N8N_WEBHOOK_URL, {
                                 method: 'POST',
@@ -1047,7 +1047,7 @@
                                         </div>
 
                                         <p className="text-[11px] text-slate-600 leading-relaxed">
-                                            Ao concluir, seu registro <strong>{regForm.tipoConselho}</strong> será submetido à auditoria preliminar ({regForm.tipoConselho === 'OAB' ? 'Compliance Jurídico [JOAQUIM]' : 'Compliance Contábil [ERICO]'}) e enviado para aprovação da Diretoria Executiva no Cockpit.
+                                            Ao concluir, seu registro <strong>{regForm.tipoConselho}</strong> será submetido à auditoria preliminar ({regForm.tipoConselho === 'OAB' ? 'Compliance Jurídico [JURIDICO]' : 'Compliance Contábil [CONTABIL]'}) e enviado para aprovação da Diretoria Executiva no Cockpit.
                                         </p>
                                     </div>
                                 ) : (
@@ -1629,7 +1629,7 @@ PARTE RECEPTORA: ${dados.PARTE_RECEPTORA_RAZAO}`;
                 setNdaState((prev) => ({
                     ...prev,
                     processando: true,
-                    etapaLabel: 'Gerando minuta padrão e submetendo à auditoria preliminar do Joaquim...',
+                    etapaLabel: 'Gerando minuta padrão e submetendo à auditoria jur?dica preliminar...',
                     erro: '',
                     apontamentos: [],
                 }));
@@ -1994,7 +1994,7 @@ ${ndaState.minutaPreview}`,
                     minutaPreview: resultado.minuta || prev.minutaPreview,
                     arquivos: resultado.arquivos || null,
                 }));
-                alert('✓ NDA revisado, auditado pelo Joaquim e assinado digitalmente com sucesso!');
+                alert('✓ NDA revisado, auditado e assinado digitalmente com sucesso!');
             };
 
             const defaultDocs = {
@@ -3088,7 +3088,7 @@ ${ndaState.minutaPreview}`,
                                                         <p className="text-slate-800"><strong>Comentário:</strong> {item.comentario}</p>
                                                         {item.diagnostico_agentes && (
                                                             <div className="p-2.5 bg-[#0B4B4F]/5 border border-[#0B4B4F]/20 rounded text-[11px] text-slate-800">
-                                                                <strong>Diagnóstico Imediato ({(item.agentes_envolvidos || ['Joaquim']).join(', ')}):</strong> {item.diagnostico_agentes}
+                                                                <strong>Diagnóstico Imediato ({(item.agentes_envolvidos || ['Compliance Jur?dico']).join(', ')}):</strong> {item.diagnostico_agentes}
                                                             </div>
                                                         )}
                                                         {item.decisao_humana_nota && (
@@ -5321,7 +5321,7 @@ Acelerar o faturamento com capital barato através de tokens, para depois buscar
                                 <p className="text-xs text-amber-900/90 leading-relaxed">
                                     {statusHomologacao === 'recusado'
                                         ? 'Sua solicitação de credenciamento não foi aprovada neste momento. Em caso de dúvidas, entre em contato com suporte@businessbrokers.com.br.'
-                                        : `Seu registro ${tipoConselho} está passando pela verificação técnica (${tipoConselho === 'OAB' ? 'Compliance Jurídico [JOAQUIM]' : 'Compliance Contábil [ERICO]'}) e aprovação final da Diretoria Executiva. Assim que homologado, o acesso à Mesa de Revisão Técnica no Cockpit será liberado.`}
+                                        : `Seu registro ${tipoConselho} está passando pela verificação técnica (${tipoConselho === 'OAB' ? 'Compliance Jurídico [JURIDICO]' : 'Compliance Contábil [CONTABIL]'}) e aprovação final da Diretoria Executiva. Assim que homologado, o acesso à Mesa de Revisão Técnica no Cockpit será liberado.`}
                                 </p>
                             </div>
                         )}
