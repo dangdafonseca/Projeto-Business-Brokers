@@ -108,7 +108,10 @@ def handle_joaquim_post(path: str, payload: dict):
             or (flags_ohana.get("cpf_in_qsa") is False)
         )
         if exige_conjunta and texto:
-            nota = "\n\n[ALERTA SOCIETÁRIO OHANA]: Exigir assinatura conjunta de sócio administrador ou procuração com poderes específicos."
+            nota = (
+                "\n\n[ALERTA SOCIETÁRIO OHANA]: Exigir assinatura conjunta de sócio administ"
+                "rador ou procuração com poderes específicos."
+            )
             if nota.strip() not in texto:
                 texto += nota
 
@@ -221,13 +224,15 @@ def _atualizar_supabase_d4sign(d4sign_uuid: str, status_assinatura: str, contrat
     except Exception as exc:
         return {"atualizado_supabase": False, "erro": str(exc)}
 
+
 def _enviar_documento_d4sign(payload: dict) -> tuple[int, dict]:
     d4_url = (os.environ.get("D4SIGN_API_URL") or "https://secure.d4sign.com.br/api/v1").rstrip("/")
     d4_token = os.environ.get("D4SIGN_TOKEN") or ""
     d4_crypt = os.environ.get("D4SIGN_CRYPT_KEY") or ""
     cofre_uuid = payload.get("cofre_uuid") or os.environ.get("D4SIGN_SAFE_UUID") or ""
     contrato_id = payload.get("contrato_id")
-    slug_projeto = re.sub(r"[^a-z0-9-]+", "-", str(payload.get("slug_projeto") or "projeto-sell-side").lower()).strip("-")
+    slug_projeto = re.sub(r"[^a-z0-9-]+", "-",
+                     str(payload.get("slug_projeto") or "projeto-sell-side").lower()).strip("-")
     pdf_rel = payload.get("caminho_pdf") or f"projeto/{slug_projeto}/biblioteca-pdf/CONTRATO_JOAQUIM.pdf"
     pdf_abs = ROOT_DIR / pdf_rel
 
@@ -261,7 +266,10 @@ def _enviar_documento_d4sign(payload: dict) -> tuple[int, dict]:
         d4_data = json.loads(resp.read().decode("utf-8") or "{}")
 
     doc_uuid = d4_data.get("uuid") or d4_data.get("key") or ""
-    sb_res = _atualizar_supabase_d4sign(doc_uuid, "pendente", contrato_id=contrato_id) if doc_uuid else {"atualizado_supabase": False}
+    sb_res = (
+        _atualizar_supabase_d4sign(doc_uuid, "pendente", contrato_id=contrato_id)
+        if doc_uuid else {"atualizado_supabase": False}
+    )
     return 200, {
         "status": "enviado_d4sign",
         "d4sign_uuid": doc_uuid,
@@ -270,6 +278,7 @@ def _enviar_documento_d4sign(payload: dict) -> tuple[int, dict]:
         "supabase": sb_res,
     }
 
+
 def _receber_webhook_d4sign(payload: dict) -> tuple[int, dict]:
     doc_uuid = str(payload.get("uuid") or payload.get("uuid_doc") or payload.get("d4sign_uuid") or "").strip()
     contrato_id = payload.get("contrato_id")
@@ -277,7 +286,11 @@ def _receber_webhook_d4sign(payload: dict) -> tuple[int, dict]:
     if not doc_uuid and not contrato_id:
         return 400, {"erro": "Informe uuid/d4sign_uuid ou contrato_id no callback da D4Sign"}
 
-    novo_status = "assinado_d4sign" if any(k in evento for k in ("assin", "finaliz", "conclu", "signed", "done", "4")) else "pendente"
+    novo_status = (
+        "assinado_d4sign"
+        if any(k in evento for k in ("assin", "finaliz", "conclu", "signed", "done", "4"))
+        else "pendente"
+    )
     sb_res = _atualizar_supabase_d4sign(doc_uuid, novo_status, contrato_id=contrato_id)
     return 200, {
         "status": "ok",

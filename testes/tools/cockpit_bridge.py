@@ -2,7 +2,7 @@ from http.server import ThreadingHTTPServer
 """Ponte HTTP local entre o Cockpit Admin (cockpit.html) e os agentes/motor do Business Brokers."""
 
 from datetime import datetime
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler
 import json
 from pathlib import Path
 import urllib.error
