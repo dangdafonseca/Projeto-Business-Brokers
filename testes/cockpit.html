@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -2716,8 +2716,40 @@
     });
 
     document.querySelectorAll('.btn-agent-ping').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const agent = btn.dataset.agent;
+        const cleanProfileId = state.selectedUserId || null;
+
+        if (agent === 'Consigliere') {
+          appendActivityLog(`<strong>[Orquestração]</strong> Disparando Rota 5 (VDR, Due Diligence &amp; LOI/SPA) para <strong>${escapeHtml(state.projectName)}</strong>...`, 'Consigliere');
+          showToast('A acionar Consigliere (Rota 5)...');
+          try {
+            const resp = await fetch('https://businessbrokersbrasil.app.n8n.cloud/webhook/business-brokers-fluxo', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                rota: 'rota_5',
+                origem: 'cockpit_mesa_multiagente',
+                profile_id: cleanProfileId,
+                nome_projeto: state.projectName || null,
+                etapa_atual: 'VDR e Due Diligence / Fechamento'
+              })
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            appendActivityLog(`<strong>[Consigliere]</strong> Rota 5 executada — aguardando aprovação humana (<code>pending_human_approval</code>).`, 'Consigliere');
+            showToast('Rota 5 enviada ao Consigliere com sucesso.');
+            if (typeof supabaseClient !== 'undefined' && supabaseClient && cleanProfileId) {
+              const { data: prof } = await supabaseClient.from('profiles').select('curadoria_handoff').eq('id', cleanProfileId).maybeSingle();
+              const { data: logs } = await supabaseClient.from('agent_logs').select('*').order('created_at', { ascending: false }).limit(10);
+              window.__BBB_LATEST_CONSIGLIERE__ = { curadoria_handoff: prof?.curadoria_handoff || null, agent_logs: logs || [] };
+            }
+          } catch (err) {
+            appendActivityLog(`<strong>[Consigliere]</strong> Falha ao acionar Rota 5: ${escapeHtml(err.message || String(err))}.`, 'Consigliere');
+            showToast('Erro ao acionar Consigliere.');
+          }
+          return;
+        }
+
         appendActivityLog(`<strong>[Orquestração]</strong> Parecer/atualização solicitado diretamente ao agente <strong>${escapeHtml(agent)}</strong> (${escapeHtml(state.projectName)}).`, agent);
         showToast(`Solicitação enviada para ${agent}.`);
       });
