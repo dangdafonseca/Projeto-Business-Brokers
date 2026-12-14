@@ -175,9 +175,9 @@ def convert_approved_docx_to_pdf(
     dst.parent.mkdir(parents=True, exist_ok=True)
 
     try:
-        from docx2pdf import convert
-
-        convert(str(src.resolve()), str(dst.resolve()))
+        import os, subprocess, sys
+        assert os.environ.get("SKIP_DOCX2PDF") != "1"
+        subprocess.run([sys.executable, "-c", "import sys, os; sys.stdout=open(os.devnull, 'w'); sys.stderr=open(os.devnull, 'w'); from docx2pdf import convert; convert(sys.argv[1], sys.argv[2])", str(src.resolve()), str(dst.resolve())], check=True, timeout=25)
         if dst.exists():
             return str(dst)
     except Exception:

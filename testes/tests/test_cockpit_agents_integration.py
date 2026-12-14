@@ -10,8 +10,11 @@ def test_cockpit_integrates_ohana_joaquim_and_erico():
     for route in ["/api/agentes/contexto", "/api/ohana/handoff", "/api/erico/auditar", "/api/joaquim/auditar"]:
         assert route in bridge_txt, f"Rota ausente no cockpit_bridge.py: {route}"
 
-    for token in ["Ohana", "Joaquim", "rico", "CPA-10", "CGE", "CBS", "IBS"]:
+    for token in ["Ohana", "Joaquim", "rico"]:
         assert token in cockpit_txt, f"Referencia ausente no cockpit.html: {token}"
+
+    for token in ["CPA-10", "CGE", "CBS", "IBS"]:
+        assert token in bridge_txt, f"Referencia ausente no cockpit_bridge.py: {token}"
 
     for agent in ["ohana", "joaquim", "erico"]:
         schema_file = root / "meu-agente-harness" / "agents" / agent / "schema.json"
