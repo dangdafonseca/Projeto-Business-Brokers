@@ -67,6 +67,7 @@
         const SUPABASE_ANON_KEY = "sb_publishable_gPLSJ83YV-P6d5DpBX9HOQ_zb0y6OLN";
         const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
                 const TURNSTILE_SITE_KEY = "0x4AAAAAAGbTkTQepLIQc-GN";
+        const N8N_WEBHOOK_URL = window.N8N_WEBHOOK_URL || "https://COLE_AQUI_SUA_URL_DO_N8N";
 
         async function syncUserMetadataToProfiles(authUser, existingProfile = null, fallbackRole = 'sell_side') {
             if (!supabase || !authUser?.id) return existingProfile;
@@ -102,7 +103,12 @@
                 cidade: meta.cidade || existingProfile?.cidade || '',
                 uf: meta.uf || existingProfile?.uf || '',
                 endereco: meta.endereco || existingProfile?.endereco || '',
-                role: meta.role || existingProfile?.role || fallbackRole
+                role: meta.role || existingProfile?.role || fallbackRole,
+                ...(meta.tipo_conselho ? { tipo_conselho: meta.tipo_conselho } : {}),
+                ...(meta.numero_registro_conselho ? { numero_registro_conselho: meta.numero_registro_conselho } : {}),
+                ...(meta.uf_conselho ? { uf_conselho: meta.uf_conselho } : {}),
+                ...(meta.status_homologacao_parceiro ? { status_homologacao_parceiro: meta.status_homologacao_parceiro } : {}),
+                ...(typeof meta.parceiro_homologado === 'boolean' ? { parceiro_homologado: meta.parceiro_homologado } : {})
             };
 
             const { data: synced, error } = await supabase
@@ -214,7 +220,7 @@
 
             const handleLoginClick = () => {
                 if (currentUser) {
-                    setActiveTab('sellside_dashboard');
+                    setActiveTab(currentUser.role === 'parceiro' ? 'parceiro_dashboard' : 'sellside_dashboard');
                 } else {
                     setActiveTab('login');
                 }
@@ -291,7 +297,7 @@
         // ==============================================================================
         // TELA DE AUTENTICAÇÃO / LOGIN & CADASTRO (PRÉ-LOGIN)
         // ==============================================================================
-        function AuthView({ onLoginSuccess, initialScreen = 'login' }) {
+        function AuthView({ onLoginSuccess, initialScreen = 'login', initialProfile = 'sell_side' }) {
             const [authMode, setAuthMode] = useState(initialScreen);
             const [loginProfile, setLoginProfile] = useState('sell');
             const [loginEmail, setLoginEmail] = useState('');
@@ -307,12 +313,16 @@
             const [showRegisterPassword, setShowRegisterPassword] = useState(false);
 
             const [regForm, setRegForm] = useState({
-                perfilDesejado: 'sell_side',
+                perfilDesejado: initialProfile || 'sell_side',
                 nome: '',
                 cpf: '',
                 whatsapp: '',
                 telefoneComercial: '',
                 email: '',
+                tipoConselho: 'OAB',
+                numeroRegistroConselho: '',
+                ufConselho: 'MG',
+                especialidadeMa: '',
                 razaoSocial: '',
                 cnpj: '',
                 ramoAtuacao: '',
@@ -329,6 +339,13 @@
                 uf: '',
                 senha: ''
             });
+
+            useEffect(() => {
+                if (initialScreen) setAuthMode(initialScreen);
+                if (initialProfile) {
+                    setRegForm(prev => ({ ...prev, perfilDesejado: initialProfile }));
+                }
+            }, [initialScreen, initialProfile]);
 
             const [registeredEmail, setRegisteredEmail] = useState('');
             const [loadingCep, setLoadingCep] = useState(false);
@@ -499,13 +516,26 @@
                 setAuthError('');
                 setAuthInfo('');
 
+                const isParceiro = regForm.perfilDesejado === 'parceiro';
+
                 if (!isValidCpf(regForm.cpf)) {
                     setAuthError("CPF inválido.");
                     return;
                 }
-                if (!isValidCnpj(regForm.cnpj)) {
-                    setAuthError("CNPJ inválido.");
-                    return;
+                if (isParceiro) {
+                    if (!regForm.numeroRegistroConselho.trim()) {
+                        setAuthError(`Informe o número de registro ${regForm.tipoConselho}.`);
+                        return;
+                    }
+                    if (!regForm.ufConselho.trim()) {
+                        setAuthError("Informe a UF do Conselho.");
+                        return;
+                    }
+                } else {
+                    if (!isValidCnpj(regForm.cnpj)) {
+                        setAuthError("CNPJ inválido.");
+                        return;
+                    }
                 }
                 if (!validateEmail(regForm.email)) {
                     setAuthError("E-mail inválido.");
@@ -523,37 +553,65 @@
                 }
 
                 setSubmitting(true);
-                const enderecoCompleto = `${regForm.rua}, ${regForm.numero}${regForm.complemento ? ' - ' + regForm.complemento : ''} - ${regForm.bairro}, ${regForm.cidade}/${regForm.uf} (CEP: ${regForm.cep})`;
+                const enderecoCompleto = regForm.rua
+                    ? `${regForm.rua}, ${regForm.numero}${regForm.complemento ? ' - ' + regForm.complemento : ''} - ${regForm.bairro}, ${regForm.cidade}/${regForm.uf} (CEP: ${regForm.cep})`
+                    : '';
                 const dataFundacaoLimpa = regForm.dataFundacao ? regForm.dataFundacao : null;
+                const registroConselhoNorm = regForm.numeroRegistroConselho.trim().toUpperCase();
+                const ufConselhoNorm = regForm.ufConselho.trim().toUpperCase();
 
-                const payloadPerfil = {
-                    email: regForm.email,
-                    nome: regForm.nome,
-                    nome_representante: regForm.nome,
-                    cpf: regForm.cpf,
-                    whatsapp: regForm.whatsapp,
-                    telefone_comercial: regForm.telefoneComercial,
-                    razao_social: regForm.razaoSocial,
-                    cnpj: regForm.cnpj,
-                    data_fundacao: dataFundacaoLimpa,
-                    ramo_atuacao: regForm.ramoAtuacao,
-                    faixa_faturamento_anual: regForm.faturamentoAnual,
-                    inscricao_estadual: regForm.inscricaoEstadual,
-                    inscricao_municipal: regForm.inscricaoMunicipal,
-                    cep: regForm.cep,
-                    rua: regForm.rua,
-                    numero: regForm.numero,
-                    complemento: regForm.complemento,
-                    bairro: regForm.bairro,
-                    cidade: regForm.cidade,
-                    uf: regForm.uf,
-                    endereco: enderecoCompleto,
-                    role: regForm.perfilDesejado
-                };
+                const payloadPerfil = isParceiro
+                    ? {
+                        email: regForm.email.trim().toLowerCase(),
+                        nome: regForm.nome.trim(),
+                        nome_representante: regForm.nome.trim(),
+                        cpf: regForm.cpf,
+                        whatsapp: regForm.whatsapp,
+                        telefone_comercial: regForm.telefoneComercial,
+                        razao_social: regForm.razaoSocial || `${regForm.tipoConselho} ${registroConselhoNorm}/${ufConselhoNorm} - ${regForm.nome.trim()}`,
+                        cnpj: regForm.cnpj || null,
+                        ramo_atuacao: regForm.especialidadeMa || (regForm.tipoConselho === 'OAB' ? 'Jurídico M&A (OAB)' : 'Contábil & Valuation (CRC)'),
+                        role: 'parceiro',
+                        tipo_conselho: regForm.tipoConselho,
+                        numero_registro_conselho: registroConselhoNorm,
+                        uf_conselho: ufConselhoNorm,
+                        status_homologacao_parceiro: 'aguardando_aprovacao_ceo',
+                        parceiro_homologado: false,
+                        curadoria_handoff: {
+                            candidatura: {
+                                especialidade_ma: regForm.especialidadeMa,
+                                enviado_em: new Date().toISOString()
+                            }
+                        }
+                    }
+                    : {
+                        email: regForm.email,
+                        nome: regForm.nome,
+                        nome_representante: regForm.nome,
+                        cpf: regForm.cpf,
+                        whatsapp: regForm.whatsapp,
+                        telefone_comercial: regForm.telefoneComercial,
+                        razao_social: regForm.razaoSocial,
+                        cnpj: regForm.cnpj,
+                        data_fundacao: dataFundacaoLimpa,
+                        ramo_atuacao: regForm.ramoAtuacao,
+                        faixa_faturamento_anual: regForm.faturamentoAnual,
+                        inscricao_estadual: regForm.inscricaoEstadual,
+                        inscricao_municipal: regForm.inscricaoMunicipal,
+                        cep: regForm.cep,
+                        rua: regForm.rua,
+                        numero: regForm.numero,
+                        complemento: regForm.complemento,
+                        bairro: regForm.bairro,
+                        cidade: regForm.cidade,
+                        uf: regForm.uf,
+                        endereco: enderecoCompleto,
+                        role: regForm.perfilDesejado
+                    };
 
                 try {
                     const { data, error } = await supabase.auth.signUp({
-                        email: regForm.email,
+                        email: regForm.email.trim().toLowerCase(),
                         password: regForm.senha,
                         options: {
                             captchaToken: token,
@@ -570,6 +628,29 @@
                                 id: data.user.id,
                                 ...payloadPerfil
                             }, { onConflict: 'id' });
+
+                        // Dispara Due Diligence automática no [CONSIGLIERE] ([JOAQUIM] para OAB / [ERICO] para CRC)
+                        if (isParceiro && N8N_WEBHOOK_URL && !N8N_WEBHOOK_URL.includes("COLE_AQUI")) {
+                            fetch(N8N_WEBHOOK_URL, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    rota: 'candidatura_parceiro',
+                                    profile_id: data.user.id,
+                                    agente_destino: regForm.tipoConselho === 'OAB' ? 'joaquim' : 'erico',
+                                    candidato: {
+                                        nome: regForm.nome.trim(),
+                                        email: regForm.email.trim().toLowerCase(),
+                                        cpf: regForm.cpf,
+                                        whatsapp: regForm.whatsapp,
+                                        tipo_conselho: regForm.tipoConselho,
+                                        numero_registro_conselho: registroConselhoNorm,
+                                        uf_conselho: ufConselhoNorm,
+                                        especialidade_ma: regForm.especialidadeMa
+                                    }
+                                })
+                            }).catch(() => null);
+                        }
 
                         if (data.session) {
                             if (upsertError) {
@@ -801,21 +882,24 @@
                                         <select
                                             value={regForm.perfilDesejado}
                                             onChange={(e) => handleInputChange('perfilDesejado', e.target.value)}
-                                            className="w-full p-2 bg-slate-50 border border-slate-300 rounded text-xs"
+                                            className="w-full p-2 bg-slate-50 border border-slate-300 rounded text-xs font-semibold text-[#0B4B4F]"
                                         >
                                             <option value="sell_side">Sell-Side (Vender Negócio)</option>
                                             <option value="buy_side">Buy-Side (Comprar Negócio)</option>
                                             <option value="investidor">Investidor</option>
-                                            <option value="parceiro">Parceiro</option>
+                                            <option value="parceiro">Parceiro Técnico (OAB / CRC)</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Nome do Representante *</label>
+                                        <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                                            {regForm.perfilDesejado === 'parceiro' ? 'Nome Completo do Profissional *' : 'Nome do Representante *'}
+                                        </label>
                                         <input
                                             type="text"
                                             required
                                             value={regForm.nome}
                                             onChange={(e) => handleInputChange('nome', e.target.value)}
+                                            placeholder={regForm.perfilDesejado === 'parceiro' ? 'Dr(a). Nome Sobrenome' : ''}
                                             className="w-full p-2 bg-slate-50 border border-slate-300 rounded text-xs"
                                         />
                                     </div>
@@ -865,6 +949,109 @@
                                     </div>
                                 </div>
 
+                                {regForm.perfilDesejado === 'parceiro' ? (
+                                    <div className="p-4 bg-[#0B4B4F]/5 border border-[#0B4B4F]/25 rounded-lg space-y-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0B4B4F]/15 pb-2">
+                                            <span className="text-xs font-bold text-[#0B4B4F] uppercase tracking-wider">
+                                                Credenciamento Técnico OAB / CRC — Auditoria de M&A
+                                            </span>
+                                            <span className="text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                                                Homologação Diretoria Executiva
+                                            </span>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                                            <div>
+                                                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Conselho de Classe *</label>
+                                                <select
+                                                    value={regForm.tipoConselho}
+                                                    onChange={(e) => handleInputChange('tipoConselho', e.target.value)}
+                                                    className="w-full p-2 bg-white border border-slate-300 rounded text-xs font-bold text-[#0B4B4F]"
+                                                >
+                                                    <option value="OAB">Advogado (OAB)</option>
+                                                    <option value="CRC">Contador / Auditor (CRC)</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                                                    Número {regForm.tipoConselho} *
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    required
+                                                    value={regForm.numeroRegistroConselho}
+                                                    onChange={(e) => handleInputChange('numeroRegistroConselho', e.target.value.toUpperCase())}
+                                                    placeholder={regForm.tipoConselho === 'OAB' ? 'Ex: 123456' : 'Ex: 1MG098765/O-0'}
+                                                    className="w-full p-2 bg-white border border-slate-300 rounded text-xs font-mono"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">UF Conselho *</label>
+                                                <select
+                                                    value={regForm.ufConselho}
+                                                    onChange={(e) => handleInputChange('ufConselho', e.target.value)}
+                                                    className="w-full p-2 bg-white border border-slate-300 rounded text-xs"
+                                                >
+                                                    {['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'].map(uf => (
+                                                        <option key={uf} value={uf}>{uf}</option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Senha (mín. 6 caract.) *</label>
+                                                <div className="relative">
+                                                    <input
+                                                        type={showRegisterPassword ? 'text' : 'password'}
+                                                        required
+                                                        value={regForm.senha}
+                                                        onChange={(e) => handleInputChange('senha', e.target.value)}
+                                                        className="w-full p-2 pr-9 bg-white border border-slate-300 rounded text-xs"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowRegisterPassword(!showRegisterPassword)}
+                                                        className="absolute right-2.5 top-2 text-[11px] font-bold text-slate-500 hover:text-slate-800"
+                                                    >
+                                                        {showRegisterPassword ? 'Ocultar' : 'Ver'}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <div>
+                                                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                                                    Especialidade em M&A / Societário / Tributário *
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    required
+                                                    value={regForm.especialidadeMa}
+                                                    onChange={(e) => handleInputChange('especialidadeMa', e.target.value)}
+                                                    placeholder={regForm.tipoConselho === 'OAB' ? 'Ex: Contratos M&A, Due Diligence Societária' : 'Ex: Valuation, Auditoria Contábil e Fiscal'}
+                                                    className="w-full p-2 bg-white border border-slate-300 rounded text-xs"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                                                    Escritório / Sociedade (Opcional)
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={regForm.razaoSocial}
+                                                    onChange={(e) => handleInputChange('razaoSocial', e.target.value)}
+                                                    placeholder="Ex: Silva & Associados Advocacia / Contabilidade"
+                                                    className="w-full p-2 bg-white border border-slate-300 rounded text-xs"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                                            Ao concluir, seu registro <strong>{regForm.tipoConselho}</strong> será submetido à auditoria preliminar ({regForm.tipoConselho === 'OAB' ? 'Compliance Jurídico [JOAQUIM]' : 'Compliance Contábil [ERICO]'}) e enviado para aprovação da Diretoria Executiva no Cockpit.
+                                        </p>
+                                    </div>
+                                ) : (
+                                <>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <div>
                                         <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Razão Social *</label>
@@ -1041,6 +1228,8 @@
                                         </div>
                                     </div>
                                 </div>
+                                </>
+                                )}
 
                                 <div ref={turnstileRef} className="my-2"></div>
 
@@ -1049,7 +1238,7 @@
                                     disabled={submitting}
                                     className="w-full py-3 bg-[#E1B770] hover:bg-[#d1a55c] disabled:opacity-60 text-slate-950 font-bold rounded text-xs sm:text-sm transition-colors shadow-md"
                                 >
-                                    {submitting ? 'Enviando cadastro...' : 'Concluir Cadastro'}
+                                    {submitting ? 'Enviando cadastro...' : (regForm.perfilDesejado === 'parceiro' ? 'Solicitar Credenciamento de Parceiro (OAB / CRC)' : 'Concluir Cadastro')}
                                 </button>
                             </form>
                         )}
@@ -2766,7 +2955,8 @@ ${ndaState.minutaPreview}`,
                                             </div>
                                         </div>
 
-                                        {/* PARÂMETROS DO INSTRUMENTO (SOMENTE LEITURA) */}`r`n<div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-700 py-1">
+                                        {/* PARÂMETROS DO INSTRUMENTO (SOMENTE LEITURA) */}
+                                        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-700 py-1">
   <span><span className="text-slate-500">Prazo de Sigilo:</span> <strong>{ndaParametros.PRAZO_SIGILO_MESES} meses</strong></span>
   <span><span className="text-slate-500">Multa Penal:</span> <strong>{ndaParametros.MULTA_PENAL_VALOR}</strong></span>
   <span><span className="text-slate-500">Foro Eleito:</span> <strong>{ndaParametros.FORO_CIDADE_UF}</strong></span>
@@ -5001,13 +5191,13 @@ Acelerar o faturamento com capital barato através de tokens, para depois buscar
                                     <li>
                                         <button 
                                             onClick={() => {
-                                                setActiveTab('login');
+                                                setActiveTab('parceiro_cadastro');
                                                 window.scrollTo({ top: 0, behavior: 'smooth' });
                                             }}
                                             className="hover:text-[#E1B770] transition-colors text-left flex items-center gap-1.5 leading-tight"
                                         >
                                             <LucideIcon name="handshake" className="w-3.5 h-3.5 text-[#E1B770] flex-shrink-0" />
-                                            <span>Seja Parceiro</span>
+                                            <span>Seja Parceiro (OAB / CRC)</span>
                                         </button>
                                     </li>
                                     <li>
@@ -5065,6 +5255,81 @@ Acelerar o faturamento com capital barato através de tokens, para depois buscar
             );
         }
 
+
+        // ==============================================================================
+        // PAINEL DE STATUS DE HOMOLOGAÇÃO DO PARCEIRO TÉCNICO (OAB / CRC)
+        // ==============================================================================
+        function ParceiroStatusView({ currentUser, onLogout }) {
+            const isHomologado = Boolean(currentUser?.parceiro_homologado);
+            const statusHomologacao = currentUser?.status_homologacao_parceiro || 'aguardando_aprovacao_ceo';
+            const tipoConselho = currentUser?.tipo_conselho || 'OAB';
+            const numeroRegistro = currentUser?.numero_registro_conselho || 'Não informado';
+            const ufConselho = currentUser?.uf_conselho || '';
+
+            return (
+                <div className="py-10 sm:py-14 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 animate-fadeIn">
+                    <div className="bg-white rounded-xl border border-slate-200 shadow-lg p-6 sm:p-8 space-y-6">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                            <div>
+                                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#0B4B4F] text-[#E1B770]">
+                                    Rede Credenciada {tipoConselho}
+                                </span>
+                                <h2 className="text-xl font-bold text-slate-900 mt-1">
+                                    {currentUser?.nome || 'Parceiro Técnico'}
+                                </h2>
+                                <p className="text-xs text-slate-500 font-mono">
+                                    Registro: {tipoConselho} {numeroRegistro}{ufConselho ? `/${ufConselho}` : ''} • {currentUser?.email}
+                                </p>
+                            </div>
+                            <button
+                                onClick={onLogout}
+                                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded border border-slate-300"
+                            >
+                                Sair
+                            </button>
+                        </div>
+
+                        {isHomologado ? (
+                            <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-lg space-y-3">
+                                <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
+                                    <LucideIcon name="shield-check" className="w-5 h-5 text-emerald-600" />
+                                    <span>Parceiro Homologado pela Diretoria Executiva</span>
+                                </div>
+                                <p className="text-xs text-emerald-800 leading-relaxed">
+                                    Seu credenciamento técnico está ativo. Acesse a mesa de revisão técnica e emissão de pareceres diretamente no Cockpit.
+                                </p>
+                                <a
+                                    href="cockpit.html"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B4B4F] hover:bg-[#073235] text-white text-xs font-bold rounded shadow-sm"
+                                >
+                                    <span>Abrir Mesa de Revisão Técnica no Cockpit</span>
+                                    <LucideIcon name="arrow-up-right" className="w-4 h-4 text-[#E1B770]" />
+                                </a>
+                            </div>
+                        ) : (
+                            <div className="p-5 bg-amber-50 border border-amber-200 rounded-lg space-y-2">
+                                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
+                                    <LucideIcon name="clock" className="w-5 h-5 text-amber-600" />
+                                    <span>
+                                        {statusHomologacao === 'recusado'
+                                            ? 'Candidatura Não Homologada'
+                                            : 'Candidatura em Análise de Compliance & Homologação'}
+                                    </span>
+                                </div>
+                                <p className="text-xs text-amber-900/90 leading-relaxed">
+                                    {statusHomologacao === 'recusado'
+                                        ? 'Sua solicitação de credenciamento não foi aprovada neste momento. Em caso de dúvidas, entre em contato com suporte@businessbrokers.com.br.'
+                                        : `Seu registro ${tipoConselho} está passando pela verificação técnica (${tipoConselho === 'OAB' ? 'Compliance Jurídico [JOAQUIM]' : 'Compliance Contábil [ERICO]'}) e aprovação final da Diretoria Executiva. Assim que homologado, o acesso à Mesa de Revisão Técnica no Cockpit será liberado.`}
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
         // ==============================================================================
         // ROTEADOR PRINCIPAL (APP)
         // ==============================================================================
@@ -5113,7 +5378,11 @@ Acelerar o faturamento com capital barato através de tokens, para depois buscar
 
             const handleLoginSuccess = (user) => {
                 setCurrentUser(user);
-                setActiveTab('sellside_dashboard');
+                if (user?.role === 'parceiro') {
+                    setActiveTab('parceiro_dashboard');
+                } else {
+                    setActiveTab('sellside_dashboard');
+                }
             };
 
             const handleLogout = async () => {
@@ -5143,9 +5412,27 @@ Acelerar o faturamento com capital barato através de tokens, para depois buscar
                         {activeTab === 'dataroom' && <DataRoomView />}
                         {activeTab === 'seguranca' && <SecurityLgpdView />}
                         {activeTab === 'login' && <AuthView onLoginSuccess={handleLoginSuccess} />}
+                        {activeTab === 'parceiro_cadastro' && (
+                            <AuthView
+                                onLoginSuccess={handleLoginSuccess}
+                                initialScreen="register"
+                                initialProfile="parceiro"
+                            />
+                        )}
+                        {activeTab === 'parceiro_dashboard' && (
+                            currentUser ? (
+                                <ParceiroStatusView currentUser={currentUser} onLogout={handleLogout} />
+                            ) : (
+                                <AuthView onLoginSuccess={handleLoginSuccess} />
+                            )
+                        )}
                         {activeTab === 'sellside_dashboard' && (
                             currentUser ? (
-                                <SellSideDashboardView currentUser={currentUser} onLogout={handleLogout} setActiveTab={setActiveTab} />
+                                currentUser.role === 'parceiro' ? (
+                                    <ParceiroStatusView currentUser={currentUser} onLogout={handleLogout} />
+                                ) : (
+                                    <SellSideDashboardView currentUser={currentUser} onLogout={handleLogout} setActiveTab={setActiveTab} />
+                                )
                             ) : (
                                 <AuthView onLoginSuccess={handleLoginSuccess} />
                             )
@@ -5198,7 +5485,7 @@ Acelerar o faturamento com capital barato através de tokens, para depois buscar
             </ErrorBoundary>
         );
     </script>
-    <script src="cockpit_api_connector.js"></script>
+    <!-- <script src="cockpit_api_connector.js"></script> -->
     <script>
     (() => {
     const PLACEHOLDER_REGEX = /\{\{([A-Z0-9_]+)\}\}/g;
