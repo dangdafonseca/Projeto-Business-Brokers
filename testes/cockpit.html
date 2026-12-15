@@ -2507,7 +2507,9 @@
             .eq('ativo', true)
             .maybeSingle();
           if (cockpitUserErr || !cockpitUser) {
-            await supabaseClient.auth.signOut();
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          state.selectedUserId = ''; state.projectName = ''; state.leadRazaoSocial = ''; state.leadCnpj = ''; state.leadRepresentante = '';
+          await supabaseClient.auth.signOut();
             loginError.textContent = 'Acesso negado: utilizador não autorizado em cockpit_usuarios.';
             loginError.style.display = 'block';
             return;
@@ -3453,6 +3455,7 @@ if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.au
 </script>
 </body>
 </html>
+
 
 
 
