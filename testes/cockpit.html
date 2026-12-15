@@ -2604,7 +2604,9 @@
         } catch (e) {}
       }
 
-        if (supabaseClient && state.selectedUserId) {
+        const activeLeadId = state.selectedUserId || (document.getElementById('supabaseLeadSelect') && document.getElementById('supabaseLeadSelect').value) || '';
+        if (activeLeadId) state.selectedUserId = activeLeadId;
+        if (supabaseClient && activeLeadId) {
           const { error: updErr } = await supabaseClient
             .from('profiles')
             .update({ codinome_projeto: val })
@@ -3178,10 +3180,10 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
     if (typeof state === 'object' && state) {
       if (nomeEmpresa) {
         state.leadRazaoSocial = nomeEmpresa;
-        if (!inputProjeto.value.trim() || inputProjeto.value.trim() === 'Projeto Sell-Side') {
-          state.projectName = nomeEmpresa;
-          inputProjeto.value = nomeEmpresa;
-        }
+        const codinomeOuRazao = emp.codinome_projeto || nomeEmpresa;
+        state.projectName = codinomeOuRazao;
+        inputProjeto.value = codinomeOuRazao;
+      
       }
       state.leadCnpj = cnpj;
       state.leadRepresentante = representante;
@@ -3206,7 +3208,7 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
       }
     }
 
-    const previousValue = selectEmpresa.value || (typeof state === 'object' && state && state.selectedUserId) || '';
+    const previousValue = '';
     selectEmpresa.innerHTML = '';
     const optPlaceholder = document.createElement('option');
     optPlaceholder.value = '';
@@ -3216,8 +3218,8 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
     selectEmpresa.appendChild(optPlaceholder);
 
     registros.forEach((emp, idx) => {
-      const label = emp.razao_social || emp.nome_fantasia || emp.codinome_projeto || emp.nome || emp.email || `Empresa ${idx + 1}`;
-      const opt = document.createElement('option');
+      const labelBase = emp.razao_social || emp.nome_fantasia || emp.codinome_projeto || emp.nome || emp.email || `Empresa ${idx + 1}`;
+      const label = (emp.codinome_projeto && emp.codinome_projeto !== labelBase) ? ` ${labelBase} [${emp.codinome_projeto}]` : labelBase;
       opt.value = emp.id != null ? String(emp.id) : String(idx);
       opt.textContent = emp.cnpj ? `${label} (${emp.cnpj})` : label;
       opt.dataset.empresaJson = JSON.stringify(emp);
