@@ -2077,9 +2077,9 @@
       profiles.forEach((p) => {
         const opt = document.createElement('option');
         opt.value = p.id;
-        const nomeEmpresa = p.razao_social || p.nome || p.email || p.id;
+        const nomeEmpresa = p.razao_social || p.nome || p.email || p.id; const codinomeTag = p.codinome_projeto ? ' [' + p.codinome_projeto + ']' : '';
         const cnpj = p.cnpj ? ` • ${p.cnpj}` : '';
-        const ndaFlag = (p.nda_assinado && p.nda_hash) ? ' [NDA ✓]' : ' [NDA Pendente]';
+        opt.textContent = nomeEmpresa + codinomeTag + cnpj;
         opt.textContent = `${nomeEmpresa}${cnpj}${ndaFlag}`;
         sel.appendChild(opt);
       });
@@ -3216,8 +3216,8 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
       ? 'Selecione uma empresa cadastrada...'
       : 'Nenhuma empresa cadastrada encontrada';
     selectEmpresa.appendChild(optPlaceholder);
-
-    registros.forEach((emp, idx) => {
+      const labelBase = emp.razao_social || emp.nome_fantasia || emp.codinome_projeto || emp.nome || emp.email || ('Empresa ' + (idx + 1));
+      const label = (emp.codinome_projeto && emp.codinome_projeto !== labelBase) ? (labelBase + ' [' + emp.codinome_projeto + ']') : labelBase;
       const labelBase = emp.razao_social || emp.nome_fantasia || emp.codinome_projeto || emp.nome || emp.email || `Empresa ${idx + 1}`;
       const label = (emp.codinome_projeto && emp.codinome_projeto !== labelBase) ? ` ${labelBase} [${emp.codinome_projeto}]` : labelBase;
       opt.value = emp.id != null ? String(emp.id) : String(idx);
