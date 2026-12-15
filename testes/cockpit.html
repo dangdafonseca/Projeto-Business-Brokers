@@ -1289,7 +1289,7 @@
           <span>Razão Social: <strong id="metaRazaoSocial">—</strong></span>
           <span>CNPJ: <strong id="metaCnpj">—</strong></span>
           <span>Representante: <strong id="metaRepresentante">—</strong></span>
-          <span>VDR Docs: <strong id="metaVdrCount">0/4 aprovados</strong></span>
+          <span>VDR Docs: <strong id="metaVdrCount">—</strong></span>
         </div>
       </div>
 
@@ -2570,6 +2570,7 @@
     });
 
     document.getElementById('btnLogoutCockpit').addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
       enterLogin();
     });
@@ -3264,15 +3265,16 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
     if (typeof state === 'object' && state) {
       if (nomeEmpresa) {
         state.leadRazaoSocial = nomeEmpresa;
-        const codinomeOuRazao = emp.codinome_projeto || nomeEmpresa;
-        state.projectName = codinomeOuRazao;
-        inputProjeto.value = codinomeOuRazao;
+        const codinomeReal = (emp.codinome_projeto || '').trim();
+        state.projectName = codinomeReal;
+        inputProjeto.value = codinomeReal;
       }
       state.leadCnpj = cnpj;
       state.leadRepresentante = representante;
       if (emp.id) state.selectedUserId = emp.id;
       if (typeof saveState === 'function') saveState();
       if (typeof syncUI === 'function') syncUI();
+      if (typeof window.syncProjectNameFieldState === 'function') window.syncProjectNameFieldState();
     }
   };
 
@@ -3309,20 +3311,55 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
       selectEmpresa.appendChild(opt);
     });
 
-    if (previousValue && Array.from(selectEmpresa.options).some(o => o.value === String(previousValue))) {
-      selectEmpresa.value = String(previousValue);
-      selectEmpresa.dispatchEvent(new Event('change'));
+  const limparSelecaoEmpresaUI = () => {
+    if (typeof state === 'object' && state) {
+      state.selectedUserId = '';
+      state.projectName = '';
+      state.leadRazaoSocial = '';
+      state.leadCnpj = '';
+      state.leadRepresentante = '';
     }
+    inputProjeto.value = '';
+    inputProjeto.disabled = true;
+    inputProjeto.placeholder = 'Selecione uma empresa antes...';
+    inputProjeto.style.borderColor = '';
+    const btnSalvar = document.getElementById('btnSalvarProjeto');
+    if (btnSalvar) btnSalvar.disabled = true;
+    const alertBox = document.getElementById('projectNameAlert');
+    if (alertBox) alertBox.style.display = 'none';
+    const ndaBadge = document.getElementById('leadNdaBadge');
+    if (ndaBadge) ndaBadge.style.display = 'none';
+    const rEl = document.getElementById('metaRazaoSocial');
+    const cEl = document.getElementById('metaCnpj');
+    const repEl = document.getElementById('metaRepresentante');
+    const vdrEl = document.getElementById('metaVdrCount');
+    if (rEl) rEl.textContent = '—';
+    if (cEl) cEl.textContent = '—';
+    if (repEl) repEl.textContent = '—';
+    if (vdrEl) vdrEl.textContent = '—';
+  };
 
-    if (!selectEmpresa.dataset.boundEmpresasChange) {
-      selectEmpresa.dataset.boundEmpresasChange = '1';
-      selectEmpresa.addEventListener('change', (ev) => {
-        const chosen = ev.target.selectedOptions && ev.target.selectedOptions[0];
-        if (!chosen || !chosen.dataset.empresaJson) return;
-        try {
-          aplicarEmpresaNoProjeto(JSON.parse(chosen.dataset.empresaJson));
-        } catch (e) {}
-      });
+  if (previousValue && Array.from(selectEmpresa.options).some(o => o.value === String(previousValue))) {
+    selectEmpresa.value = String(previousValue);
+    selectEmpresa.dispatchEvent(new Event('change'));
+  } else {
+    selectEmpresa.value = '';
+    limparSelecaoEmpresaUI();
+  }
+
+  if (!selectEmpresa.dataset.boundEmpresasChange) {
+    selectEmpresa.dataset.boundEmpresasChange = '1';
+    selectEmpresa.addEventListener('change', (ev) => {
+      const chosen = ev.target.selectedOptions && ev.target.selectedOptions[0];
+      if (!chosen || !chosen.dataset.empresaJson) {
+        limparSelecaoEmpresaUI();
+        return;
+      }
+      try {
+        aplicarEmpresaNoProjeto(JSON.parse(chosen.dataset.empresaJson));
+      } catch (e) {}
+    });
+  }
     }
   } catch (err) {
     selectEmpresa.innerHTML = '<option value="">Erro ao carregar empresas do Supabase</option>';
@@ -3485,6 +3522,7 @@ if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.au
 </script>
 </body>
 </html>
+
 
 
 
