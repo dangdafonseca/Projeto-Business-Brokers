@@ -2604,14 +2604,24 @@
         } catch (e) {}
       }
 
-      if (supabaseClient && state.selectedUserId) {
-        try {
-          await supabaseClient
+        if (supabaseClient && state.selectedUserId) {
+          const { error: updErr } = await supabaseClient
             .from('profiles')
             .update({ codinome_projeto: val })
             .eq('id', state.selectedUserId);
-        } catch (e) {}
-      }
+          if (updErr) {
+            appendActivityLog(`<strong>[Projeto]</strong> Falha ao persistir codinome no Supabase: <code>${escapeHtml(updErr.message || updErr.code || 'erro')}</code>.`, 'Projeto');
+            showToast(`Erro ao salvar no Supabase: ${updErr.message || 'verifique permissao/coluna'}`);
+            return;
+          }
+          if (Array.isArray(profilesCache)) {
+            profilesCache = profilesCache.map((p) => String(p.id) === String(state.selectedUserId) ? { ...p, codinome_projeto: val } : p);
+            populateLeadSelector(profilesCache);
+          }
+        }
+        state.projectName = val;
+        const projInputEl = document.getElementById('projectNameInput');
+        if (projInputEl) projInputEl.value = val;
 
       appendActivityLog(`<strong>[Projeto]</strong> Nome interno atualizado para <strong>${escapeHtml(val)}</strong>.`, 'Projeto');
       showToast(`Projeto "${val}" salvo para todos os agentes.`);
