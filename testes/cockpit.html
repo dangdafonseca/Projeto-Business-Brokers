@@ -3160,9 +3160,9 @@
       showToast('Atualização Sell-Side aplicada.');
     });
 
-    document.getElementById('btnAprovarRevisao').addEventListener('click', () => {
-      const inst = document.getElementById('consigliereInstrucao').value.trim();
-      document.getElementById('consigliereStatusBody').textContent =
+    document.getElementById('btnAprovarRevisao')?.addEventListener('click', () => {
+      const inst = (document.getElementById('consigliereInstrucao')?.value || '').trim();
+      if (document.getElementById('consigliereStatusBody')) if (document.getElementById('consigliereStatusBody')) document.getElementById('consigliereStatusBody').textContent =
         `Base ${state.baseVersion} aprovada pelo Admin. Cenário alternativo hipotético gerado para maximização de valuation de ${state.projectName}.`;
       appendActivityLog(
         `<strong>[Consigliere]</strong> Revisão aprovada pelo Admin; cenário alternativo gerado e mesa de agentes liberada${inst ? ` (Instrução: ${escapeHtml(inst)})` : ''}.`,
@@ -3171,8 +3171,8 @@
       showToast('Revisão aprovada e cenário alternativo gerado pelo Consigliere.');
     });
 
-    document.getElementById('btnAjustarMesa').addEventListener('click', () => {
-      const inst = document.getElementById('consigliereInstrucao').value.trim();
+    document.getElementById('btnAjustarMesa')?.addEventListener('click', () => {
+      const inst = (document.getElementById('consigliereInstrucao')?.value || '').trim();
       appendActivityLog(
         `<strong>[Consigliere]</strong> Ajuste de mesa solicitado pelo Admin${inst ? `: "${escapeHtml(inst)}"` : ''}.`,
         'Mesa'
@@ -3180,7 +3180,7 @@
       showToast('Ajuste de mesa registrado para o Consigliere.');
     });
 
-    document.getElementById('btnRejeitarConsigliere').addEventListener('click', () => {
+    document.getElementById('btnRejeitarConsigliere')?.addEventListener('click', () => {
       appendActivityLog('<strong>[Consigliere]</strong> Proposta/cenário alternativo rejeitado pelo Admin.', 'Bloqueio');
       showToast('Parecer do Consigliere rejeitado.');
     });
@@ -3357,8 +3357,8 @@
   <script>
 (() => {
   const TAB_DISPLAY_MODE = {
-    'tab-administracao-bbb': 'block',
-    'tab-mesa': 'block'
+    'tab-administracao-bbb': 'flex',
+    'tab-mesa': 'flex'
   };
 
   function resolveTabId(input) {
@@ -3403,7 +3403,7 @@
     document.querySelectorAll('.tab-pane').forEach((pane) => {
       const isTarget = pane.id === tabId;
       pane.classList.toggle('active', isTarget);
-      pane.style.display = isTarget ? (TAB_DISPLAY_MODE[tabId] || 'block') : 'none';
+      pane.style.display = isTarget ? (TAB_DISPLAY_MODE[tabId] || 'flex') : 'none';
     });
 
     document.querySelectorAll('[data-tab-target], [data-tab]').forEach((trigger) => {
