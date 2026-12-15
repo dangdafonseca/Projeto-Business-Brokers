@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -1595,7 +1595,7 @@
         <button type="button" id="btnDomainBuySide" class="cockpit-main-tab" role="tab" aria-selected="false">BUY-SIDE</button>
         <button type="button" id="btnDomainInvestidores" class="cockpit-main-tab" role="tab" aria-selected="false">INVESTIDORES</button>
         <button type="button" id="btnDomainParceiros" class="cockpit-main-tab" role="tab" aria-selected="false">PARCEIROS</button>
-        <button type="button" id="btnDomainAdminBBB" class="cockpit-main-tab" role="tab" aria-selected="false">ADMINISTRAÇÃO BBB</button>
+        <button type="button" id="btnDomainAdminBBB" class="cockpit-main-tab" role="tab" aria-selected="false" data-domain="administracao-bbb">ADMINISTRAÇÃO BBB</button>
       </div>
 
       <div id="projetoToolbarCard" class="projeto-toolbar-card">
@@ -3470,6 +3470,33 @@
     }
     alertBox.textContent = 'Aviso de dados: ' + (message || 'Não foi possível carregar os lançamentos no momento.');
   };
+})();
+</script>
+<script>
+/* ADMIN_BBB_TAB_FIX_APPLIED */
+(function() {
+  const adminBtn = document.getElementById('btnDomainAdminBBB');
+  if (adminBtn && !adminBtn.dataset.adminBound) {
+    adminBtn.dataset.adminBound = '1';
+    adminBtn.addEventListener('click', function(ev) {
+      ev.preventDefault();
+      document.querySelectorAll('.cockpit-main-tab').forEach(function(btn) {
+        const isAdmin = btn.id === 'btnDomainAdminBBB';
+        btn.classList.toggle('active', isAdmin);
+        btn.setAttribute('aria-selected', isAdmin ? 'true' : 'false');
+      });
+      if (typeof window.setMainDomain === 'function') {
+        window.setMainDomain('administracao-bbb');
+      } else if (typeof window.activateTab === 'function') {
+        window.activateTab('tab-administracao-bbb');
+      }
+      const pane = document.getElementById('tab-administracao-bbb');
+      if (pane) {
+        pane.classList.add('active');
+        pane.style.display = 'flex';
+      }
+    });
+  }
 })();
 </script>
 </body>
