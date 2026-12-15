@@ -1410,6 +1410,31 @@
     color: #ecfdf5 !important;
   }
 </style>
+<style id="cockpit-buttons-flat-min-radius">
+  #cockpitDashboardView button,
+  #cockpitDashboardView .btn-sair,
+  #cockpitDashboardView .btn-enviar-comando,
+  #cockpitDashboardView .btn-exportar-estado,
+  #cockpitDashboardView .btn-salvar-projeto,
+  #cockpitDashboardView .btn-cons-primary,
+  #cockpitDashboardView .btn-cons-secondary,
+  #cockpitDashboardView .btn-cons-danger,
+  #cockpitDashboardView .btn-publish-vitrine,
+  #cockpitDashboardView .btn-congelar,
+  #cockpitDashboardView .btn-aplicar-revisao,
+  #cockpitDashboardView .btn-agent-ping,
+  #cockpitDashboardView .doc-action-btn,
+  #cockpitDashboardView .tab-btn,
+  #cockpitDashboardView .cockpit-main-tab,
+  #cockpitDashboardView .stage-pill {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 2px !important;
+  }
+  #cockpitDashboardView #leadNdaBadge {
+    color: #050505 !important;
+  }
+</style>
 </head>
 <body>
 
@@ -1490,9 +1515,12 @@
     </div>
 
     <div class="cockpit-container">
-      <!-- Seletor Principal de Domínio Pós-Login: Projetos vs. Administração BBB -->
+      <!-- Seletor Principal de Domínio Pós-Login -->
       <div class="cockpit-main-tabs" role="tablist" aria-label="Áreas do Cockpit">
-        <button type="button" id="btnDomainProjetos" class="cockpit-main-tab active" role="tab" aria-selected="true">PROJETOS</button>
+        <button type="button" id="btnDomainProjetos" class="cockpit-main-tab active" role="tab" aria-selected="true">PROJETOS SELL-SIDE</button>
+        <button type="button" id="btnDomainBuySide" class="cockpit-main-tab" role="tab" aria-selected="false">BUY-SIDE</button>
+        <button type="button" id="btnDomainInvestidores" class="cockpit-main-tab" role="tab" aria-selected="false">INVESTIDORES</button>
+        <button type="button" id="btnDomainParceiros" class="cockpit-main-tab" role="tab" aria-selected="false">PARCEIROS</button>
         <button type="button" id="btnDomainAdminBBB" class="cockpit-main-tab" role="tab" aria-selected="false">ADMINISTRAÇÃO BBB</button>
       </div>
 
@@ -1543,6 +1571,7 @@
           <button type="button" class="tab-btn" data-tab="atividades">Atividades &amp; Comandos</button>
         </nav>
 
+        <!-- 1. VISAO EXECUTIVA (KPIs) -->
         <!-- KPIs -->
         <div class="kpi-grid">
           <div class="kpi-card">
@@ -1567,7 +1596,7 @@
           </div>
         </div>
 
-        <!-- TAB 1: ESTEIRA SELL-SIDE & VITRINE GATE -->
+        <!-- TAB 1: ESTEIRA SELL-SIDE & VITRINE GATE (PRIORIDADE OPERACIONAL) -->
         <div id="tab-esteira" class="tab-pane active">
           <div class="main-split">
             <!-- Coluna Esquerda: Esteira Sell-Side -->
@@ -1713,21 +1742,6 @@
               <div class="consigliere-title">Consigliere &bull; Co-Plano VDR/SOV/SPA, Filtro Final &amp; Coesão Alternativo</div>
               <div class="consigliere-tag">TEMPO REAL &bull; GOVERNANÇA REVISÃO DE ADMIN</div>
             </div>
-            <div class="consigliere-body" id="consigliereStatusBody">
-              Base v1.0 congelada. Com a aprovação da revisão do Admin, Consigliere gera também cenário alternativo hipotético para elevar o valor do projeto.
-            </div>
-            <div class="field-mini" style="margin-top: 2px;">
-              <label for="consigliereInstrucao">Ajustar ou solicitar instrução para a mesa de agentes:</label>
-              <input type="text" id="consigliereInstrucao" placeholder="Ex.: priorizar revisão fiscal com Érico e Norman antes do VDR..." />
-            </div>
-            <div class="consigliere-actions">
-              <button type="button" id="btnAprovarRevisao" class="btn-cons-primary">Aceitar &amp; Continuar Mesa de Agentes</button>
-              <button type="button" id="btnAjustarMesa" class="btn-cons-secondary">Ajustar Mesa</button>
-              <button type="button" id="btnRejeitarConsigliere" class="btn-cons-danger">Rejeitar Consigliere</button>
-            </div>
-          </div>
-        </div>
-
         <!-- TAB 2: APROVAÇÕES NDA & CLÁUSULAS (HUMAN-IN-THE-LOOP SINCRONIZADO COM INDEX.HTML) -->
         <div id="tab-aprovacoes" class="tab-pane">
           <div class="panel">
@@ -1908,6 +1922,67 @@
         </div>
       </div>
 
+      <!-- ABA BUY-SIDE -->
+      <div id="tab-buy-side" class="tab-pane">
+        <div class="panel">
+          <div class="panel-title">BUY-SIDE &bull; MANDATOS DE AQUISI&Ccedil;&Atilde;O E VARREDURA</div>
+          <div class="panel-desc">Acompanhamento de compradores estrat&eacute;gicos, tese de aquisi&ccedil;&atilde;o e libera&ccedil;&atilde;o p&oacute;s-Vitrine Gate.</div>
+          <div class="stage-item">
+            <div>
+              <div class="stage-title">Mapeamento de Compradores &amp; Tese Buy-Side</div>
+              <div class="stage-agents">Inicia ap&oacute;s publica&ccedil;&atilde;o do projeto na Vitrine e alinhamento de mandato comprador.</div>
+            </div>
+            <span class="stage-pill">Em Estrutura&ccedil;&atilde;o</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA INVESTIDORES -->
+      <div id="tab-investidores" class="tab-pane">
+        <div class="panel">
+          <div class="panel-title">INVESTIDORES &bull; QUALIFICA&Ccedil;&Atilde;O, NDA E ACESSO A OPORTUNIDADES</div>
+          <div class="panel-desc">Gest&atilde;o da base de investidores, perfil de cheque/setor, assinatura de NDA e libera&ccedil;&atilde;o de materiais.</div>
+          <div class="stage-item">
+            <div>
+              <div class="stage-title">Pipeline de Investidores &amp; Acesso VDR / Teaser</div>
+              <div class="stage-agents">Controle de elegibilidade, sigilo e avan&ccedil;o para rodada de interesse.</div>
+            </div>
+            <span class="stage-pill">Em Estrutura&ccedil;&atilde;o</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA PARCEIROS (HUMANOS OAB / CRC: CADASTRO/HOMOLOGAÇÃO, REVISÃO DO PROCESSO DA IA E ASSINATURA COM REGISTRO) -->
+      <div id="tab-parceiros" class="tab-pane">
+        <div class="panel">
+          <div class="panel-title">PARCEIROS T&Eacute;CNICOS (OAB / CRC) &bull; HOMOLOGA&Ccedil;&Atilde;O, REVIS&Atilde;O E ASSINATURA</div>
+          <div class="panel-desc">Profissionais humanos com registro OAB ou CRC cadastrados via portal que, ap&oacute;s nossa aprova&ccedil;&atilde;o, revisam o processo automatizado pelos agentes e assinam documentos com seu registro OAB ou CRC.</div>
+
+          <div class="stage-item">
+            <div>
+              <div class="stage-title">1. Cadastro &amp; Aprova&ccedil;&atilde;o de Credenciamento (OAB / CRC)</div>
+              <div class="stage-agents">Valida&ccedil;&atilde;o do perfil de parceiro cadastrado no portal (tipo de conselho OAB ou CRC, n&uacute;mero, UF e especialidade) e libera&ccedil;&atilde;o administrativa para atuar.</div>
+            </div>
+            <span class="stage-pill">Homologa&ccedil;&atilde;o</span>
+          </div>
+
+          <div class="stage-item">
+            <div>
+              <div class="stage-title">2. Revis&atilde;o Humana do Processo Automatizado pelos Agentes</div>
+              <div class="stage-agents">Confer&ecirc;ncia t&eacute;cnica dos entreg&aacute;veis gerados pelos agentes (auditoria cont&aacute;bil/EBITDA, conformidade societ&aacute;ria/NDA, valuation e dossi&ecirc;/VDR) com registro de parecer e ajustes.</div>
+            </div>
+            <span class="stage-pill">Revis&atilde;o T&eacute;cnica</span>
+          </div>
+
+          <div class="stage-item">
+            <div>
+              <div class="stage-title">3. Assinatura de Documentos com Registro OAB ou CRC</div>
+              <div class="stage-agents">Ap&oacute;s conclus&atilde;o da revis&atilde;o, assinatura formal dos pareceres e documentos habilitados com identifica&ccedil;&atilde;o do registro OAB ou CRC do parceiro respons&aacute;vel.</div>
+            </div>
+            <span class="stage-pill">Assinatura OAB / CRC</span>
+          </div>
+        </div>
+      </div>
       <!-- TAB 6: ADMINISTRAÇÃO BBB • AGENTE AUGUSTO (USO INTERNO EXCLUSIVO) -->
       <div id="tab-administracao-bbb" class="tab-pane">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding:16px;border-radius:12px;background:linear-gradient(135deg,rgba(30,41,59,0.92),rgba(15,23,42,0.96));border:1px solid rgba(245,158,11,0.35);">
@@ -2208,10 +2283,10 @@
       const ndaBadge = document.getElementById('leadNdaBadge');
       if (state.leadNdaAssinado) {
         ndaBadge.textContent = 'NDA: Assinado Digitalmente ✓';
-        ndaBadge.style.color = '#34d399';
+        ndaBadge.style.color = '#050505';
       } else {
         ndaBadge.textContent = 'NDA: Em Revisão / Pendente';
-        ndaBadge.style.color = '#fbbf24';
+        ndaBadge.style.color = '#050505';
       }
 
       if (document.getElementById('headerVersionDisplay')) document.getElementById('headerVersionDisplay').textContent = state.baseVersion;
@@ -3222,33 +3297,60 @@
   }
 
   function setDomainMode(mode) {
-    const adminPane = document.getElementById('tab-administracao-bbb');
+    const btnBuy = document.getElementById('btnDomainBuySide');
+    const btnInv = document.getElementById('btnDomainInvestidores');
+    const btnPar = document.getElementById('btnDomainParceiros');
+    const allMainBtns = [btnDomProj, btnBuy, btnInv, btnPar, btnDomAdmin].filter(Boolean);
+
+    const modeToBtn = {
+      projetos: btnDomProj,
+      'buy-side': btnBuy,
+      investidores: btnInv,
+      parceiros: btnPar,
+      admin: btnDomAdmin
+    };
+    const modeToPaneId = {
+      'buy-side': 'tab-buy-side',
+      investidores: 'tab-investidores',
+      parceiros: 'tab-parceiros',
+      admin: 'tab-administracao-bbb'
+    };
+
+    allMainBtns.forEach((b) => {
+      const isAct = b === modeToBtn[mode];
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-selected', String(isAct));
+    });
+
     const ws = document.getElementById('projetoWorkspaceContainer');
-    if (mode === 'admin') {
-      btnDomAdmin && btnDomAdmin.classList.add('active');
-      btnDomProj && btnDomProj.classList.remove('active');
+    const toolbarCard = document.getElementById('projetoToolbarCard');
+
+    document.querySelectorAll('.tab-pane').forEach((p) => {
+      p.classList.remove('active');
+      p.style.display = 'none';
+    });
+
+    if (mode === 'projetos') {
       if (projetosBar) projetosBar.style.display = 'none';
-      if (projectSelectorBar) projectSelectorBar.style.display = 'none';
-      if (ws) ws.style.display = 'none';
-      document.querySelectorAll('.tab-pane').forEach(p => {
-        p.classList.remove('active');
-        p.style.display = 'none';
-      });
-      if (adminPane) {
-        adminPane.classList.add('active');
-        adminPane.style.display = 'block';
-      }
-      if (typeof carregarFinanceiroAugusto === 'function') carregarFinanceiroAugusto();
-    } else {
-      btnDomProj && btnDomProj.classList.add('active');
-      btnDomAdmin && btnDomAdmin.classList.remove('active');
-      if (projetosBar) projetosBar.style.display = 'none';
+      if (toolbarCard) toolbarCard.style.display = '';
       if (projectSelectorBar) projectSelectorBar.style.display = '';
-      if (adminPane) {
-        adminPane.classList.remove('active');
-        adminPane.style.display = 'none';
-      }
-      syncProjetoWorkspaceVisibility(); syncProjectNameFieldState();
+      syncProjetoWorkspaceVisibility();
+      syncProjectNameFieldState();
+      return;
+    }
+
+    if (projetosBar) projetosBar.style.display = 'none';
+    if (toolbarCard) toolbarCard.style.display = 'none';
+    if (projectSelectorBar) projectSelectorBar.style.display = 'none';
+    if (ws) ws.style.display = 'none';
+
+    const targetPane = document.getElementById(modeToPaneId[mode]);
+    if (targetPane) {
+      targetPane.classList.add('active');
+      targetPane.style.display = 'block';
+    }
+    if (mode === 'admin' && typeof carregarFinanceiroAugusto === 'function') {
+      carregarFinanceiroAugusto();
     }
   }
     function syncProjectNameFieldState() {
@@ -3321,6 +3423,9 @@
 
   btnDomProj && btnDomProj.addEventListener('click', () => setDomainMode('projetos'));
   btnDomAdmin && btnDomAdmin.addEventListener('click', () => setDomainMode('admin'));
+  document.getElementById('btnDomainBuySide')?.addEventListener('click', () => setDomainMode('buy-side'));
+  document.getElementById('btnDomainInvestidores')?.addEventListener('click', () => setDomainMode('investidores'));
+  document.getElementById('btnDomainParceiros')?.addEventListener('click', () => setDomainMode('parceiros'));
 
   const monthInput = document.getElementById('augCompetenciaMes');
   if (monthInput && !monthInput.value) {
@@ -3804,6 +3909,7 @@ if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.au
 </script>
 </body>
 </html>
+
 
 
 
