@@ -1839,6 +1839,13 @@
           return {
             ...DEFAULT_STATE,
             ...parsed,
+            selectedUserId: '',
+            projectName: '',
+            leadRazaoSocial: '',
+            leadCnpj: '—',
+            leadRepresentante: '—',
+            leadNdaAssinado: false,
+            leadVdrApprovedCount: 0,
             gates: { ...DEFAULT_STATE.gates, ...(parsed.gates || {}) },
             stagesDone: { ...DEFAULT_STATE.stagesDone, ...(parsed.stagesDone || {}) },
             logs: Array.isArray(parsed.logs) && parsed.logs.length ? parsed.logs : [...DEFAULT_STATE.logs]
@@ -2085,12 +2092,12 @@
         syncBadge.textContent = `Supabase: Online (${profilesCache.length} leads)`;
         syncBadge.classList.remove('offline');
 
-        if (targetUserIdParam && !state.selectedUserId) {
+        if (targetUserIdParam) {
           applySelectedLead(targetUserIdParam);
         } else if (state.selectedUserId) {
           applySelectedLead(state.selectedUserId);
-        } else if (profilesCache.length > 0) {
-          applySelectedLead(profilesCache[0].id);
+        } else {
+          applySelectedLead('');
         }
 
         renderNdaApprovals();
@@ -2105,7 +2112,7 @@
     function populateLeadSelector(profiles) {
       const sel = document.getElementById('supabaseLeadSelect');
       const currentVal = state.selectedUserId || targetUserIdParam || '';
-      sel.innerHTML = '<option value="">Projeto Sell-Side (Simulação Local)</option>';
+      sel.innerHTML = '<option value="">Selecione uma empresa cadastrada...</option>';
 
       profiles.forEach((p) => {
         const opt = document.createElement('option');
@@ -2537,7 +2544,7 @@
             .eq('ativo', true)
             .maybeSingle();
           if (cockpitUserErr || !cockpitUser) {
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            try { localStorage.removeItem(COCKPIT_STATE_KEY); } catch (e) {}
           state.selectedUserId = ''; state.projectName = ''; state.leadRazaoSocial = ''; state.leadCnpj = ''; state.leadRepresentante = '';
           await supabaseClient.auth.signOut();
             loginError.textContent = 'Acesso negado: utilizador não autorizado em cockpit_usuarios.';
@@ -2569,9 +2576,20 @@
       showToast('Acesso ao Cockpit Admin liberado.');
     });
 
-    document.getElementById('btnLogoutCockpit').addEventListener('click', () => {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    document.getElementById('btnLogoutCockpit').addEventListener('click', async () => {
+      try { localStorage.removeItem(COCKPIT_STATE_KEY); } catch (e) {}
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      state.selectedUserId = '';
+      state.projectName = '';
+      state.leadRazaoSocial = '';
+      const sel = document.getElementById('supabaseLeadSelect');
+      if (sel) sel.value = '';
+      syncUI();
+      if (typeof window.syncProjectNameFieldState === 'function') window.syncProjectNameFieldState();
+      if (supabaseClient && supabaseClient.auth) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
       enterLogin();
     });
 
@@ -2622,8 +2640,20 @@
       state.projectName = val;
       state.slugProjeto = slugProjeto;
       state.caminhoBibliotecaProjeto = caminhoBibliotecaProjeto;
+      if (Array.isArray(profilesCache) && state.selectedUserId) {
+        const pLocal = profilesCache.find((p) => String(p.id) === String(state.selectedUserId));
+        if (pLocal) pLocal.codinome_projeto = val;
+      }
+      const alertBoxNow = document.getElementById('projectNameAlert');
+      if (alertBoxNow) alertBoxNow.style.display = 'none';
+      const inpNow = document.getElementById('projectNameInput');
+      if (inpNow) {
+        inpNow.value = val;
+        inpNow.style.borderColor = '';
+      }
       saveState();
       syncUI();
+      if (typeof window.syncProjectNameFieldState === 'function') window.syncProjectNameFieldState();
 
       if (window.BBBridge && typeof window.BBBridge.joaquimGerarDocumentos === 'function') {
         try {
@@ -3360,7 +3390,6 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
       } catch (e) {}
     });
   }
-    }
   } catch (err) {
     selectEmpresa.innerHTML = '<option value="">Erro ao carregar empresas do Supabase</option>';
   }
@@ -3522,6 +3551,7 @@ if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.au
 </script>
 </body>
 </html>
+
 
 
 
