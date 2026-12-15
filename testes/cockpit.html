@@ -1916,6 +1916,15 @@
       renderLogs();
     }
 
+    function syncWorkspaceVisibilityBySelect() {
+      const sel = document.getElementById('supabaseLeadSelect');
+      const ws = document.getElementById('projetoWorkspaceContainer');
+      const subTabs = document.getElementById('projetoSubTabsBar');
+      const hasLead = Boolean(sel && sel.value && String(sel.value).trim() !== '');
+      if (ws) ws.style.display = hasLead ? 'block' : 'none';
+      if (subTabs) subTabs.style.display = hasLead ? 'flex' : 'none';
+    }
+    window.syncWorkspaceVisibilityBySelect = syncWorkspaceVisibilityBySelect;
     function syncUI() {
       const leadSel = document.getElementById('supabaseLeadSelect');
       const hasLeadSelected = Boolean(leadSel && leadSel.value && String(leadSel.value).trim() !== '');
@@ -1941,6 +1950,7 @@
         if (cEl) cEl.textContent = '—';
         if (repEl) repEl.textContent = '—';
         if (vdrEl) vdrEl.textContent = '—';
+        if (typeof window.syncWorkspaceVisibilityBySelect === 'function') window.syncWorkspaceVisibilityBySelect();
         return;
       }
       const inpActive = document.getElementById('projectNameInput');
@@ -2502,7 +2512,10 @@
       document.getElementById('activeCredentialDisplay').textContent = email || 'danilo@businessbrokers.com.br';
       loginView.style.display = 'none';
       dashView.style.display = 'flex';
+      const selInit = document.getElementById('supabaseLeadSelect');
+      if (selInit && !targetUserIdParam) selInit.value = '';
       syncUI();
+      if (typeof window.syncWorkspaceVisibilityBySelect === 'function') window.syncWorkspaceVisibilityBySelect();
       if (initialTabParam) {
         switchTab(initialTabParam);
       }
@@ -3027,6 +3040,7 @@
         if (cEl) cEl.textContent = '—';
         if (repEl) repEl.textContent = '—';
         if (vdrEl) vdrEl.textContent = '—';
+        if (typeof window.syncWorkspaceVisibilityBySelect === 'function') window.syncWorkspaceVisibilityBySelect();
         return;
       }
 
@@ -3367,6 +3381,7 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
     if (cEl) cEl.textContent = '—';
     if (repEl) repEl.textContent = '—';
     if (vdrEl) vdrEl.textContent = '—';
+    if (typeof window.syncWorkspaceVisibilityBySelect === 'function') window.syncWorkspaceVisibilityBySelect();
   };
 
   if (previousValue && Array.from(selectEmpresa.options).some(o => o.value === String(previousValue))) {
@@ -3551,6 +3566,7 @@ if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.au
 </script>
 </body>
 </html>
+
 
 
 
