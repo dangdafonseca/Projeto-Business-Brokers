@@ -2937,6 +2937,66 @@
       syncProjetoWorkspaceVisibility(); syncProjectNameFieldState();
     }
   }
+    function syncProjectNameFieldState() {
+      const sel = document.getElementById('supabaseLeadSelect');
+      const inp = document.getElementById('projectNameInput');
+      const btn = document.getElementById('btnSalvarProjeto');
+      const alertBox = document.getElementById('projectNameAlert');
+      const ndaBadge = document.getElementById('leadNdaBadge');
+      const leadId = sel && sel.value ? String(sel.value).trim() : '';
+      const hasLead = leadId !== '';
+
+      if (!hasLead) {
+        if (inp) {
+          inp.value = '';
+          inp.disabled = true;
+          inp.placeholder = 'Selecione uma empresa antes...';
+          inp.style.borderColor = '';
+        }
+        if (btn) btn.disabled = true;
+        if (alertBox) alertBox.style.display = 'none';
+        if (ndaBadge) ndaBadge.style.display = 'none';
+        const rEl = document.getElementById('metaRazaoSocial');
+        const cEl = document.getElementById('metaCnpj');
+        const repEl = document.getElementById('metaRepresentante');
+        const vdrEl = document.getElementById('metaVdrCount');
+        if (rEl) rEl.textContent = '—';
+        if (cEl) cEl.textContent = '—';
+        if (repEl) repEl.textContent = '—';
+        if (vdrEl) vdrEl.textContent = '—';
+        return;
+      }
+
+      if (ndaBadge) ndaBadge.style.display = 'inline-block';
+      if (inp) {
+        inp.disabled = false;
+        inp.placeholder = 'Digite o codinome interno do projeto...';
+      }
+      if (btn) btn.disabled = false;
+
+      let codinomeReal = '';
+      if (typeof profilesCache !== 'undefined' && Array.isArray(profilesCache)) {
+        const found = profilesCache.find((p) => String(p.id) === leadId);
+        if (found) codinomeReal = (found.codinome_projeto || '').trim();
+      }
+      if (!codinomeReal && sel && sel.selectedOptions && sel.selectedOptions[0] && sel.selectedOptions[0].dataset.empresaJson) {
+        try {
+          const empObj = JSON.parse(sel.selectedOptions[0].dataset.empresaJson);
+          codinomeReal = (empObj.codinome_projeto || '').trim();
+        } catch (e) {}
+      }
+
+      const currentTyped = inp ? inp.value.trim() : '';
+      const razaoAtual = (typeof state === 'object' && state && state.leadRazaoSocial) ? String(state.leadRazaoSocial).trim() : '';
+      const effectiveName = codinomeReal || ((currentTyped && currentTyped !== 'Projeto Sell-Side' && currentTyped !== razaoAtual) ? currentTyped : '');
+
+      if (inp && inp.value !== effectiveName) inp.value = effectiveName;
+      const hasProjectName = effectiveName !== '';
+      if (alertBox) alertBox.style.display = hasProjectName ? 'none' : 'block';
+      if (inp) inp.style.borderColor = hasProjectName ? '' : '#f59e0b';
+    }
+    window.syncProjectNameFieldState = syncProjectNameFieldState;
+    syncProjectNameFieldState();
 
   document.addEventListener('change', (ev) => {
     if (ev.target && ev.target.id === 'supabaseLeadSelect') {
