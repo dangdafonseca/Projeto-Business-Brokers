@@ -1289,7 +1289,7 @@
           <span>Razão Social: <strong id="metaRazaoSocial">—</strong></span>
           <span>CNPJ: <strong id="metaCnpj">—</strong></span>
           <span>Representante: <strong id="metaRepresentante">—</strong></span>
-          <span>VDR Docs: <strong id="metaVdrCount">0/4 aprovados</strong></span>
+          <span>VDR Docs: <strong id="metaVdrCount">—</strong></span>
         </div>
       </div>
 
@@ -2570,6 +2570,7 @@
     });
 
     document.getElementById('btnLogoutCockpit').addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
       enterLogin();
     });
@@ -3264,15 +3265,16 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
     if (typeof state === 'object' && state) {
       if (nomeEmpresa) {
         state.leadRazaoSocial = nomeEmpresa;
-        const codinomeOuRazao = emp.codinome_projeto || nomeEmpresa;
-        state.projectName = codinomeOuRazao;
-        inputProjeto.value = codinomeOuRazao;
+        const codinomeReal = (emp.codinome_projeto || '').trim();
+        state.projectName = codinomeReal;
+        inputProjeto.value = codinomeReal;
       }
       state.leadCnpj = cnpj;
       state.leadRepresentante = representante;
       if (emp.id) state.selectedUserId = emp.id;
       if (typeof saveState === 'function') saveState();
       if (typeof syncUI === 'function') syncUI();
+      if (typeof window.syncProjectNameFieldState === 'function') window.syncProjectNameFieldState();
     }
   };
 
@@ -3485,6 +3487,7 @@ if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.au
 </script>
 </body>
 </html>
+
 
 
 
