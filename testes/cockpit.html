@@ -2514,7 +2514,19 @@
       const currentVal = state.selectedUserId || targetUserIdParam || '';
       sel.innerHTML = '<option value="">Selecione uma empresa cadastrada...</option>';
 
-      profiles.forEach((p) => {
+      const activeAdminEmail = (
+      (document.getElementById('activeCredentialDisplay') && document.getElementById('activeCredentialDisplay').textContent) ||
+      ''
+    ).trim().toLowerCase();
+
+    const clientProfiles = (Array.isArray(profiles) ? profiles : []).filter((p) => {
+      const pEmail = String(p && p.email ? p.email : '').trim().toLowerCase();
+      if (activeAdminEmail && pEmail && pEmail === activeAdminEmail) return false;
+      if (pEmail && pEmail.endsWith('@businessbrokers.com.br')) return false;
+      return true;
+    });
+
+    clientProfiles.forEach((p) => {
         const opt = document.createElement('option');
         opt.value = p.id;
         const nomeEmpresa = p.razao_social || p.nome || p.email || p.id; const codinomeTag = p.codinome_projeto ? ' [' + p.codinome_projeto + ']' : '';
