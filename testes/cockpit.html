@@ -1279,8 +1279,11 @@
           <select id="supabaseLeadSelect" class="project-select" aria-label="Selecionar Empresa Sell-Side">
             <option value="">Carregando empresas do Supabase...</option>
           </select>
-          <input type="text" id="projectNameInput" class="project-input" value="Projeto Sell-Side" placeholder="Codinome interno do projeto" /><span id="nome-projeto-sellside" style="display:none">Projeto Sell-Side</span>
-          <button type="button" id="btnSalvarProjeto" class="btn-salvar-projeto">Salvar Nome do Projeto</button>
+          <input type="text" id="projectNameInput" class="project-input" value="" placeholder="Selecione uma empresa antes..." disabled /><span id="nome-projeto-sellside" style="display:none"></span>
+          <button type="button" id="btnSalvarProjeto" class="btn-salvar-projeto" disabled>Salvar Nome do Projeto</button>
+        </div>
+        <div id="projectNameAlert" style="display:none; margin-top:8px; padding:6px 10px; border-radius:6px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:#fbbf24; font-size:0.75rem; font-weight:600;">
+          ⚠ Atenção: o nome do projeto ainda não foi definido e deve ser preenchido para identificação interna e dos agentes.
         </div>
         <div id="leadMetaStrip" class="lead-meta-strip">
           <span>Razão Social: <strong id="metaRazaoSocial">Projeto Sell-Side</strong></span>
@@ -2099,7 +2102,8 @@
       const profile = profilesCache.find((p) => p.id === userId);
       if (profile) {
         const nomeEmpresa = profile.razao_social || profile.nome || 'Empresa Sell-Side';
-        state.projectName = profile.codinome_projeto || nomeEmpresa;
+        const codinomeSalvo = (profile.codinome_projeto || '').trim();
+        state.projectName = codinomeSalvo;
         state.leadRazaoSocial = nomeEmpresa;
         state.leadCnpj = profile.cnpj || '—';
         state.leadRepresentante = profile.nome_representante || profile.nome || profile.email || '—';
@@ -2930,13 +2934,13 @@
         adminPane.classList.remove('active');
         adminPane.style.display = 'none';
       }
-      syncProjetoWorkspaceVisibility();
+      syncProjetoWorkspaceVisibility(); syncProjectNameFieldState();
     }
   }
 
   document.addEventListener('change', (ev) => {
     if (ev.target && ev.target.id === 'supabaseLeadSelect') {
-      syncProjetoWorkspaceVisibility();
+      syncProjetoWorkspaceVisibility(); syncProjectNameFieldState();
     }
   });
 
@@ -3389,4 +3393,5 @@ if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.au
 </script>
 </body>
 </html>
+
 
