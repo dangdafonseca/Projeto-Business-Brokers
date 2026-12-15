@@ -1286,7 +1286,7 @@
           ⚠ Atenção: o nome do projeto ainda não foi definido e deve ser preenchido para identificação interna e dos agentes.
         </div>
         <div id="leadMetaStrip" class="lead-meta-strip">
-          <span>Razão Social: <strong id="metaRazaoSocial">Projeto Sell-Side</strong></span>
+          <span>Razão Social: <strong id="metaRazaoSocial">—</strong></span>
           <span>CNPJ: <strong id="metaCnpj">—</strong></span>
           <span>Representante: <strong id="metaRepresentante">—</strong></span>
           <span>VDR Docs: <strong id="metaVdrCount">0/4 aprovados</strong></span>
@@ -1910,7 +1910,37 @@
     }
 
     function syncUI() {
-      document.getElementById('projectNameInput').value = state.projectName;
+      const leadSel = document.getElementById('supabaseLeadSelect');
+      const hasLeadSelected = Boolean(leadSel && leadSel.value && String(leadSel.value).trim() !== '');
+      if (!hasLeadSelected) {
+        const inpEl = document.getElementById('projectNameInput');
+        if (inpEl) {
+          inpEl.value = '';
+          inpEl.disabled = true;
+          inpEl.placeholder = 'Selecione uma empresa antes...';
+          inpEl.style.borderColor = '';
+        }
+        const btnSaveEl = document.getElementById('btnSalvarProjeto');
+        if (btnSaveEl) btnSaveEl.disabled = true;
+        const alertEl = document.getElementById('projectNameAlert');
+        if (alertEl) alertEl.style.display = 'none';
+        const ndaEl = document.getElementById('leadNdaBadge');
+        if (ndaEl) ndaEl.style.display = 'none';
+        const rEl = document.getElementById('metaRazaoSocial');
+        const cEl = document.getElementById('metaCnpj');
+        const repEl = document.getElementById('metaRepresentante');
+        const vdrEl = document.getElementById('metaVdrCount');
+        if (rEl) rEl.textContent = '—';
+        if (cEl) cEl.textContent = '—';
+        if (repEl) repEl.textContent = '—';
+        if (vdrEl) vdrEl.textContent = '—';
+        return;
+      }
+      const inpActive = document.getElementById('projectNameInput');
+      if (inpActive && document.activeElement !== inpActive) {
+        const safeName = (state.projectName && state.projectName !== state.leadRazaoSocial && state.projectName !== 'Projeto Sell-Side') ? state.projectName : '';
+        inpActive.value = safeName;
+      }
       if (document.getElementById('headerProjectDisplay')) document.getElementById('headerProjectDisplay').textContent = state.projectName;
       document.getElementById('joaquimProjectName').textContent = state.projectName;
       document.getElementById('mesaProjectName').textContent = state.projectName;
@@ -3455,6 +3485,7 @@ if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.au
 </script>
 </body>
 </html>
+
 
 
 
