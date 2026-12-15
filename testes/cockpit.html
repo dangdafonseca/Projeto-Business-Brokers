@@ -3311,20 +3311,55 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
       selectEmpresa.appendChild(opt);
     });
 
-    if (previousValue && Array.from(selectEmpresa.options).some(o => o.value === String(previousValue))) {
-      selectEmpresa.value = String(previousValue);
-      selectEmpresa.dispatchEvent(new Event('change'));
+  const limparSelecaoEmpresaUI = () => {
+    if (typeof state === 'object' && state) {
+      state.selectedUserId = '';
+      state.projectName = '';
+      state.leadRazaoSocial = '';
+      state.leadCnpj = '';
+      state.leadRepresentante = '';
     }
+    inputProjeto.value = '';
+    inputProjeto.disabled = true;
+    inputProjeto.placeholder = 'Selecione uma empresa antes...';
+    inputProjeto.style.borderColor = '';
+    const btnSalvar = document.getElementById('btnSalvarProjeto');
+    if (btnSalvar) btnSalvar.disabled = true;
+    const alertBox = document.getElementById('projectNameAlert');
+    if (alertBox) alertBox.style.display = 'none';
+    const ndaBadge = document.getElementById('leadNdaBadge');
+    if (ndaBadge) ndaBadge.style.display = 'none';
+    const rEl = document.getElementById('metaRazaoSocial');
+    const cEl = document.getElementById('metaCnpj');
+    const repEl = document.getElementById('metaRepresentante');
+    const vdrEl = document.getElementById('metaVdrCount');
+    if (rEl) rEl.textContent = '—';
+    if (cEl) cEl.textContent = '—';
+    if (repEl) repEl.textContent = '—';
+    if (vdrEl) vdrEl.textContent = '—';
+  };
 
-    if (!selectEmpresa.dataset.boundEmpresasChange) {
-      selectEmpresa.dataset.boundEmpresasChange = '1';
-      selectEmpresa.addEventListener('change', (ev) => {
-        const chosen = ev.target.selectedOptions && ev.target.selectedOptions[0];
-        if (!chosen || !chosen.dataset.empresaJson) return;
-        try {
-          aplicarEmpresaNoProjeto(JSON.parse(chosen.dataset.empresaJson));
-        } catch (e) {}
-      });
+  if (previousValue && Array.from(selectEmpresa.options).some(o => o.value === String(previousValue))) {
+    selectEmpresa.value = String(previousValue);
+    selectEmpresa.dispatchEvent(new Event('change'));
+  } else {
+    selectEmpresa.value = '';
+    limparSelecaoEmpresaUI();
+  }
+
+  if (!selectEmpresa.dataset.boundEmpresasChange) {
+    selectEmpresa.dataset.boundEmpresasChange = '1';
+    selectEmpresa.addEventListener('change', (ev) => {
+      const chosen = ev.target.selectedOptions && ev.target.selectedOptions[0];
+      if (!chosen || !chosen.dataset.empresaJson) {
+        limparSelecaoEmpresaUI();
+        return;
+      }
+      try {
+        aplicarEmpresaNoProjeto(JSON.parse(chosen.dataset.empresaJson));
+      } catch (e) {}
+    });
+  }
     }
   } catch (err) {
     selectEmpresa.innerHTML = '<option value="">Erro ao carregar empresas do Supabase</option>';
