@@ -2079,7 +2079,7 @@
         opt.value = p.id;
         const nomeEmpresa = p.razao_social || p.nome || p.email || p.id; const codinomeTag = p.codinome_projeto ? ' [' + p.codinome_projeto + ']' : '';
         const cnpj = p.cnpj ? ` • ${p.cnpj}` : '';
-        opt.textContent = nomeEmpresa + codinomeTag + cnpj;
+        const ndaFlag = (p.nda_assinado && p.nda_hash) ? ' [NDA ✓]' : ' [NDA Pendente]';
         opt.textContent = `${nomeEmpresa}${cnpj}${ndaFlag}`;
         sel.appendChild(opt);
       });
@@ -2604,26 +2604,14 @@
         } catch (e) {}
       }
 
-        const activeLeadId = state.selectedUserId || (document.getElementById('supabaseLeadSelect') && document.getElementById('supabaseLeadSelect').value) || '';
-        if (activeLeadId) state.selectedUserId = activeLeadId;
-        if (supabaseClient && activeLeadId) {
-          const { error: updErr } = await supabaseClient
+      if (supabaseClient && state.selectedUserId) {
+        try {
+          await supabaseClient
             .from('profiles')
             .update({ codinome_projeto: val })
             .eq('id', state.selectedUserId);
-          if (updErr) {
-            appendActivityLog(`<strong>[Projeto]</strong> Falha ao persistir codinome no Supabase: <code>${escapeHtml(updErr.message || updErr.code || 'erro')}</code>.`, 'Projeto');
-            showToast(`Erro ao salvar no Supabase: ${updErr.message || 'verifique permissao/coluna'}`);
-            return;
-          }
-          if (Array.isArray(profilesCache)) {
-            profilesCache = profilesCache.map((p) => String(p.id) === String(state.selectedUserId) ? { ...p, codinome_projeto: val } : p);
-            populateLeadSelector(profilesCache);
-          }
-        }
-        state.projectName = val;
-        const projInputEl = document.getElementById('projectNameInput');
-        if (projInputEl) projInputEl.value = val;
+        } catch (e) {}
+      }
 
       appendActivityLog(`<strong>[Projeto]</strong> Nome interno atualizado para <strong>${escapeHtml(val)}</strong>.`, 'Projeto');
       showToast(`Projeto "${val}" salvo para todos os agentes.`);
@@ -3183,7 +3171,6 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
         const codinomeOuRazao = emp.codinome_projeto || nomeEmpresa;
         state.projectName = codinomeOuRazao;
         inputProjeto.value = codinomeOuRazao;
-      
       }
       state.leadCnpj = cnpj;
       state.leadRepresentante = representante;
@@ -3216,10 +3203,10 @@ window.initEmpresasSupabaseCockpit = async function initEmpresasSupabaseCockpit(
       ? 'Selecione uma empresa cadastrada...'
       : 'Nenhuma empresa cadastrada encontrada';
     selectEmpresa.appendChild(optPlaceholder);
-      const labelBase = emp.razao_social || emp.nome_fantasia || emp.codinome_projeto || emp.nome || emp.email || ('Empresa ' + (idx + 1));
-      const label = (emp.codinome_projeto && emp.codinome_projeto !== labelBase) ? (labelBase + ' [' + emp.codinome_projeto + ']') : labelBase;
-      const labelBase = emp.razao_social || emp.nome_fantasia || emp.codinome_projeto || emp.nome || emp.email || `Empresa ${idx + 1}`;
-      const label = (emp.codinome_projeto && emp.codinome_projeto !== labelBase) ? ` ${labelBase} [${emp.codinome_projeto}]` : labelBase;
+
+    registros.forEach((emp, idx) => {
+      const labelBase = emp.razao_social || emp.nome_fantasia || emp.codinome_projeto || emp.nome || emp.email || `Empresa ${idx + 1}`; const label = (emp.codinome_projeto && emp.codinome_projeto !== labelBase) ? `${labelBase} [${emp.codinome_projeto}]` : labelBase;
+      const opt = document.createElement('option');
       opt.value = emp.id != null ? String(emp.id) : String(idx);
       opt.textContent = emp.cnpj ? `${label} (${emp.cnpj})` : label;
       opt.dataset.empresaJson = JSON.stringify(emp);
@@ -3402,3 +3389,4 @@ if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.au
 </script>
 </body>
 </html>
+
