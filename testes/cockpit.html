@@ -1172,6 +1172,244 @@
     border-top: 1px solid rgba(148, 163, 184, 0.16);
   }
 </style>
+<style id="cockpit-clean-white-green-theme">
+  /* 1. Tres primeiros containers superiores mantem base verde institucional */
+  #cockpitDashboardView {
+    background: #ffffff !important;
+    color: #062926 !important;
+  }
+  #cockpitDashboardView .top-bar {
+    background: #032624 !important;
+    border-bottom: 1px solid #124c48 !important;
+  }
+  #cockpitDashboardView .btn-sair {
+    background: #074440 !important;
+    border: 1px solid #1e635d !important;
+    color: #ecfdf5 !important;
+  }
+  #cockpitDashboardView .btn-sair:hover {
+    background: #0b5853 !important;
+  }
+  #cockpitDashboardView .session-strip {
+    background: #053532 !important;
+    border-bottom: 1px solid #13544f !important;
+    color: #cbe5e0 !important;
+  }
+  #cockpitDashboardView .session-strip strong {
+    color: #ffffff !important;
+  }
+  #cockpitDashboardView .command-strip {
+    background: #074440 !important;
+    border-bottom: 1px solid #165e58 !important;
+  }
+  #cockpitDashboardView .command-label {
+    color: #a7f3d0 !important;
+  }
+  #cockpitDashboardView .command-input {
+    background: #042b29 !important;
+    border: 1px solid #1f6b64 !important;
+    color: #f0fdf9 !important;
+  }
+  #cockpitDashboardView .command-input::placeholder {
+    color: #8ab8b2 !important;
+  }
+  #cockpitDashboardView .command-input:focus {
+    border-color: #6ee7b7 !important;
+  }
+  #cockpitDashboardView .btn-enviar-comando {
+    background: #0d6e64 !important;
+    border: 1px solid #1d8a7e !important;
+    color: #ffffff !important;
+  }
+  #cockpitDashboardView .btn-enviar-comando:hover {
+    background: #0a5951 !important;
+  }
+
+  /* 2. Conteudo principal em fundo branco com cards em verde claro */
+  #cockpitDashboardView .cockpit-container {
+    background: #ffffff !important;
+    color: #062926 !important;
+  }
+  #cockpitDashboardView .cockpit-main-tabs {
+    border-bottom: 1px solid #d5e6e1 !important;
+    gap: 8px !important;
+    margin-bottom: 14px !important;
+    padding-bottom: 8px !important;
+  }
+  #cockpitDashboardView .cockpit-main-tab {
+    background: #f4faf8 !important;
+    color: #45635f !important;
+    border: 1px solid #cfe3dd !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 8px !important;
+  }
+  #cockpitDashboardView .cockpit-main-tab.active {
+    background: #e1f3ed !important;
+    color: #032624 !important;
+    border-color: #55b8a6 !important;
+    border-bottom: 2px solid #0d9488 !important;
+  }
+
+  #cockpitDashboardView .projeto-toolbar-card,
+  #cockpitDashboardView .project-bar,
+  #cockpitDashboardView .panel,
+  #cockpitDashboardView .kpi-card,
+  #cockpitDashboardView .version-card,
+  #cockpitDashboardView .consigliere-card,
+  #cockpitDashboardView .agent-card,
+  #cockpitDashboardView .approval-card {
+    background: #f2f8f6 !important;
+    border: 1px solid #cfe3dd !important;
+    color: #062926 !important;
+    box-shadow: none !important;
+  }
+
+  #cockpitDashboardView .sync-badge {
+    background: #dcf2eb !important;
+    border: 1px solid #8fd1be !important;
+    color: #065f46 !important;
+  }
+  #cockpitDashboardView .sync-badge.offline {
+    background: #e6efec !important;
+    border: 1px solid #9ab8b0 !important;
+    color: #2f4f4b !important;
+  }
+
+  #cockpitDashboardView .btn-exportar-estado,
+  #cockpitDashboardView .doc-action-btn,
+  #cockpitDashboardView .btn-cons-secondary,
+  #cockpitDashboardView .btn-agent-ping {
+    background: #ffffff !important;
+    border: 1px solid #b5d2ca !important;
+    color: #064e49 !important;
+  }
+  #cockpitDashboardView .btn-exportar-estado:hover,
+  #cockpitDashboardView .doc-action-btn:hover,
+  #cockpitDashboardView .btn-cons-secondary:hover,
+  #cockpitDashboardView .btn-agent-ping:hover {
+    background: #e4f2ed !important;
+    border-color: #0d9488 !important;
+  }
+
+  #cockpitDashboardView #ambienteAtivoBadge,
+  #cockpitDashboardView #ambienteAtivoBadge strong {
+    color: #3d5c58 !important;
+  }
+
+  #cockpitDashboardView .project-bar-label,
+  #cockpitDashboardView .panel-title,
+  #cockpitDashboardView .kpi-label,
+  #cockpitDashboardView .consigliere-title,
+  #cockpitDashboardView .agent-role {
+    color: #065f46 !important;
+  }
+
+  #cockpitDashboardView .project-select,
+  #cockpitDashboardView .project-input,
+  #cockpitDashboardView .field-mini input,
+  #cockpitDashboardView .field-mini select,
+  #cockpitDashboardView .field-mini textarea,
+  #cockpitDashboardView .minuta-editor-box {
+    background: #ffffff !important;
+    border: 1px solid #b5d2ca !important;
+    color: #062926 !important;
+  }
+  #cockpitDashboardView .project-select:focus,
+  #cockpitDashboardView .project-input:focus {
+    border-color: #0d9488 !important;
+    outline: none !important;
+  }
+  #cockpitDashboardView .project-input::placeholder {
+    color: #6b8a85 !important;
+  }
+
+  #cockpitDashboardView .btn-salvar-projeto,
+  #cockpitDashboardView .btn-cons-primary,
+  #cockpitDashboardView .btn-publish-vitrine.ready {
+    background: #065f46 !important;
+    border: 1px solid #047857 !important;
+    color: #ffffff !important;
+  }
+  #cockpitDashboardView .btn-salvar-projeto:hover,
+  #cockpitDashboardView .btn-cons-primary:hover,
+  #cockpitDashboardView .btn-publish-vitrine.ready:hover {
+    background: #047857 !important;
+  }
+  #cockpitDashboardView .btn-salvar-projeto:disabled {
+    background: #d7e7e2 !important;
+    border-color: #bfd6cf !important;
+    color: #6c8a85 !important;
+    cursor: not-allowed !important;
+  }
+
+  #cockpitDashboardView .lead-meta-strip,
+  #cockpitDashboardView .version-meta-row,
+  #cockpitDashboardView .panel-desc,
+  #cockpitDashboardView .kpi-sub,
+  #cockpitDashboardView .stage-agents,
+  #cockpitDashboardView .agent-scope,
+  #cockpitDashboardView .consigliere-body,
+  #cockpitDashboardView .field-mini label {
+    color: #3d5c58 !important;
+    border-color: #d5e6e1 !important;
+  }
+  #cockpitDashboardView .lead-meta-strip strong,
+  #cockpitDashboardView .version-meta-row strong,
+  #cockpitDashboardView .kpi-value,
+  #cockpitDashboardView .stage-title,
+  #cockpitDashboardView .agent-name {
+    color: #042624 !important;
+  }
+
+  #cockpitDashboardView .stage-item,
+  #cockpitDashboardView .gate-item,
+  #cockpitDashboardView .log-entry,
+  #cockpitDashboardView .approval-quote,
+  #cockpitDashboardView .approval-diag {
+    background: #ffffff !important;
+    border: 1px solid #d5e6e1 !important;
+    color: #062926 !important;
+  }
+  #cockpitDashboardView .stage-pill,
+  #cockpitDashboardView .agent-status-badge,
+  #cockpitDashboardView .log-tag,
+  #cockpitDashboardView .consigliere-tag {
+    background: #e2f2ec !important;
+    border: 1px solid #9fd0c2 !important;
+    color: #065f46 !important;
+  }
+  #cockpitDashboardView .stage-pill.done {
+    background: #065f46 !important;
+    border-color: #065f46 !important;
+    color: #ffffff !important;
+  }
+  #cockpitDashboardView .status-badge-wait {
+    background: #e6f2ee !important;
+    border: 1px solid #95c8b9 !important;
+    color: #064e49 !important;
+  }
+  #cockpitDashboardView .btn-publish-vitrine {
+    background: #e1efea !important;
+    border: 1px solid #b5d2ca !important;
+    color: #3d5c58 !important;
+  }
+  #cockpitDashboardView #projectNameAlert {
+    background: #e6f2ee !important;
+    border: 1px solid #7fc0ad !important;
+    color: #064e49 !important;
+  }
+  #cockpitDashboardView .btn-cons-danger,
+  #cockpitDashboardView .btn-aplicar-revisao {
+    background: #ffffff !important;
+    border: 1px solid #0f524c !important;
+    color: #042624 !important;
+  }
+  #cockpitDashboardView .toast-banner {
+    background: #032624 !important;
+    border: 1px solid #2dd4bf !important;
+    color: #ecfdf5 !important;
+  }
+</style>
 </head>
 <body>
 
@@ -3566,6 +3804,7 @@ if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.au
 </script>
 </body>
 </html>
+
 
 
 
