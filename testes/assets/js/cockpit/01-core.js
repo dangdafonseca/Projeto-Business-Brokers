@@ -760,7 +760,7 @@
     }
 
     function enterLogin() {
-      setTimeout(renderCockpitTurnstile, 150);
+      setTimeout(function () { if (typeof window.renderCockpitTurnstile === 'function') { window.renderCockpitTurnstile(); } }, 150);
       dashView.style.display = 'none';
       loginView.style.display = 'flex';
     }
@@ -1200,3 +1200,4 @@
 
       enterLogin();
     })();
+
