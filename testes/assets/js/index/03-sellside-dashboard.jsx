@@ -1886,7 +1886,8 @@ ${ndaState.minutaPreview}`,
                                                         checked={ndaRevisadoNaTela}
                                                         onChange={(e) => setNdaRevisadoNaTela(e.target.checked)}
                                                         className="mt-0.5 rounded border-slate-300 text-[#0B4B4F] focus:ring-[#0B4B4F]"
-                                                    />
+                                                      disabled={ndaState.processando || ndaStatusDoc === 'pendente_d4sign' || ndaStatusDoc === 'enviado_d4sign' || ndaStatusDoc === 'assinado'}
+                  />
                                                     <span>
                                                         Declaro que li e revisei integralmente a minuta do Acordo de Confidencialidade acima na tela, concordando com o prazo de sigilo de <strong>{ndaParametros.PRAZO_SIGILO_MESES} meses</strong> e multa penal de <strong>{ndaParametros.MULTA_PENAL_VALOR}</strong>.
                                                     </span>
