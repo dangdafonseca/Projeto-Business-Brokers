@@ -91,4 +91,36 @@
 - **16/12/2026:** Início da Semana 1, backup de `testes/cockpit.html` em `testes/backup_split/cockpit.html.20261216_104615.bak` e extração para `testes/assets/css/cockpit.css` e `testes/assets/js/cockpit/01..06-*.js` (redução de 3.722 para 674 linhas).
 - **17/12/2026:** Merge consolidado de `PROJECT_STATUS.md`, `Resumo do Projeto 1.md` e `TODO.md` no `PROJECT_STATUS.md` mestre.
 - **17/12/2026:** Validado carregamento HTTP 200 via servidor local (http://localhost:8080) para index.html (CSS, scripts finais e 01..08-*.jsx) e cockpit.html (cockpit.css e 01..06-*.js); pendente apenas confirmação visual/Console (F12) e ajustes do backlog.
+- **17/12/2026:** Guarda de segurança em renderCockpitTurnstile dentro de enterLogin (testes/assets/js/cockpit/01-core.js) mesclada na main (cf5e40d..7a478cc) e branch local fix/cockpit-render-turnstile-guard removida.
+- **17/12/2026:** Proteção adicional em window.renderCockpitTurnstile dentro de enterLogin (testes/assets/js/cockpit/01-core.js) mesclada na main (7a478cc..92a47c0) e branch local fix/cockpit-enterlogin-turnstile-safe removida.
+- **17/12/2026 (Fechamento do Dia 2):** Smoke test E2E concluído em /testes/. Fluxo NDA/D4Sign ajustado (alerta + bloqueio de botão e checkbox), ReferenceError de renderCockpitTurnstile corrigido no cockpit.html, domínios PROJETOS SELL-SIDE e ADMINISTRAÇÃO BBB validados e Rota 5 enviada ao Consigliere com sucesso no projeto Alojar 1 (Release Gate 5/6).
+
+### Pendências Registradas — Dia 3 (Refatoração Modular do cockpit.html)
+- [ ] **Limpeza de arquivos e branches:** verificar/remover eventuais arquivos temporários (.bak_*) e branches antigas já mescladas.
+- [ ] **Responsividade e centralização:** testar login/onboarding e sub-abas do cockpit.html em diferentes viewports (desktop menor, tablet e mobile).
+- [ ] **Auditoria de módulos:** confirmar ausência de listeners duplicados ou estilos inline conflitantes entre  1-core.js.. 6-tail-patch.js e cockpit.css.
+- [ ] **404 menores no index.html:** corrigir avicon.ico e ssets/logo_bbb.png quando retornarmos ao frontend.
+
+---
+
+## Histórico Consolidado — Atualização 17/12/2026
+
+### Dia 2 — Smoke Test E2E & UX do NDA/D4Sign (Concluído)
+- **Modularização & Turnstile:** index.html e cockpit.html modularizados e mesclados na main; regressão renderCockpitTurnstile corrigida.
+- **Fluxo NDA/D4Sign (03-sellside-dashboard.jsx):** estado ajustado para pendente_d4sign (sem marcar assinado prematuramente) e checkbox de declaração travado (disabled) junto com o botão na sessão (branch fix/nda-checkbox-lock-with-d4sign, commit 9a25b46, mesclada em 82ce528..b8164a3 e removida).
+- **Cockpit & Mesa Multiagente:** login validado com danilo@businessbrokers.com.br (cockpit_usuarios, Supabase: Online (2 leads)), domínios PROJETOS SELL-SIDE e ADMINISTRAÇÃO BBB confirmados e disparo da Rota 5 enviado ao Consigliere com sucesso no projeto Alojar 1 (Habyt by CM Soluções em Alojamentos Ltda, Release Gate: Pendente (5/6), Eventos logados: 6).
+
+### Dia 3 — Pendências Registradas (Para Retorno Posterior)
+- [ ] **Limpeza de arquivos e branches:** verificar/remover eventuais arquivos temporários (.bak_*) e branches antigas já mescladas.
+- [ ] **Responsividade e centralização:** testar login/onboarding e sub-abas do cockpit.html em diferentes viewports (desktop menor, tablet e mobile).
+- [ ] **Auditoria de módulos:** confirmar ausência de listeners duplicados ou estilos inline conflitantes entre 01-core.js..06-tail-patch.js e cockpit.css.
+- [ ] **404 menores no index.html:** corrigir favicon.ico e assets/logo_bbb.png quando retornarmos ao frontend.
+
+### Dia 4 — Auditoria n8n (CONSIGLIERE — Orquestrador Central)
+- **Execução #32 (Dec 17, 13:34:20):** confirmada como disparo real da rota_5 (cockpit_mesa_multiagente, profile_id: 16b86d17-1853-4f0f-a810-7dc82daf4462, Alojar 1).
+- **Rota 1 — Triagem Sell-Side & NDA (v2.7):** auditados [SUPABASE] Gravar Contrato (contratos_documentos) (padronização de status_documento como pendente_d4sign e ampliação do fallback de user_id sem depender de UUID hardcoded) e public.agent_logs (fallback de body?.profile_id em session_id e target_resource).
+- **Rota 2 — Callback D4Sign & Liberação do Data Room (v2.8):** auditados [JOAQUIM] Atualizar Contrato Assinado (D4Sign) (remoção de Field 5 / d4sign_enviado_em para preservar o timestamp original de envio da Rota 1) e [SUPABASE] Liberar Data Room (profiles) (recomendado fallback em cascata para id).
+
+### Backup no Google Drive
+- **Documento:** Backup Conversa Business Brokers — Projeto Completo (até 17/12/2026)
 
