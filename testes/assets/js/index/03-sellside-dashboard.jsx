@@ -717,7 +717,7 @@ ${ndaState.minutaPreview}`,
 
                 setNdaHash(hash);
                 setIsNdaSigned(true);
-                setNdaStatusDoc('assinado');
+                setNdaStatusDoc('pendente_d4sign');
                 setNdaState((prev) => ({
                     ...prev,
                     processando: false,
@@ -727,7 +727,7 @@ ${ndaState.minutaPreview}`,
                     minutaPreview: resultado.minuta || prev.minutaPreview,
                     arquivos: resultado.arquivos || null,
                 }));
-                alert('✓ NDA revisado, auditado e assinado digitalmente com sucesso!');
+                alert('Processo de assinatura iniciado via D4Sign! A assinatura será concluída no D4Sign conforme o fluxo n8n.');
             };
 
             const defaultDocs = {
@@ -1894,10 +1894,10 @@ ${ndaState.minutaPreview}`,
                                                 <div className="flex justify-end">
                                                     <button
                                                         type="submit"
-                                                        disabled={!ndaRevisadoNaTela || ndaState.processando}
+                                                        disabled={!ndaRevisadoNaTela || ndaState.processando || ndaStatusDoc === 'pendente_d4sign' || ndaStatusDoc === 'enviado_d4sign' || ndaStatusDoc === 'assinado'}
                                                         className="px-5 py-2.5 bg-[#0B4B4F] hover:bg-[#073235] disabled:opacity-50 text-white font-bold rounded text-xs transition-colors"
                                                     >
-                                                        {ndaState.processando ? 'Gerando PDF & Enviando ao D4Sign...' : 'De Acordo'}
+                                                        {ndaState.processando ? 'Gerando PDF & Enviando ao D4Sign...' : ((ndaStatusDoc === 'pendente_d4sign' || ndaStatusDoc === 'enviado_d4sign' || ndaStatusDoc === 'assinado') ? 'Enviado ao D4Sign (Aguardando Assinatura)' : 'De Acordo')}
                                                     </button>
                                                 </div>
                                             </form>
@@ -2068,4 +2068,5 @@ ${ndaState.minutaPreview}`,
 
 // Exposição segura no escopo global para módulos JSX
 if (typeof SellSideDashboardView !== 'undefined') { window.SellSideDashboardView = SellSideDashboardView; }
+
 
